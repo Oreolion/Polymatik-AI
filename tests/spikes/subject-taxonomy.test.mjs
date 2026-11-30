@@ -11,6 +11,8 @@ import {
   rehearseProductStorage,
   applyDevelopmentProductStorage,
   taxonomyTarget,
+  rehearseSubjectCapacity,
+  applyDevelopmentSubjectCapacity,
 } from '../../scripts/subject-taxonomy.mjs';
 
 const registry = await loadProductMigrations();
@@ -178,7 +180,7 @@ test('schema probe rolls back and tests invalid arrays and default publication p
   assert.ok(sql.includes('hidden'));
 });
 
-/** @param {{badBranch?:boolean,badEndpoint?:boolean,badConnection?:boolean,changedParent?:boolean,verifyFailure?:boolean,development?:boolean,rehearsed?:boolean}} [options] */
+/** @param {{badBranch?:boolean,badEndpoint?:boolean,badConnection?:boolean,changedParent?:boolean,verifyFailure?:boolean,development?:boolean,rehearsed?:boolean,taxonomyOnly?:boolean,feedOnly?:boolean}} [options] */
 function rehearsal(options = {}) {
   const parent = {
     id: taxonomyTarget.parentId,
@@ -252,7 +254,10 @@ function rehearsal(options = {}) {
             ? options.development && migrated
             : options.rehearsed || (!options.development && migrated)
         )
-          ? registry.slice(0, options.taxonomyOnly ? 4 : registry.length)
+          ? registry.slice(
+              0,
+              options.taxonomyOnly ? 4 : options.feedOnly ? 5 : registry.length,
+            )
           : baseline(),
       };
     },
@@ -488,4 +493,32 @@ test('Neon CLI failures identify only the bounded phase and retain truthful migr
       /secret|password|private-host|postgresql/,
     );
   }
+});
+
+test('capacity rehearsal preserves the fixed child guards and requires accepted 0006 before shared apply', async () => {
+  const child = rehearsal();
+  const result = await rehearseSubjectCapacity(child.deps);
+  assert.equal(result.migration, '0006');
+  assert.equal(result.source_unchanged, true);
+  assert.ok(child.connections.every((c) => c.ended));
+  const missing = rehearsal({
+    development: true,
+    rehearsed: true,
+    feedOnly: true,
+  });
+  await assert.rejects(applyDevelopmentSubjectCapacity(missing.deps), {
+    code: 'TAXONOMY_REHEARSAL_REQUIRED',
+  });
+  assert.equal(missing.status().migrated, false);
+  const unsafe = rehearsal({ badEndpoint: true });
+  await assert.rejects(rehearseSubjectCapacity(unsafe.deps), {
+    code: 'TAXONOMY_ENDPOINT_INVALID',
+  });
+  assert.equal(unsafe.status().migrated, false);
+  const shared = rehearsal({ development: true, rehearsed: true });
+  const applied = await applyDevelopmentSubjectCapacity(shared.deps);
+  assert.equal(applied.migration, '0006');
+  assert.equal(applied.rehearsal_child_unchanged, true);
+  assert.equal(applied.private_data_preserved, true);
+  assert.ok(shared.connections.every((c) => c.ended));
 });

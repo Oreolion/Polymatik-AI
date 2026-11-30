@@ -110,7 +110,9 @@ export function isEvidenceResponse(
     ]) ||
     v.protocol_version !== 'evidence-read-v1' ||
     v.resource_id !== resourceId ||
-    v.retriever_version !== 'lexical-overlap-v1' ||
+    !['lexical-overlap-v1', 'postgres-fts-simple-v1'].includes(
+      String(v.retriever_version),
+    ) ||
     !uuid(v.request_id) ||
     !['evidence', 'no_evidence', 'quotation_unavailable'].includes(
       String(v.status),

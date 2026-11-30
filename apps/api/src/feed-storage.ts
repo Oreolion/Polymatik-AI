@@ -1,5 +1,5 @@
 import {
-  catalogSubjects,
+  persistedSubjects,
   type CatalogSubject,
 } from '@polymatik/domain-types/catalog-v2';
 import {
@@ -38,7 +38,7 @@ const uuid = (v: unknown): v is string =>
 const basis = (v: unknown): v is Basis =>
   v === 'interests' || v === 'cold_start' || v === 'no_matches';
 const reason = (v: unknown): v is CatalogSubject | null =>
-  v === null || catalogSubjects.some((s) => s === v);
+  v === null || persistedSubjects.some((s) => s === v);
 export function validBatchSeed(value: unknown): value is BatchSeed {
   if (
     !record(value) ||

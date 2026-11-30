@@ -1,5 +1,7 @@
 'use client';
 
+import { maxInterestSubjects } from '@polymatik/domain-types/account-v2';
+import { interestSubjects } from '@polymatik/domain-types/interests';
 import AccountInterests from '../account-interests';
 import { useManagedClient, type AuthClient } from '../use-managed-client';
 
@@ -24,9 +26,9 @@ export default function OnboardingView({ expanded }: { expanded: boolean }) {
           Let curiosity <em>lead.</em>
         </h1>
         <p className="intro-description">
-          A few starting points, with room to wander. Choose up to three
-          subjects, or skip this step. You can always edit your choices in
-          Profile.
+          A few starting points, with room to wander. Choose up to{' '}
+          {expanded ? maxInterestSubjects : interestSubjects.length} subjects,
+          or skip this step. You can always edit your choices in Profile.
         </p>
       </header>
       {client ? (
@@ -69,12 +71,12 @@ function AccountRecovery() {
     >
       <h2 id="welcome-account-title">Your collection is still open.</h2>
       <p>
-        We couldn’t confirm your account. You can sign in from Profile or keep
-        exploring without choosing subjects.
+        We couldn’t confirm your account. You can sign in or keep exploring
+        without choosing subjects.
       </p>
       <div className="detail-actions">
-        <a className="detail-primary" href="/profile">
-          Open Profile
+        <a className="detail-primary" href="/sign-in">
+          Sign in
         </a>
         <a className="detail-back" href="/">
           Keep exploring ↗

@@ -3,14 +3,20 @@ import type { ResourceCatalogState } from './catalog';
 import type { WebResource } from './catalog';
 import {
   isCatalogEntry,
-  catalogSubjects,
+  subjectBrowseOrder,
   type CatalogSubject,
 } from '@polymatik/domain-types/catalog-v2';
 import { isCatalogResource } from '@polymatik/domain-types/catalog-resource';
 export { resources } from '@polymatik/domain-types/discovery-preview';
 export type Resource = WebResource;
 export type Topic = 'All subjects' | CatalogSubject;
-export const topics = ['All subjects', ...catalogSubjects] as const;
+export const topics = ['All subjects', ...subjectBrowseOrder] as const;
+// Preserve the legacy API's supported choices rather than slicing a new order.
+export const legacyTopics = topics.filter(
+  (topic) =>
+    topic === 'All subjects' ||
+    resources.some((resource) => resource.topic === topic),
+);
 export type CatalogFilters = {
   topic?: Topic;
   query?: string;

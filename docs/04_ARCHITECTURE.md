@@ -2,6 +2,15 @@
 
 ## Architecture style
 
+**30 November — prepared persistent public evidence boundary:** the resource
+reader now has an opt-in psycopg adapter with read-only, bounded, parameterized
+PostgreSQL FTS and content/current-policy integrity checks. Prepared 0007 adds
+immutable versions/passages, GIN and a separate NOLOGIN evidence reader role with
+no private product-table access. It is not applied; no corpus/import/activation or
+hosted Python target exists. Existing Worker→Hyperdrive→Neon product operations
+are unchanged. Fixed-child SQL/role proof, reviewed staging/activation and actual
+FTS evaluations remain next gates. No semantic or generation claim. docs/55/24.
+
 **Connected resource research, 27 November:** the web resource panel now crosses
 the same-origin BFF and independently authenticated product API before reaching
 Python with a 30-second body-bound HMAC delegation. Browser cookies never reach

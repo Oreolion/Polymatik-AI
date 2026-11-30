@@ -1,5 +1,5 @@
 import {
-  catalogSubjects,
+  persistedSubjects,
   isCatalogEntry,
 } from '@polymatik/domain-types/catalog-v2';
 import type { components } from './api.generated';
@@ -112,15 +112,18 @@ export function isLibraryChange(value: unknown): value is AccountLibraryChange {
     typeof value.saved === 'boolean'
   );
 }
+/** Current expanded-account selection budget; legacy v1 remains unchanged. */
+export const maxInterestSubjects = 5;
+
 export function interestUpdateV2(value: unknown): InterestUpdateV2 | null {
   if (
     !object(value) ||
     Object.keys(value).length !== 2 ||
     !Array.isArray(value.subjects) ||
-    value.subjects.length > 3 ||
+    value.subjects.length > maxInterestSubjects ||
     new Set(value.subjects).size !== value.subjects.length ||
     !value.subjects.every((subject) =>
-      catalogSubjects.some((item) => item === subject),
+      persistedSubjects.some((item) => item === subject),
     )
   )
     return null;
@@ -134,7 +137,7 @@ export function interestUpdateV2(value: unknown): InterestUpdateV2 | null {
   const subjects = value.subjects;
   return {
     status: value.status,
-    subjects: catalogSubjects.filter((subject) => subjects.includes(subject)),
+    subjects: persistedSubjects.filter((subject) => subjects.includes(subject)),
   };
 }
 export function isInterestsV2(value: unknown): value is InterestsV2 {

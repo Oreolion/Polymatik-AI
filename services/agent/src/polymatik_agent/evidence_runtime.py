@@ -1,6 +1,6 @@
-"""Explicit loopback research runtime for a reviewed, local read-only corpus.
+"""Explicit loopback research runtime; package or restricted PostgreSQL reads.
 
-Not a production database adapter, deployment target, or automatic source fetcher.
+No migration, import, source fetch or hosted service is started implicitly.
 """
 
 import argparse
@@ -39,19 +39,45 @@ def configured_app(manifest: Path, secret: str):
     )
 
 
+def postgres_app(dsn: str, secret: str):
+    from polymatik_agent.evidence_postgres import PostgresRepository, postgres_connection
+
+    repository = PostgresRepository(postgres_connection(dsn))
+    return create_app(
+        verify_bearer=delegation_verifier(secret),
+        evidence_reader=EvidenceReader(
+            repository, timeout_seconds=3.0, candidate_lookup=repository.retrieve
+        ),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, required=True)
+    storage = parser.add_mutually_exclusive_group(required=True)
+    storage.add_argument("--manifest", type=Path)
+    storage.add_argument("--postgres", action="store_true")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("Invalid port")
     try:
-        app = configured_app(args.manifest, os.environ.get("EVIDENCE_GATEWAY_SECRET", ""))
+        secret = os.environ.get("EVIDENCE_GATEWAY_SECRET", "")
+        app = (
+            postgres_app(os.environ.get("EVIDENCE_DATABASE_URL", ""), secret)
+            if args.postgres
+            else configured_app(args.manifest, secret)
+        )
     except (ValueError, OSError):
-        parser.exit(1, "Evidence startup failed: check the private key and reviewed package.\n")
+        parser.exit(
+            1, "Evidence startup failed: check private configuration and reviewed storage.\n"
+        )
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_config=None, access_log=False)
+    if args.postgres and os.name == "nt":
+        # Psycopg async libpq requires a selector event loop on Windows.
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    uvicorn.run(
+        app, host="127.0.0.1", port=args.port, loop="asyncio", log_config=None, access_log=False
+    )
 
 
 if __name__ == "__main__":

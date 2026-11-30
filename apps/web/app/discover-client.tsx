@@ -7,6 +7,7 @@ import {
   resources,
   selectCatalogResources,
   topics,
+  legacyTopics,
   setResourceSaved,
 } from '../src/discover';
 import type { Topic } from '../src/discover';
@@ -30,6 +31,7 @@ import {
 } from '../src/collection-context';
 import ResourceDetailView from './resource-detail-view';
 import ProfileView from './profile-view';
+import AccountEntry from './account-entry';
 import LibraryView from './library-view';
 import ForYouFeed from './for-you-feed';
 import ResourceStateView, {
@@ -300,7 +302,7 @@ export default function DiscoverClient({
       ? { status: 'ready', items: device.items }
       : pages.state
     : catalog;
-  const availableTopics = expandedCatalog ? topics : topics.slice(0, 4);
+  const availableTopics = expandedCatalog ? topics : legacyTopics;
 
   function clearFilters() {
     setContext((current) => resetCollectionFilters(current, view));
@@ -643,10 +645,13 @@ export default function DiscoverClient({
                       : 'Discover'}
             </a>
           </nav>
-          <span className="topbar-note">
-            <span className="status-dot" />
-            Room for a new idea
-          </span>
+          <div className="topbar-actions">
+            <span className="topbar-note">
+              <span className="status-dot" />
+              Room for a new idea
+            </span>
+            <AccountEntry />
+          </div>
         </header>
         <main
           id="main-content"
@@ -1213,7 +1218,10 @@ export default function DiscoverClient({
                     Between one subject and another. Between a question and a
                     better question.
                   </p>
-                  <p>This collection is an invitation to wander a little.</p>
+                  <p>
+                    Start with foundations, then explore matter, life, mind, and
+                    society.
+                  </p>
                   <div className="subject-index">
                     <span className="eyebrow">IN THIS COLLECTION</span>
                     {availableTopics.slice(1).map((value, index) => (
@@ -1228,7 +1236,9 @@ export default function DiscoverClient({
                           headingRef.current?.focus();
                         }}
                       >
-                        <span className="index-number">0{index + 1}</span>
+                        <span className="index-number">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
                         <span>{value}</span>
                         <span aria-hidden="true">↗</span>
                       </button>

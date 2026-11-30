@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { profileName } from '@polymatik/domain-types/profile';
+import { beginGoogleSignIn } from '../src/auth-entry';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
 import AccountInterests from './account-interests';
@@ -82,19 +83,8 @@ function ProfileContent({
     setBusy('signin');
     setError('');
     setNotice('');
-    try {
-      const result = await authClient.signIn.social({
-        provider: 'google',
-        callbackURL: '/onboarding',
-        errorCallbackURL: '/profile?authError=1',
-      });
-      if (result.error)
-        setError('Google sign-in could not be started. Please try again.');
-    } catch {
-      setError('Google sign-in could not be reached. Please try again.');
-    } finally {
-      setBusy(null);
-    }
+    setError((await beginGoogleSignIn(authClient, 'profile')) ?? '');
+    setBusy(null);
   }
   async function signOut() {
     if (!authClient) return;

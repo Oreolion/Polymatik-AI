@@ -81,7 +81,11 @@ test('new subjects allow saved curiosity while browse pages remain honestly empt
     'Literature',
     'Economics',
   ];
-  assert.deepEqual(catalogSubjects, [...establishedSubjects, ...additional]);
+  assert.deepEqual(catalogSubjects, [
+    ...establishedSubjects,
+    ...additional,
+    'Engineering',
+  ]);
   /** @type {(string|null)[]} */
   const calls = [];
   const api = createApi({
@@ -107,7 +111,16 @@ test('new subjects allow saved curiosity while browse pages remain honestly empt
       { status: 'selected', subjects: [subject] },
     );
   }
-  assert.deepEqual(calls, additional);
+  const engineering = await api.fetch(
+    new Request('https://api.test/v2/resources?subject=Engineering'),
+  );
+  assert.equal(engineering.status, 200);
+  assert.deepEqual(await engineering.json(), { items: [], next_cursor: null });
+  assert.equal(
+    interestUpdateV2({ status: 'selected', subjects: ['Engineering'] }),
+    null,
+  );
+  assert.deepEqual(calls, [...additional, 'Engineering']);
 });
 
 test('query and cursor validation are bounded, strict and bound to the original filters', () => {

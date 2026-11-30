@@ -3,8 +3,8 @@ import type { components } from './api.generated';
 /** The expanded public domain. PreviewResource remains a legacy wire contract. */
 export type CatalogEntry = components['schemas']['CatalogEntry'];
 export type CatalogPage = components['schemas']['CatalogPage'];
-// Existing persisted preferences retain this order until a separately reviewed
-// database taxonomy migration. Browse filters can safely return empty pages.
+// Wire/storage order is independent of editorial browsing order. Never reorder
+// persisted arrays without a separately reviewed database taxonomy migration.
 export const establishedSubjects = [
   'Physics',
   'Mathematics',
@@ -14,7 +14,7 @@ export const establishedSubjects = [
   'Philosophy',
   'Sociology',
 ] as const;
-export const catalogSubjects = [
+export const persistedSubjects = [
   ...establishedSubjects,
   'Chemistry',
   'Art',
@@ -24,6 +24,8 @@ export const catalogSubjects = [
   'Literature',
   'Economics',
 ] as const;
+// Engineering is browse-only until its separate editorial/database rollout.
+export const catalogSubjects = [...persistedSubjects, 'Engineering'] as const;
 export const catalogKinds = [
   'Chapter',
   'Interactive',
@@ -34,6 +36,24 @@ export const catalogKinds = [
 ] as const;
 export const catalogPageLimit = 5;
 export type CatalogSubject = (typeof catalogSubjects)[number];
+/** Owner-selected learning progression, not a scientific reduction hierarchy. */
+export const subjectBrowseOrder = [
+  'Mathematics',
+  'Physics',
+  'Computing',
+  'Engineering',
+  'Chemistry',
+  'Biology',
+  'Psychology',
+  'Sociology',
+  'Economics',
+  'Politics',
+  'History',
+  'Philosophy',
+  'Metaphysics',
+  'Literature',
+  'Art',
+] as const satisfies readonly CatalogSubject[];
 export type CatalogKind = (typeof catalogKinds)[number];
 export type CatalogPageInput = {
   limit?: number;

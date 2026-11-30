@@ -365,6 +365,136 @@ select:focus-visible,
   gap: 9px;
   color: var(--muted);
 }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.account-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.account-entry:hover {
+  background: var(--wash);
+  border-color: var(--teal);
+}
+.sign-in-page {
+  min-height: 100svh;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 24px clamp(20px, 5vw, 80px) 64px;
+}
+.sign-in-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.sign-in-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
+}
+.sign-in-brand {
+  font: 500 26px var(--serif);
+  text-decoration: none;
+}
+.sign-in-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 96px);
+  padding-top: clamp(48px, 9vw, 120px);
+}
+.sign-in-intro h1 {
+  font: 400 clamp(44px, 5.5vw, 76px) / 1.08 var(--serif);
+  letter-spacing: -2px;
+  margin-top: 24px;
+}
+.sign-in-intro h1 em {
+  color: var(--teal);
+}
+.sign-in-intro .intro-description {
+  max-width: 42ch;
+  line-height: 1.7;
+}
+.sign-in-footnote {
+  max-width: 40ch;
+  margin-top: 40px;
+  padding-left: 20px;
+  border-left: 2px solid var(--teal);
+  color: var(--muted);
+  line-height: 1.7;
+}
+.sign-in-panel {
+  background: var(--surface);
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--teal);
+}
+.sign-in-panel h2 {
+  font: 400 32px / 1.2 var(--serif);
+  margin-block: 16px 24px;
+}
+.sign-in-panel p {
+  line-height: 1.7;
+}
+.sign-in-actions {
+  display: grid;
+  gap: 20px;
+}
+.sign-in-actions > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.sign-in-actions .detail-primary {
+  justify-content: center;
+  margin: 0;
+  width: 100%;
+  min-height: 48px;
+}
+.sign-in-privacy {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 1000px) {
+  .topbar-actions .topbar-note {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .sign-in-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sign-in-footnote {
+    display: none;
+  }
+  .sign-in-nav {
+    font-size: 13px;
+  }
+  .sign-in-brand {
+    font-size: 23px;
+  }
+  .account-entry {
+    padding-inline: 12px;
+  }
+}
 .status-dot {
   width: 5px;
   height: 5px;

@@ -1,5 +1,5 @@
 // Generated from openapi/v1.json by openapi-typescript. Do not edit.
-// Schema SHA-256: 263483334db771e2469d2feaf4325cadf5c72ed2c5dc6b3faac498fb387afcf6
+// Schema SHA-256: 7627258be80037fd3f2cb7991f1821102aca3d4267b55267cd521336fc4c6010
 export interface paths {
   '/v1/health': {
     parameters: {
@@ -239,18 +239,18 @@ export interface paths {
     };
     /**
      * Read current private subject choices (expanded catalog)
-     * @description Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
+     * @description Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
      */
     get: operations['getInterestsV2'];
     /**
      * Replace current subject choices or explicitly skip (expanded catalog)
-     * @description Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
+     * @description Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
      */
     put: operations['updateInterestsV2'];
     post?: never;
     /**
      * Clear current subject choices without changing saved resources (expanded catalog)
-     * @description Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
+     * @description Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.
      */
     delete: operations['resetInterestsV2'];
     options?: never;
@@ -443,7 +443,8 @@ export interface components {
         | 'Politics'
         | 'History'
         | 'Literature'
-        | 'Economics';
+        | 'Economics'
+        | 'Engineering';
       /**
        * Format: uri
        * @description Canonical ASCII HTTPS source URL, with no credentials; publication review is separate from transport validation.
@@ -467,6 +468,7 @@ export interface components {
         | 'History'
         | 'Literature'
         | 'Economics'
+        | 'Engineering'
       )[];
       cover: components['schemas']['CatalogCover'] | null;
     };
@@ -610,7 +612,8 @@ export interface components {
         | 'Politics'
         | 'History'
         | 'Literature'
-        | 'Economics';
+        | 'Economics'
+        | 'Engineering';
       /** @enum {string} */
       kind?:
         | 'Chapter'
@@ -740,7 +743,7 @@ export interface components {
        * @default lexical-overlap-v1
        * @enum {string}
        */
-      retriever_version: 'lexical-overlap-v1';
+      retriever_version: 'lexical-overlap-v1' | 'postgres-fts-simple-v1';
       /**
        * Limitations
        * @default [
@@ -1911,7 +1914,8 @@ export interface operations {
           | 'Politics'
           | 'History'
           | 'Literature'
-          | 'Economics';
+          | 'Economics'
+          | 'Engineering';
         /** @description Exact resource format. */
         kind?:
           | 'Chapter'

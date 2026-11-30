@@ -40,6 +40,20 @@ test('evidence wire contract rejects widening, unsafe citations and inconsistent
   assert.equal(isEvidenceResponse(page, 'atoms'), true);
   assert.equal(
     isEvidenceResponse(
+      { ...page, retriever_version: 'postgres-fts-simple-v1' },
+      'atoms',
+    ),
+    true,
+  );
+  assert.equal(
+    isEvidenceResponse(
+      { ...page, retriever_version: 'arbitrary-retriever' },
+      'atoms',
+    ),
+    false,
+  );
+  assert.equal(
+    isEvidenceResponse(
       {
         ...page,
         citations: [

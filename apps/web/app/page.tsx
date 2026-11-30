@@ -11,8 +11,16 @@ export default function Home({
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const expandedCatalog = configuredProductApi(env).catalogVersion === 'v2';
   return (
-    <Suspense fallback={<DiscoverClient catalog={{ status: 'loading' }} />}>
+    <Suspense
+      fallback={
+        <DiscoverClient
+          catalog={{ status: 'loading' }}
+          expandedCatalog={expandedCatalog}
+        />
+      }
+    >
       <CatalogPage {...(searchParams ? { searchParams } : {})} />
     </Suspense>
   );

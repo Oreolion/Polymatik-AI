@@ -15,7 +15,7 @@ import {
 import { verifyApplicationRole } from './catalog-role.mjs';
 import { verifyInterests } from './interests-verify.mjs';
 import { verifyLibrary } from './library-verify.mjs';
-import { catalogSubjects } from '../packages/domain-types/src/catalog-v2.ts';
+import { persistedSubjects } from '../packages/domain-types/src/catalog-v2.ts';
 
 export const taxonomyTarget = Object.freeze({
   projectId: 'gentle-shadow-65971019',
@@ -208,7 +208,7 @@ export async function verifyTaxonomyLogin(client) {
       "INSERT INTO polymatik.user_interests(user_id,status,subjects) VALUES($1,'selected',$2)",
       [aliceId, ['Physics']],
     );
-    for (const subject of catalogSubjects) {
+    for (const subject of persistedSubjects) {
       await client.query(
         'UPDATE polymatik.user_interests SET subjects=$2 WHERE user_id=$1',
         [aliceId, [subject]],
@@ -321,12 +321,26 @@ export function applyDevelopmentProductStorage(deps) {
     throw new TaxonomyError('STORAGE_CALLBACKS_REQUIRED');
   return operateTaxonomy(deps, true, '0005');
 }
+/** Explicit capacity rollout; fixed targets and preservation guards are reused.
+ * @param {Dependencies} deps */
+export function rehearseSubjectCapacity(deps) {
+  if (!deps.migrate || !deps.verify)
+    throw new TaxonomyError('STORAGE_CALLBACKS_REQUIRED');
+  return operateTaxonomy(deps, false, '0006');
+}
+/** Requires the accepted child checksum and a separate shared-development decision.
+ * @param {Dependencies} deps */
+export function applyDevelopmentSubjectCapacity(deps) {
+  if (!deps.migrate || !deps.verify)
+    throw new TaxonomyError('STORAGE_CALLBACKS_REQUIRED');
+  return operateTaxonomy(deps, true, '0006');
+}
 /** Explicit caller authorization is required; never used by startup or deploy.
  * @param {Dependencies} deps */
 export function applyDevelopmentTaxonomy(deps) {
   return operateTaxonomy(deps, true);
 }
-/** @param {Dependencies} deps @param {boolean} development @param {'0004'|'0005'} version */
+/** @param {Dependencies} deps @param {boolean} development @param {'0004'|'0005'|'0006'} version */
 async function operateTaxonomy(deps, development, version = '0004') {
   const global = ['--project-id', taxonomyTarget.projectId];
   const clients = [];

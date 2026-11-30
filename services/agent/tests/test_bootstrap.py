@@ -43,6 +43,8 @@ import polymatik_agent.evidence_cli
 import polymatik_agent.evidence_service
 import polymatik_agent.evidence_gateway
 import polymatik_agent.evidence_runtime
+import polymatik_agent.evidence_postgres
+import polymatik_agent.evidence_storage_plan
 import polymatik_agent.catalog_evidence_review
 import polymatik_agent.json_input
 assert polymatik_agent.__file__ is not None
@@ -69,6 +71,9 @@ def test_runtime_dependencies_are_pinned_without_a_model_provider() -> None:
         "langgraph",
         "langsmith",
         "pydantic",
+        "psycopg[binary]",
         "uvicorn",
     }
-    assert all(re.fullmatch(r"[a-z-]+==\d+\.\d+\.\d+", entry) for entry in dependencies)
+    assert all(
+        re.fullmatch(r"[a-z-]+(?:\[binary\])?==\d+\.\d+\.\d+", entry) for entry in dependencies
+    )

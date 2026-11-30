@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test, { after, before } from 'node:test';
 import ts from 'typescript';
 import { resources } from '../../packages/domain-types/src/discovery-preview.ts';
+import { subjectBrowseOrder } from '../../packages/domain-types/src/catalog-v2.ts';
 import {
   runtimeBackend,
   startApiWorker,
@@ -67,6 +68,26 @@ after(async () => {
   } finally {
     await apiWorker?.stop();
   }
+});
+
+test('public landing provides a sign-in entry and dedicated registration page without catalog or private data', async () => {
+  const home = await (await fetch(new URL('/', base))).text();
+  assert.match(home, /href="\/sign-in"/);
+  assert.ok(home.includes('Sign in'));
+  const response = await fetch(
+    new URL('/sign-in?next=https://example.org/', base),
+  );
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  for (const text of [
+    'Sign in or create an account',
+    'Preparing secure sign-in',
+    'Keep exploring',
+    'Your account Library is private',
+  ])
+    assert.ok(html.includes(text), text);
+  assert.ok(!html.includes('alice@example.test'));
+  assert.ok(!html.includes('href="https://example.org/"'));
 });
 
 test('built web renders catalog and detail through its service binding with public-network access denied', async () => {
@@ -291,13 +312,44 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
     assert.deepEqual(await change.json(), { id: 'fixture-9', saved: true });
     const interests = await call('/api/account/v2/interests', 'PUT', {
       status: 'selected',
-      subjects: ['Politics', 'Art', 'Chemistry'],
+      subjects: ['Politics', 'History', 'Art', 'Metaphysics', 'Chemistry'],
     });
     assert.equal(interests.status, 200);
     assert.deepEqual(await interests.json(), {
       status: 'selected',
-      subjects: ['Chemistry', 'Art', 'Politics'],
+      subjects: ['Chemistry', 'Art', 'Metaphysics', 'Politics', 'History'],
     });
+    const fiveRead = await call('/api/account/v2/interests');
+    assert.deepEqual((await fiveRead.json()).subjects, [
+      'Chemistry',
+      'Art',
+      'Metaphysics',
+      'Politics',
+      'History',
+    ]);
+    assert.equal(
+      (
+        await call('/api/account/v2/interests', 'PUT', {
+          status: 'selected',
+          subjects: [
+            'Physics',
+            'Mathematics',
+            'Computing',
+            'Biology',
+            'Psychology',
+            'Philosophy',
+          ],
+        })
+      ).status,
+      422,
+    );
+    const capacityWelcome = await (
+      await fetch(`${fixture.origin}/onboarding`)
+    ).text();
+    assert.match(
+      capacityWelcome.replace(/<[^>]*>/g, ''),
+      /Choose up to\s+5 subjects/,
+    );
     const readSelection = (body = {}) =>
       fetch(`${fixture.origin}/api/account/v2/feed`, {
         method: 'POST',
@@ -319,7 +371,7 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
     assert.equal(selection.headers.get('cache-control'), 'no-store');
     await call('/api/account/v2/interests', 'PUT', {
       status: 'selected',
-      subjects: ['Physics'],
+      subjects: ['Physics', 'Mathematics', 'Computing', 'Chemistry', 'Art'],
     });
     assert.ok(noMatches.next_cursor);
     assert.equal(
@@ -434,7 +486,14 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
       (
         await call('/api/account/v2/interests', 'PUT', {
           status: 'selected',
-          subjects: ['Physics', 'Mathematics', 'Computing', 'Biology'],
+          subjects: [
+            'Physics',
+            'Mathematics',
+            'Computing',
+            'Biology',
+            'Psychology',
+            'Philosophy',
+          ],
         })
       ).status,
       422,
@@ -526,6 +585,31 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
     ])
       assert.ok(html.includes(text), text);
     assert.ok(!html.includes('Fixture learning resource 5'));
+    for (const region of [
+      html.match(/aria-label="Filter by subject"[\s\S]*?<\/div>/)?.[0],
+      html.match(/class="subject-index"[\s\S]*?<\/div>/)?.[0],
+    ]) {
+      assert.ok(region, 'feed filter and collection index are present');
+      let previous = -1;
+      for (const subject of subjectBrowseOrder) {
+        const position = region.indexOf(`>${subject}<`);
+        assert.ok(
+          position > previous,
+          `${subject} follows the requested browse order`,
+        );
+        previous = position;
+      }
+    }
+    assert.ok(html.includes('class="index-number">10</span>'));
+    assert.ok(!html.includes('class="index-number">010</span>'));
+    const engineering = await (
+      await fetch(`${origin}/api/catalog?subject=Engineering`)
+    ).json();
+    assert.deepEqual(
+      engineering.items,
+      [],
+      'engineering remains honestly empty without reviewed content',
+    );
     assert.ok(
       html.includes('class="resource-art-window"'),
       'cover footer is clipped in the shared presentation',

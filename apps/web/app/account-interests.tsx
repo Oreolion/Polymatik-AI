@@ -2,14 +2,17 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { interestSubjects } from '@polymatik/domain-types/interests';
-import { catalogSubjects } from '@polymatik/domain-types/catalog-v2';
-import type { InterestsV2 } from '@polymatik/domain-types/account-v2';
+import { persistedSubjects } from '@polymatik/domain-types/catalog-v2';
+import {
+  maxInterestSubjects,
+  type InterestsV2,
+} from '@polymatik/domain-types/account-v2';
 import {
   accountInterests,
   AccountInterestsError,
 } from '../src/account-interests';
 
-type InterestSubject = (typeof catalogSubjects)[number];
+type InterestSubject = (typeof persistedSubjects)[number];
 const descriptions: Record<InterestSubject, string> = {
   Physics: 'Matter, motion, and the rules beneath everyday things.',
   Mathematics: 'Patterns, probability, and new ways to reason.',
@@ -40,7 +43,10 @@ export default function AccountInterests({
 }) {
   const [saved, setSaved] = useState<InterestsV2 | null>(null);
   const [subjects, setSubjects] = useState<InterestSubject[]>([]);
-  const choices = expanded ? catalogSubjects : interestSubjects;
+  const choices = expanded ? persistedSubjects : interestSubjects;
+  const selectionLimit = expanded
+    ? maxInterestSubjects
+    : interestSubjects.length;
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -190,13 +196,12 @@ export default function AccountInterests({
               <legend>
                 Your subjects{' '}
                 <span className="interest-count" role="status">
-                  {subjects.length} / 3 selected
+                  {subjects.length} / {selectionLimit} selected
                 </span>
               </legend>
               <p id="interests-help" className="profile-caption">
-                {expanded
-                  ? 'Choose up to three of fourteen subjects. Some areas are still growing.'
-                  : 'Choose up to three subjects from the current collection.'}{' '}
+                Choose up to {selectionLimit} subjects.{' '}
+                {expanded && 'Some areas are still growing. '}
                 You can change your choices later.
               </p>
               {choices.map((subject, index) => (
@@ -207,7 +212,8 @@ export default function AccountInterests({
                     value={subject}
                     checked={subjects.includes(subject)}
                     disabled={
-                      !subjects.includes(subject) && subjects.length >= 3
+                      !subjects.includes(subject) &&
+                      subjects.length >= selectionLimit
                     }
                     onChange={(event) => {
                       const next = event.currentTarget.checked

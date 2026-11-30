@@ -52,7 +52,46 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 27 November 2026
+## Current checkpoint — 30 November 2026
+- **Subject browse order:** owner requests Mathematics → Physics → Computing /
+  Engineering → Chemistry → Biology, then mind/society/humanities. One display
+  order feeds chips/index, with two-digit indexes and expanded loading-shell mode.
+  Engineering is read-only browse with honest empty results; fourteen saved
+  choices/cap five/canonical arrays and ranking policy remain. No SQL or content
+  reclassification. Root 314/314, focused 34/34, API/built web 26/26, types/lint/
+  generation/format/build pass. Rendered acceptance stays deferred. Docs/24/48.
+  Preserve prepared 0007 and accepted 0006; Git metadata remains read-only.
+- **Account entry and M2 storage preparation:** owner defers rendered five-subject
+  acceptance and requests continuation; landing now has Sign in / Your account
+  and a dedicated Google sign-in/registration page using existing managed auth.
+  Prepared 0007 adds immutable evidence/FTS and a separate NOLOGIN reader with no
+  private product authority. Python restricted SQL adapter/runtime and file-only
+  digest plan are local; no SQL/import/activation/hosting ran. Owner pinned-driver
+  install accepted. Real SQL/role/index proof, staging/activation operator, source
+  rights/human labels and browser/hosted gates remain. Exact checks: docs/24/55.
+  No repeat 0006 SQL or dependency install. Git metadata remains read-only.
+
+- **Five subjects, shared-development SQL accepted:** owner explicitly means five
+  subjects, not topics, prioritizing this before persistent evidence. v2
+  contract/validator/onboarding/shared Profile editor accept 1-5; six is denied.
+  v1 remains unchanged. New 0006 widens only the exact selected/skipped capacity
+  CHECK; immutable 0001-0005 and existing choices/RLS/grants remain. Owner
+  isolated rehearsal on br-muddy-bar-zayn69jl passes: 0006 already applied with
+  matching checksums; four/five save/edit, six denied, skip/reset, private
+  isolation and Library pass with fixtures rolled back. Parent unchanged and
+  private data preserved. Owner shared apply on br-noisy-poetry-zaka8dav now
+  passes with 0006 verified, existing choices/protections preserved and rehearsal
+  child unchanged; same restricted isolation/Library proof passes. Do not repeat
+  child/shared SQL or grants.
+  Root 309/309, focused 45/45 and API/built-web 25/25,
+  types/lint/format/generation and web build pass. Owner normal-terminal API
+  dry run passes (280.09 KiB / 59.23 KiB gzip); packaging gate closed.
+  Local API/web are unavailable at the availability check; normal-terminal
+  start commands and signed-in Profile save-five/reload/edit check are in docs/54.
+  No agent SQL, config, install, Git write or deployment. Database compatibility
+  gate is closed; rendered/application and hosted delivery remain open. Preserve saved choices on rollback;
+  PostgreSQL evidence work remains next. Prior research/rendered gates remain
+  open. No migration or hosted acceptance follows from packaging success.
 
 - **Connected resource research workflow:** owner clarifies substantial means a
   coherent product capability. Resource questions now cross same-origin BFF,

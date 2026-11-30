@@ -1,5 +1,25 @@
 # Personalized Discover — M1-04a
 
+**30 November — collection subject order:** feed filters and the collection index
+now follow Mathematics → Physics → Computing → Engineering → Chemistry → Biology
+→ Psychology → Sociology → Economics → Politics → History → Philosophy →
+Metaphysics → Literature → Art. Computing is listed once; All subjects stays first.
+Both controls consume one presentation order. Legacy browsing retains its three
+supported subjects, with Mathematics first. Index labels use two digits through
+15 rather than displaying 010/011.
+The expanded homepage's loading shell also uses its configured catalog mode,
+keeping this order visible while the catalog request is pending. Its earlier
+three-subject fallback was identified by the built HTML ordering regression.
+
+This is a navigation progression using ordinary subject names. Resource ranking,
+canonical API/storage order, saved preferences, source metadata and the five-choice
+cap are preserved. Engineering is a browse-only category with an empty result until
+reviewed content exists. Publishing Engineering resources or selecting it in
+Profile requires a separate reviewed database-taxonomy rollout. No SQL, resource
+import, publication or deployment ran for this change. Engineering is accepted by
+catalog/BFF and For you filter requests; account preference/reason validators keep
+the existing fourteen choices. Actual tests and rendered limits: docs/24.
+
 **24 November follow-up:** this document records the original M1-04a design.
 The active API implementation now uses the accepted 0005 account batch storage
 described in docs/49. Session-keyed ephemeral cursors below remain the historical

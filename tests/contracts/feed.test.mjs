@@ -36,6 +36,35 @@ test('feed input rejects identities, unbounded exclusions, bad cursors and inval
     assert.equal(feedInput(value), null);
 });
 
+test('engineering is a browse filter while recommendation reasons stay tied to supported saved interests', () => {
+  const fixture = expandedAccountFixture();
+  assert.ok(fixture.resources[0]);
+  /** @type {import('../../packages/domain-types/src/catalog-v2.ts').CatalogEntry} */
+  const resource = {
+    ...fixture.resources[0],
+    topic: 'Engineering',
+    secondary_subjects: ['Mathematics'],
+  };
+  assert.deepEqual(feedInput({ subject: 'Engineering' }), {
+    subject: 'Engineering',
+    excluded: [],
+  });
+  const related = rankFeed(
+    [resource],
+    { status: 'selected', subjects: ['Mathematics'] },
+    { subject: 'Engineering' },
+  );
+  assert.deepEqual(related[0]?.reason, {
+    kind: 'interest',
+    subject: 'Mathematics',
+  });
+  const exploring = rankFeed([resource], { status: 'skipped', subjects: [] });
+  assert.deepEqual(exploring[0]?.reason, { kind: 'explore', subject: null });
+  assert.throws(() =>
+    rankFeed([resource], { status: 'selected', subjects: ['Engineering'] }),
+  );
+});
+
 test('private feed rechecks identity, read scope, origins and bounded input before storage', async () => {
   const f = expandedAccountFixture();
   f.interests.set('alice', { status: 'selected', subjects: ['Physics'] });

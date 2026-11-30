@@ -1,5 +1,53 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-11-30 — subject collection browsing order
+
+Owner requests Mathematics → Physics → Computing/Engineering → Chemistry →
+Biology, continuing through connected subjects. Render feed filters and collection
+index as Mathematics, Physics, Computing, Engineering, Chemistry, Biology,
+Psychology, Sociology, Economics, Politics, History, Philosophy, Metaphysics,
+Literature, Art. Computing appears once. This is an editorial navigation sequence
+using ordinary discipline names.
+
+Separate `subjectBrowseOrder` from canonical catalog/persisted order. Reordering
+stored arrays was rejected because PostgreSQL CHECKs and validated secondary
+subjects depend on it. Existing saved selections/five-subject cap stay intact.
+Engineering joins read-only catalog/filter contracts, with an honest empty page;
+publication and account selection require a separate taxonomy rollout. Persisted
+preference/reason validators and SQL probes remain the existing fourteen choices.
+No migration, content relabeling, ranking-policy, provider or publication change.
+Tests/evidence: docs/24; behavior: docs/48.
+
+### 2026-11-30 — visible account entry and isolated public evidence reader
+
+Owner requests an accessible sign-in entry on the landing page. Add a header link
+and `/sign-in` journey for the existing Google/managed-Neon flow, with anonymous
+browsing and fixed local callbacks. Reuse Profile's launch boundary rather than
+introduce password registration, another provider or caller-selected redirects.
+
+For persistent public evidence, prepare immutable reviewed versions/passages and
+PostgreSQL simple FTS/GIN. Keep the lexical reference for deterministic comparison;
+do not call this hybrid or claim retrieval improvements before real SQL/human
+labels. Python uses a separate read-only evidence role and server-only Neon URL;
+product Workers retain Hyperdrive. Reusing polymatik_app was rejected because it
+would give public-evidence code unnecessary private product-table authority.
+0007 proposes a NOLOGIN role and new-table/view reads only; usable credentials,
+isolated SQL proof and source staging/activation are separate reviewed steps.
+No old SQL, live data, provider or deployment changes. Psycopg 3.3.9 is pinned by
+the owner; license/distribution note, migration/rollback limits and tests: docs/55.
+
+
+### 2026-11-28 - five subject interests, coordinated application/schema rollout
+
+Owner clarifies five **subjects**, not topics. Expand current v2 selections from
+three to five with shared form/contract validation and a new checksummed 0006.
+Keep fourteen subjects, optional skip/edit/reset and existing rows/private guards.
+Legacy v1 stays compatible with its original taxonomy. Do not mutate old SQL or
+truncate choices. A UI-only increase was rejected because the existing database
+would reject valid new selections. Require fixed-child rehearsal and accepted
+shared-development migration before deploying the new cap. No live operation is
+performed by this decision. Evidence storage follows this dependency; docs/54.
+
 ## ADR status vocabulary
 
 ### 27 November — connected resource research workflow (Accepted implementation scope)

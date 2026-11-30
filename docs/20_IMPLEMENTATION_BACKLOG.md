@@ -4,6 +4,35 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**30 November — subject collection order:** owner requests a foundations-to-life
+progression. Feed filters/index now follow Mathematics, Physics, Computing,
+Engineering, Chemistry, Biology, Psychology, Sociology, Economics, Politics,
+History, Philosophy, Metaphysics, Literature, Art. Preserve canonical persisted
+arrays, fourteen account choices and cap five; Engineering is browse-only with
+honest empty results. Loading shell uses the configured catalog mode, avoiding
+the old three-subject flash. No migration, catalog relabeling or ranking-policy
+change. Behavior: docs/48; exact checks/remaining rendered gate: docs/24.
+
+**30 November — M2-01d preparation and account-entry correction:** owner defers
+five-subject rendered testing and requests continuation, then points out hidden
+sign-in entry. Implement public header Sign in / dedicated `/sign-in`, reusing
+managed Google/onboarding and safe recovery. Prepare registered-but-unapplied
+0007, separate NOLOGIN public-evidence reader, immutable sources/versions/passages,
+FTS/GIN schema, restricted Python adapter and file-only digest plan. Driver install
+is owner-confirmed. No migration/import/activation/hosting change is accepted.
+Next: reviewed fixed-child transactional rehearsal and staging/activation operator;
+real SQL/FTS relevance, corpus permissions and rendered/hosted gates remain open.
+Scope and commands: docs/55. Full M2-01/02 are not complete.
+
+**28 November - five subjects before evidence storage:** owner explicitly raises
+subject capacity to five (not granular topics). Coordinate v2 validation and
+onboarding/Profile with new 0006; preserve immutable 0001-0005, existing selections,
+RLS/grants, skip/reset and the current taxonomy. Fixed-child rehearsal, separate
+shared-development rollout and rendered save/reload/edit checks are required
+before deployment. No live SQL or hosted activation is inferred from local tests.
+Details/commands: docs/54. Persistent evidence storage from docs/53 resumes next;
+no corpus import, source permission upgrade, model or hosting change is included.
+
 **27 November — connected resource research checkpoint:** owner clarifies that
 substantial work means a complete product workflow rather than more isolated
 helpers. M2-01c/M2-04a connects resource questions through web/BFF/API/Python,

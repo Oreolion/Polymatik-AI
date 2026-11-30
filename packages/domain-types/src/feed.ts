@@ -2,7 +2,7 @@ import type { components } from './api.generated';
 import {
   catalogQuery,
   isCatalogEntry,
-  catalogSubjects,
+  persistedSubjects,
   type CatalogEntry,
 } from '@polymatik/domain-types/catalog-v2';
 import {
@@ -259,7 +259,7 @@ export function isFeedPage(value: unknown): value is FeedPage {
     if (item.reason.kind === 'explore' && subject === null) continue;
     if (
       item.reason.kind !== 'interest' ||
-      !catalogSubjects.some((s) => s === subject) ||
+      !persistedSubjects.some((s) => s === subject) ||
       (item.reason.subject !== item.resource.topic &&
         !item.resource.secondary_subjects.includes(
           item.reason.subject as typeof item.resource.topic,

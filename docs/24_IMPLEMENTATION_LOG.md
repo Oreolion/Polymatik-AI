@@ -1,5 +1,259 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-11-30 — foundations-to-life subject browsing order
+
+Owner requests Mathematics, Physics, Computing/Engineering, Chemistry, Biology
+and continuation through connected disciplines. Feed filters and collection index
+now share `subjectBrowseOrder`: Mathematics → Physics → Computing → Engineering →
+Chemistry → Biology → Psychology → Sociology → Economics → Politics → History →
+Philosophy → Metaphysics → Literature → Art. All subjects stays first; Computing
+appears once. Existing flat controls/themes/keyboard behavior remain. Collection
+labels now use 09/10/11 rather than 09/010/011.
+
+Canonical catalog/storage order stays independent. Extracted the existing fourteen
+`persistedSubjects` for account forms, validators, feed reasons/storage and SQL
+verification probes; five-choice cap and old arrays/rows are preserved. Engineering
+is added only to public catalog/For you filter contracts and generated types,
+with an empty-page path before content exists. No Engineering preference or
+interest reason can be forged. The feed matcher now finds a supported selected
+primary subject rather than returning a broader catalog-only type; scoring and
+curated tie breaks remain unchanged. Engineering publication/account selection
+still require a separately reviewed database-taxonomy rollout. No SQL or content
+reclassification ran.
+
+The new exact-order test was red before the presentation list existed. Built
+runtime initially failed at Engineering: the first streamed homepage shell still
+used the legacy three-subject defaults. Home fallback now takes the actual
+configured catalog mode, keeping the expanded subject list during loading. The
+same strict assertion passes without removing checks or changing budgets.
+
+Agent results, Windows / Node **24.22.1**, Vite **8.3.5**, vinext **1.3.0**:
+
+- Focused catalog/Library/feed/evaluation **34/34**;
+  `.cache/subject-order-focused.txt`. Covers exact browse and legacy order,
+  canonical saved arrays, empty Engineering API page, rejected Engineering
+  preference and valid Mathematics-based reason on a synthetic Engineering item.
+- Full root **314/314**, no skipped/failing tests;
+  `.cache/subject-order-root-summary.txt`, full output in the existing runner's
+  `.cache/subject-capacity-root-tests.txt` (current test script, concurrency two).
+- Explicit Miniflare/workerd API + built web **26/26**;
+  `.cache/subject-order-runtime.txt`. Asserts exact order in served filters/index,
+  two-digit labels, empty Engineering BFF result and existing account boundaries.
+- Final web build **Build complete**;
+  `.cache/subject-order-web-build.txt`. Existing framework sourcemap/chunk and
+  sandbox Wrangler log warnings remain; build exits successfully.
+- Root/web/API/domain/client typechecks, ESLint, Prettier, OpenAPI generation/check
+  and `git diff --check` pass (captured tool output). Initial typecheck caught
+  catalog-only versus supported-preference reason types; fixed with the bounded
+  selected-subject lookup, without casts or widening stored reasons.
+- Fixed 70-resource synthetic feed evaluation passes: ranked Precision@5
+  **0.8667**, NDCG@5 **0.8997**, five-subject Precision@5 **1.0** and valid reasons;
+  `.cache/feed-evaluation.json`. Existing deterministic policy remains; no new
+  user-relevance, scientific hierarchy or quality improvement is claimed.
+
+Files: domain catalog/account/feed and OpenAPI/generated contracts; web Discover
+model/component/Home fallback and interests' unchanged supported-choice source;
+API feed matcher/storage reason validator; taxonomy probe's supported-choice loop;
+catalog/Library/feed/built-runtime tests; README, ADR/backlog/design/docs/48 and
+updated scoped commit commands in docs/55. No migration/grant/provider/import,
+publication, Git write, push or deployment. Existing pending storage/five-subject
+work remains intact. Owner defers rendered checks; served HTML/HTTP proof is not
+keyboard/theme/visual acceptance. Normal terminal commands remain in docs/55;
+next storage ticket is the reviewed isolated 0007 rehearsal, not repeated 0006 SQL.
+
+### 2026-11-30 — visible sign-in journey and prepared PostgreSQL evidence reader
+
+Owner requests continuation and defers five-subject rendered acceptance, then
+identifies the missing landing sign-in entry. Added header Sign in / verified Your
+account, `/sign-in` editorial page, managed Google registration/sign-in, anonymous
+exit, existing-session state and caught failure recovery. Profile shares the
+fixed-local-callback launch helper; onboarding recovery points to Sign in. No
+provider/auth setting or local secrets change. Public SSR has no private identity.
+
+Prepared registered **0007**, never executed: source state/current-version pointer,
+immutable rights-reviewed original/normalized versions and exact passages, simple
+FTS/GIN, FORCE RLS and separate NOLOGIN `polymatik_evidence_reader`. Only new
+evidence/view reads are granted to that role; product role gets no new authority.
+Python opt-in restricted async SQL repository validates raw/source/passage/search
+integrity, role/private-denial/write-denial, known public resource, capped literal
+FTS candidates and final current-policy/publication check. Missing configured SQL
+never becomes fixture success. Explicit wire versions distinguish SQL from the
+unchanged lexical package reference. File-only package digest/count plan performs
+no import, activation or network operation. Existing 0001–0006 bytes preserved.
+
+Owner's `uv add --package polymatik-agent "psycopg[binary]==3.3.9" --no-sync &&
+uv sync --all-packages` reports 55 resolved, four installed including psycopg/
+binary 3.3.9 and tzdata 2026.6. Manifest/lock changes verified; agent imports both
+installed driver distributions at 3.3.9. Earlier agent install attempts failed at
+global cache ACL then restricted PyPI sockets; no protected-directory workaround.
+LGPL-3.0-only recorded in docs/55; no model or new external provider added.
+
+Tests were red before helper/adapter implementation. Strict JSON date decoding
+was corrected after adapter tests failed; original lexical wire-fixture wording
+was preserved after the full Python suite caught drift. Migration-order tests now
+include prepared 0007; no assertion removed or limit raised. Actual agent results,
+Windows / Node **24.22.1** / Python **3.12.6**, installed Vite **8.3.5**, vinext
+**1.3.0**, explicit Miniflare/workerd for built HTTP checks:
+
+- Root **312/312**, no skipped/failing tests. Exact full output:
+  `.cache/subject-capacity-root-tests.txt`; summary
+  `.cache/account-entry-root-summary.txt`. Name is retained from the existing local
+  runner, which reads the current root test script with concurrency two.
+- Python **102/102**, output `.cache/evidence-storage-python-full.txt`;
+  repository Ruff check/format pass. SQL behavior uses deterministic connection
+  doubles here, not a live PostgreSQL server or proof of DDL/role/FTS acceptance.
+- Built web + connected research **20/20**, output
+  `.cache/storage-auth-built-runtime.txt`. Includes landing entry, dedicated
+  `/sign-in` SSR without private data or caller-selected external link, existing
+  catalog/account boundaries and real web Worker → API Worker → Python HTTP with
+  synthetic source withdrawal. This HTTP journey uses the package repository,
+  not the unprovisioned PostgreSQL adapter.
+- Web build ends **Build complete**, `/sign-in` included, output
+  `.cache/account-entry-web-build.txt`. Existing framework sourcemap/chunk warnings
+  remain; no build failure. Standard Wrangler API dry-run is not newly claimed.
+- Root JS-contract typecheck, affected web/API/domain/client typechecks,
+  OpenAPI generation/check, repository ESLint and Prettier pass (captured tool
+  output; `.cache/account-entry-root-types.txt`, `.cache/storage-auth-eslint.txt`,
+  `.cache/storage-auth-format.txt`). `git diff --check` passes; new 0007 bytes are LF.
+- Frozen offline lexical evaluation **20/20**, source Recall@5 **1.0**, MRR **1.0**,
+  absence **7/7**, zero external calls; `.cache/storage-reference-evaluation.json`.
+  No baseline ranking change or PostgreSQL quality delta is claimed. SQL rank,
+  GIN usage, latency and human claim-support labels remain unmeasured.
+
+Computer-use skill read. Two browser-inventory attempts: kernel reset, then helper
+startup failure `The system cannot find the path specified (os error 3)`. No UI
+input or screenshot occurred. New Google/rendered keyboard/theme/reflow checks
+and earlier five-subject UI acceptance remain deferred, not passed. Header loads
+the shared managed SDK/session after hydration; its public-visit transfer/latency
+cost and layout stability still need rendered performance measurement.
+
+Files: new account entry/sign-in views and `auth-entry.ts`; Discover/Profile/
+onboarding/CSS; 0007 and fixed migration registry; `evidence_postgres.py`,
+`evidence_storage_plan.py`, runtime/service; owner-updated pyproject/uv.lock;
+shared evidence validator/OpenAPI/generated types; auth/evidence/migration/runtime
+tests; README, architecture/RAG/backlog/ADR/design continuity and docs/55. Earlier
+five-subject working changes remain intact. No SQL, usable reader login, corpus
+staging/publication, provider/host configuration, Git write, push or deployment.
+`.git` is read-only; no alternate remote-write path used. Next ticket: fixed-child
+0007 transactional rehearsal with explicit privilege scope, then idempotent draft
+staging/separate digest-bound activation and real rights-cleared corpus labels.
+Detailed limits, copyable checks and rollback: docs/55.
+
+
+### 2026-11-29 - owner accepts shared-development five-subject migration
+
+Owner `subject-capacity.mjs --apply-development` reports accepted child 0006
+checksum verified read-only; 0006 applied with capacity five and existing
+choices/protections preserved; four/five save/edit, six denied, skip/reset,
+two-user and unsigned isolation and retained Library, fixtures rolled back.
+Result binds **br-noisy-poetry-zaka8dav / 0006**, verified true, rehearsal child
+unchanged true, private data preserved true, shared development changed true.
+Owner captures output in ignored `.cache/subject-capacity-development.log`.
+The shared SQL gate is accepted. Do not repeat child/shared migration or grants.
+
+Agent subsequently checks only HTTP availability: local API health on 8789 and
+web on 5173 are unavailable. This is not a signed-in browser acceptance result.
+Copyable normal-terminal start commands and Profile save-five/reload/edit check
+are in docs/54. No app/source/schema edits, extra SQL, dependency install, provider
+change, Git write or deployment ran in this follow-up. Existing 309/309 root,
+45/45 focused, 25/25 Worker checks and owner packaging success remain recorded;
+no unnecessary suite rerun for documentation-only acceptance notes. `git diff
+--check` passes. Rendered/live application and hosted delivery remain open.
+
+
+### 2026-11-29 - owner accepts isolated five-subject rehearsal
+
+Owner recovery rerun of `subject-capacity.mjs --rehearse` reports **0006 already
+applied; all checksums match**, then four/five-subject save/edit, six denied,
+skip/reset, two-user/unsigned isolation and retained Library, with fixtures
+rolled back. Reported target **br-muddy-bar-zayn69jl**, migration **0006**,
+verified true, source unchanged true, private data preserved true and shared
+development changed false. Owner captures output privately in ignored
+`.cache/subject-capacity-rehearsal.log`. This closes the isolated SQL gate;
+no repeat rehearsal is needed. It does not establish the earlier cleared run's
+complete output or shared/hosted application acceptance.
+
+The prior owner API packaging dry run is accepted at 280.09 KiB / 59.23 KiB gzip.
+Next: the reviewed separate `--apply-development` operation from docs/54, which
+rechecks the accepted child ledger and targets only dev-auth-working, then
+signed-in save/reload/edit/skip/reset and rendered validation. Shared apply has
+not run in this session. No app code, old SQL, credentials, Git or deployment
+changes; only continuity notes updated. No repeated test suite for this evidence
+update. `git diff --check` is the documentation check.
+
+
+### 2026-11-28 - five-subject capacity, development rollout prepared
+
+Owner continues work, then explicitly reprioritizes **five subjects**, not topics.
+Initial working tree is clean at e1661b2; prior research work is already committed.
+Inspected README/source of truth, backlog, Neon/architecture guidance, interests
+form/API/client/contracts, immutable SQL and guarded rollout helpers. Evidence
+storage remains next; no storage driver/provider or corpus decision was made.
+
+Updated the shared expanded-account limit to five, v2 OpenAPI and generated types,
+onboarding copy, shared Profile/editor counter and checkbox limit. One-to-five is
+accepted; six, duplicates, unknowns and inconsistent selected/skipped states are
+rejected. v1 keeps its existing three-subject contract. Existing routes and
+account guards are reused; no preference truncation or ranking algorithm change.
+
+Prepared **0006_subject_capacity.sql** and scripts/subject-capacity.mjs. The exact
+validated original cardinality definition is checked before replacing only that
+CHECK. The ordered registry retains all previous SQL bytes. Reused fixed
+child/parent/endpoint, checksum, row/protection-preservation and restricted-login
+rollout guards. Prepared rollback-only live probe covers four/five save/edit,
+six/invalid arrays, skip/reset, two-user and unsigned isolation plus Library.
+No automatic SQL is mounted in startup, CI or deployment. A file-only plan ran;
+**neither child nor shared migration was executed or accepted**.
+
+Agent Windows / Node 24.22.1, pinned installed dependencies, no installs:
+
+- Initial contract checks failed at the old maxItems=3 and five-subject save.
+  `.cache/subject-capacity-red.txt`. Updated contract/API/BFF flow passes with
+  five and still denies six. Root suite **309/309**, no skips:
+  `.cache/subject-capacity-root-tests.txt`.
+- Focused capacity/SQL-adapter/migration/orchestration/contract/feed checks
+  **45/45**, no skips: `.cache/subject-capacity-tests.txt`. Unsafe identities,
+  baselines, changed checksums/fingerprints, DDL failures and missing accepted
+  child cannot report success. These are deterministic doubles, not PostgreSQL
+  execution. Existing migration-registry expectations were extended for 0006.
+- Root/API/web/domain TypeScript checks pass, including the final web source:
+  `.cache/subject-capacity-types.txt`, `-api-types.txt`, `-web-types.txt`,
+  `-domain-types.txt`. SQL orchestration tests use the existing spikes layout;
+  application PostgreSQL parameterization is covered in contract tests.
+- Repository ESLint/Prettier and OpenAPI generation pass:
+  `.cache/subject-capacity-eslint.txt`, `-format.txt`, `-generation.txt`.
+- Web five-stage build passes: `.cache/subject-capacity-web-build.txt`.
+  Rebuilt SSR regression caught a missing space before 5; the JSX was corrected.
+  Final API/built-web **25/25**, no skips, in explicit Miniflare/workerd mode:
+  `.cache/subject-capacity-built-runtime.txt`. Five-subject BFF write/read,
+  sixth-choice denial, rebuilt welcome copy, skip/reset and For you pass with
+  deterministic Neon/storage doubles. Real PostgreSQL/rendered proof is pending.
+- Existing synthetic feed aggregate is unchanged: precision@5 0.8666667 and
+  NDCG@5 0.8997383 versus editorial-order 0.3333333. Added separate five-subject
+  case: precision/NDCG 1.0, five subject/format kinds, valid reasons. This leaves
+  the comparable old aggregate intact; no real learner/relevance claim follows.
+  `.cache/feed-evaluation.json`. No Python/retrieval/generation code changed.
+- Agent standard API packaging hit ancestor-directory Access denied:
+  `.cache/subject-capacity-api-package.txt`. The owner subsequently reports the
+  current checkpoint dry run passed with Wrangler **4.152.0**: **280.09 KiB /
+  59.23 KiB gzip**, ending `--dry-run: exiting now.` Packaging is accepted;
+  no deployment or database acceptance follows. The earlier 280.04 KiB result
+  belongs to the preceding research checkpoint.
+
+Files: shared v2 schema/types/validator; onboarding/shared account editor; new
+0006 and capacity runner; existing fixed-target orchestrator/registry; focused
+contract/spike/built-runtime/feed tests; package test selection, README, ADR,
+backlog, checkpoint and docs/54. No old SQL bytes, assets, lockfiles, secrets,
+Auth/provider config, source permissions, database rows, Git metadata or hosted
+systems were changed. Git remains read-only; no commit/push/deployment ran.
+
+Remaining: owner fixed-child rehearsal, separate accepted shared-development
+rollout and rendered signed-in save/reload/edit/
+skip/reset/keyboard/themes. New five-choice UI must not be deployed against the
+old database CHECK. No down migration or destructive rollback: preserve four/five
+choices once saved and fix forward. Details/commands/risks: docs/54. Persistent
+evidence work and prior live/rendered research acceptance remain open.
+
 ### 2026-11-27 — connected resource research workflow
 
 Owner clarifies that substantial work means an integrated product capability.

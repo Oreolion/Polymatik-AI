@@ -1639,7 +1639,8 @@
                 "Politics",
                 "History",
                 "Literature",
-                "Economics"
+                "Economics",
+                "Engineering"
               ]
             },
             "description": "Matches primary OR secondary subject."
@@ -2483,7 +2484,7 @@
       "get": {
         "operationId": "getInterestsV2",
         "summary": "Read current private subject choices (expanded catalog)",
-        "description": "Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
+        "description": "Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
         "security": [
           {
             "managedSession": []
@@ -2633,7 +2634,7 @@
       "put": {
         "operationId": "updateInterestsV2",
         "summary": "Replace current subject choices or explicitly skip (expanded catalog)",
-        "description": "Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
+        "description": "Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
         "security": [
           {
             "managedSession": []
@@ -2793,7 +2794,7 @@
       "delete": {
         "operationId": "resetInterestsV2",
         "summary": "Clear current subject choices without changing saved resources (expanded catalog)",
-        "description": "Optional private choices from fourteen subjects, at most three selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
+        "description": "Optional private choices from fourteen subjects, at most five selected. Managed identity and exact origin are rechecked. No ranking or mastery inference.",
         "security": [
           {
             "managedSession": []
@@ -4011,7 +4012,8 @@
               "Politics",
               "History",
               "Literature",
-              "Economics"
+              "Economics",
+              "Engineering"
             ]
           },
           "url": {
@@ -4053,7 +4055,8 @@
                 "Politics",
                 "History",
                 "Literature",
-                "Economics"
+                "Economics",
+                "Engineering"
               ]
             },
             "description": "Canonical subject order; excludes the primary topic."
@@ -4149,7 +4152,7 @@
                 "type": "array",
                 "uniqueItems": true,
                 "minItems": 1,
-                "maxItems": 3,
+                "maxItems": 5,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -4223,7 +4226,7 @@
                 "type": "array",
                 "uniqueItems": true,
                 "minItems": 1,
-                "maxItems": 3,
+                "maxItems": 5,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -4373,7 +4376,8 @@
               "Politics",
               "History",
               "Literature",
-              "Economics"
+              "Economics",
+              "Engineering"
             ]
           },
           "kind": {
@@ -4701,7 +4705,7 @@
             "default": "lexical-overlap-v1",
             "title": "Retriever Version",
             "type": "string",
-            "enum": ["lexical-overlap-v1"]
+            "enum": ["lexical-overlap-v1", "postgres-fts-simple-v1"]
           },
           "limitations": {
             "default": [

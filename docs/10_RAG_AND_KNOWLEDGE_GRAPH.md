@@ -2,6 +2,14 @@
 
 ## Separate three retrieval jobs
 
+**30 November preparation:** 0007 source/version/passage storage and a separate
+public-only reader role are prepared, with an opt-in bounded Python PostgreSQL
+simple-FTS adapter. Runtime candidates are rechecked against byte-validated current
+sources and exact passage locators; failures never become a fixture fallback.
+No SQL/import/activation has run. Frozen synthetic lexical results remain a
+reference, not proof of PostgreSQL recall, GIN performance, hybrid retrieval or
+claim support. Live SQL and human-labeled corpus gates: docs/55.
+
 **27 November connected development checkpoint:** resource questions now reach
 the existing reader through authenticated web/API/Python boundaries and return
 validated quotations to a source-inspection UI. Excerpts include a matching word

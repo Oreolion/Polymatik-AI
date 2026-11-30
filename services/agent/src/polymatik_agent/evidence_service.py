@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal, Protocol
 from uuid import UUID
@@ -13,6 +14,7 @@ from polymatik_agent.evidence import (
     Citation,
     CitationRequest,
     EvidenceIndex,
+    EvidenceResult,
     Identifier,
     Record,
     SourceRegistry,
@@ -37,7 +39,7 @@ class EvidencePage(Record):
     resource_id: Identifier
     status: Literal["evidence", "no_evidence", "quotation_unavailable"]
     citations: Annotated[tuple[Citation, ...], Field(max_length=5)]
-    retriever_version: str = RETRIEVER_VERSION
+    retriever_version: Literal["lexical-overlap-v1", "postgres-fts-simple-v1"] = RETRIEVER_VERSION
     limitations: tuple[str, ...] = (
         "Reference lexical retrieval only; these quotations are not a generated answer "
         "or a claim-support assessment.",
@@ -55,6 +57,8 @@ class EvidenceSnapshot:
     resource_id: str
     index: EvidenceIndex
     current: SourceRegistry
+    candidate_ids: tuple[str, ...] | None = None
+    retriever_version: Literal["lexical-overlap-v1", "postgres-fts-simple-v1"] = RETRIEVER_VERSION
 
 
 class EvidenceResponse(EvidencePage):
@@ -77,17 +81,29 @@ class ResourceNotFoundError(Exception):
 
 
 class EvidenceReader:
-    def __init__(self, repository: EvidenceRepository, *, timeout_seconds: float = 2.0):
+    def __init__(
+        self,
+        repository: EvidenceRepository,
+        *,
+        timeout_seconds: float = 2.0,
+        candidate_lookup: Callable[[str, str], Awaitable[EvidenceSnapshot | None]] | None = None,
+    ):
         if isinstance(timeout_seconds, bool) or not 0 < timeout_seconds <= 5:
             raise ValueError("EVIDENCE_DEADLINE")
         self.repository = repository
         self.timeout_seconds = timeout_seconds
+        self.candidate_lookup = candidate_lookup
 
     async def read(self, resource_id: str, query: str) -> EvidencePage:
         request = EvidenceInput(resource_id=resource_id, query=query)
-        # No principal, cookie, bearer token or query is passed to snapshot lookup.
+        # Only a resource and bounded query reach candidate lookup. No principal,
+        # cookie or bearer token crosses into the public evidence repository.
         async with asyncio.timeout(self.timeout_seconds):
-            snapshot = await self.repository.snapshot(request.resource_id)
+            snapshot = (
+                await self.candidate_lookup(request.resource_id, request.query)
+                if self.candidate_lookup
+                else await self.repository.snapshot(request.resource_id)
+            )
         if snapshot is None:
             raise ResourceNotFoundError("RESOURCE_NOT_FOUND")
         if (
@@ -103,7 +119,29 @@ class EvidenceReader:
                 if source.resource_id == request.resource_id
             )
         )
-        result = snapshot.index.search(request.query, current)
+        if snapshot.candidate_ids is None:
+            if snapshot.retriever_version != RETRIEVER_VERSION:
+                raise ValueError("MISSING_SQL_RANKING")
+            result = snapshot.index.search(request.query, current)
+        else:
+            ids = snapshot.candidate_ids
+            eligible = snapshot.index.eligible(current)
+            if (
+                snapshot.retriever_version != "postgres-fts-simple-v1"
+                or type(ids) is not tuple
+                or len(ids) > 100
+                or len(set(ids)) != len(ids)
+                or any(identity not in eligible for identity in ids)
+            ):
+                raise ValueError("INVALID_SQL_RANKING")
+            counts: dict[str, int] = {}
+            passages = []
+            for identity in ids:
+                passage = eligible[identity]
+                if counts.get(passage.source_id, 0) < 2 and len(passages) < 5:
+                    passages.append(passage)
+                    counts[passage.source_id] = counts.get(passage.source_id, 0) + 1
+            result = EvidenceResult("evidence" if passages else "no_evidence", tuple(passages))
         terms = query_terms(request.query)
         requests = []
         quoted: dict[str, int] = {}
@@ -135,4 +173,13 @@ class EvidenceReader:
             if citations
             else ("quotation_unavailable" if result.passages else "no_evidence")
         )
-        return EvidencePage(resource_id=request.resource_id, status=status, citations=citations)
+        return EvidencePage(
+            resource_id=request.resource_id,
+            status=status,
+            citations=citations,
+            retriever_version=snapshot.retriever_version,
+            limitations=(
+                "Reference lexical retrieval only; these quotations are not a generated answer "
+                "or a claim-support assessment.",
+            ),
+        )

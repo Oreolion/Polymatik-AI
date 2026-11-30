@@ -155,3 +155,35 @@ test('development migration is additive, forced-RLS protected and only grants th
     );
   }
 });
+
+test('expanded PostgreSQL adapter validates and round trips five subjects while rejecting six before connection', async () => {
+  /** @type {import('../../packages/domain-types/src/account-v2.ts').InterestUpdateV2['subjects']} */
+  const five = ['Physics', 'Mathematics', 'Computing', 'Chemistry', 'Art'];
+  let opened = 0;
+  /** @type {unknown[]} */ const writes = [];
+  const repo = postgresInterests(async () => {
+    opened++;
+    return {
+      async query(sql, values = []) {
+        if (sql.includes('RETURNING status,subjects')) writes.push(values);
+        return {
+          rows:
+            sql.includes('RETURNING status,subjects') ||
+            sql.startsWith('SELECT p.status')
+              ? [{ status: 'selected', subjects: five }]
+              : [],
+        };
+      },
+      async end() {},
+    };
+  }, true);
+  const value = { status: /** @type {const} */ ('selected'), subjects: five };
+  assert.deepEqual(await repo.write('alice', value), value);
+  assert.deepEqual(await repo.read('alice'), value);
+  assert.deepEqual(writes, [['alice', 'selected', five]]);
+  const before = opened;
+  await assert.rejects(
+    repo.write('alice', { ...value, subjects: [...five, 'Economics'] }),
+  );
+  assert.equal(opened, before);
+});

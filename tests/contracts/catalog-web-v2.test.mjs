@@ -7,6 +7,8 @@ import {
   selectCatalogResources,
   readSaves,
   setResourceSaved,
+  topics,
+  legacyTopics,
 } from '../../apps/web/src/discover.ts';
 import {
   readCatalogBff,
@@ -16,7 +18,55 @@ import {
 import {
   encodeCatalogCursor,
   catalogQuery,
+  catalogSubjects,
+  persistedSubjects,
 } from '../../packages/domain-types/src/catalog-v2.ts';
+import { interestUpdateV2 } from '../../packages/domain-types/src/account-v2.ts';
+
+test('feed browsing follows the requested progression without changing persisted subject canonicalization', () => {
+  assert.deepEqual(topics, [
+    'All subjects',
+    'Mathematics',
+    'Physics',
+    'Computing',
+    'Engineering',
+    'Chemistry',
+    'Biology',
+    'Psychology',
+    'Sociology',
+    'Economics',
+    'Politics',
+    'History',
+    'Philosophy',
+    'Metaphysics',
+    'Literature',
+    'Art',
+  ]);
+  assert.deepEqual(new Set(topics.slice(1)), new Set(catalogSubjects));
+  assert.equal(topics.length, new Set(topics).size);
+  assert.deepEqual(legacyTopics, [
+    'All subjects',
+    'Mathematics',
+    'Physics',
+    'Computing',
+  ]);
+  assert.deepEqual(persistedSubjects.slice(0, 3), [
+    'Physics',
+    'Mathematics',
+    'Computing',
+  ]);
+  assert.deepEqual(
+    interestUpdateV2({
+      status: 'selected',
+      subjects: ['Mathematics', 'Physics'],
+    }),
+    { status: 'selected', subjects: ['Physics', 'Mathematics'] },
+  );
+  assert.equal(
+    interestUpdateV2({ status: 'selected', subjects: ['Engineering'] }),
+    null,
+  );
+});
 
 /** @type {import('../../packages/domain-types/src/catalog-v2.ts').CatalogEntry} */
 const book = {

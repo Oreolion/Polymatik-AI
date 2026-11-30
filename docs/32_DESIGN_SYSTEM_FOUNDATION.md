@@ -1,5 +1,27 @@
 # Living Atlas - design audit and foundation proposal
 
+**30 November — subject navigation progression:** order the existing flat filter
+chips and collection index from Mathematics through Physics, Computing,
+Engineering, Chemistry and Biology, then mind/society/humanities (docs/48).
+Use ordinary discipline labels, one shared presentation list and existing
+keyboard/button/theme behavior. Engineering has honest empty-state handling.
+Two-digit collection labels now continue 09 → 10, and the expanded loading shell
+retains the expanded subject list. Stored preferences and ranking order stay
+independent. No assets, typography, animation or extra hierarchy controls added.
+Built ordering/transport and visual acceptance are tracked separately in docs/24.
+
+**30 November — discoverable account entry:** the audit found that account entry
+required opening Profile. A bordered 44px header link now opens `/sign-in`, with
+verified sessions showing Your account. The new editorial introduction/sign-in
+panel uses existing serif/body typography, canvas/surface/rule/teal tokens and
+buttons, stacks on narrow screens, and explains private account versus browser
+saves. It offers Google registration/sign-in, an anonymous exit and explicit
+pending/error/already-signed-in states. No new fonts, assets or motion system.
+Managed SDK/session loads after hydration; its transfer/latency cost and rendered
+layout stability need measurement. Built SSR/route checks pass; computer-use
+helper startup failed, so keyboard/theme/reflow/Google acceptance stays deferred.
+Scope and evidence: docs/55 and docs/24.
+
 **25 November — account Library journey:** primary expanded navigation opens the
 private account shelf, with a separate Browser saves location. The resource page
 uses explicit browser/account actions, acknowledgement-only success, changed-

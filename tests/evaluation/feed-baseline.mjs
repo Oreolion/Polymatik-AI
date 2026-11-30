@@ -94,6 +94,23 @@ export async function evaluateFeed() {
     feedInput({}),
     'synthetic-offline-evaluation-session',
   );
+  // Separate capacity regression: retain the original three-profile aggregate.
+  const fiveSubjects = fixture.groups.slice(0, 5);
+  const fiveRanked = rankFeed(resources, {
+    status: 'selected',
+    subjects: fiveSubjects,
+  });
+  const five_subjects = {
+    selected: fiveSubjects.length,
+    ...metrics(
+      fiveRanked.map((x) => x.resource),
+      fiveSubjects,
+    ),
+    reasons_valid: fiveRanked.every(
+      (x) =>
+        x.reason.kind === 'explore' || fiveSubjects.includes(x.reason.subject),
+    ),
+  };
   const timings = [];
   for (let i = 0; i < 40; i++) {
     const start = performance.now();
@@ -107,6 +124,7 @@ export async function evaluateFeed() {
     resources: resources.length,
     runtime: process.version,
     profiles,
+    five_subjects,
     baseline: {
       precision_at_5: mean(profiles.map((p) => p.baseline.precision_at_5)),
       ndcg_at_5: mean(profiles.map((p) => p.baseline.ndcg_at_5)),

@@ -153,10 +153,10 @@ export function rankFeed(
   const remaining = resources
     .filter((resource) => matchesFeedResource(resource, filters))
     .map((resource) => {
-      const subject = subjects.includes(resource.topic)
-        ? resource.topic
-        : (subjects.find((s) => resource.secondary_subjects.includes(s)) ??
-          null);
+      const subject =
+        subjects.find((s) => s === resource.topic) ??
+        subjects.find((s) => resource.secondary_subjects.includes(s)) ??
+        null;
       return {
         resource,
         subject,

@@ -22,8 +22,8 @@ features, local implementation, owner confirmations and remaining acceptance wor
 | Discover          | Reviewed catalog, integrated search, subject/format filters, pagination and explicit recovery states                                                      |
 | Resource details  | Attributed description, clickable breadcrumbs and an **Open source** action                                                                               |
 | Library           | Dedicated private account Library, direct account saving from resource pages, and separate browser saves with explicit copying                            |
-| Accounts          | Google sign-in through Neon-managed Auth; the API independently revalidates sessions                                                                      |
-| Interests         | Optional welcome, skip and later editing in Profile; fourteen subjects, up to three selected                                                              |
+| Accounts          | Google sign-in through Neon-managed Auth; new header entry and dedicated sign-in/registration page; API session revalidation                              |
+| Interests         | Optional welcome, skip and later editing in Profile; fourteen subjects; up to five selected (development migration verified)                                                              |
 | For you           | New local checkpoint: deterministic subject-aware selection, varied exploration and explanations                                                          |
 | Appearance        | Light/dark controls using a sun/moon toggle                                                                                                               |
 | Resource research | New local question-to-source workspace, authenticated web/API/Python lookup, attributed passages and cancel/retry; live corpus/service setup remains open |
@@ -31,6 +31,11 @@ features, local implementation, owner confirmations and remaining acceptance wor
 The expanded development catalog contains **54 public resources across seven
 subjects and six formats**. Six drafts remain held for artwork corrections.
 Additional subject filters can be empty until reviewed content is available.
+Browse subjects now start Mathematics → Physics → Computing → Engineering →
+Chemistry → Biology, then continue through mind, society and humanities.
+Engineering is currently browse-only; account interests retain their fourteen
+supported choices. The full [collection order](docs/48_PERSONALIZED_DISCOVER.md)
+is independent of stored preference order and resource ranking.
 The legacy four-resource API remains compatible.
 
 For you prioritizes explicitly selected interests and offers a varied start when
@@ -52,6 +57,10 @@ being described as verified on the preview. See the
 [experience guide](docs/46_WELCOME_AND_RESOURCE_EXPERIENCE.md),
 [taxonomy migration](docs/47_SUBJECT_TAXONOMY_MIGRATION.md) and
 [personalized Discover scope](docs/48_PERSONALIZED_DISCOVER.md).
+The [five-subject selection update](docs/54_FIVE_SUBJECT_SELECTION.md) coordinates
+onboarding/Profile, v2 contracts and migration 0006. The owner verified both child
+and shared-development SQL. Rendered save/reload/edit and checkpoint delivery
+remain open before the updated preview can be described as verified.
 Granular topic/thinker onboarding, research memory, deployed hybrid retrieval and
 learning assessments remain future work. The [evidence foundation](docs/51_EVIDENCE_FOUNDATION.md)
 provides file-only corpus validation and synthetic offline tests. Catalog approval
@@ -62,8 +71,13 @@ The [connected research workspace](docs/53_RESOURCE_RESEARCH_WORKSPACE.md) now
 connects resource pages, the authenticated gateway and Python reader. It returns
 reviewed quotations with source/version/license details, without generating an
 answer. The complete HTTP path passes with local synthetic sources. No real corpus,
-PostgreSQL evidence repository or hosted Python service is configured yet; the
+active PostgreSQL evidence repository or hosted Python service is configured yet; the
 preview reports research as unavailable until those dependencies are ready.
+The [next storage checkpoint](docs/55_EVIDENCE_STORAGE_AND_ACCOUNT_ENTRY.md)
+prepares migration 0007, a dedicated public-evidence reader role and a bounded
+PostgreSQL FTS adapter. It has not run SQL or imported/activated source text.
+The new `/sign-in` page is implemented locally; rendered Google and hosted
+delivery acceptance remain open.
 
 The [feed persistence foundation](docs/49_FEED_PERSISTENCE.md), migration
 0005, passed on isolated and shared development with restricted-login verification.
