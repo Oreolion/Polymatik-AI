@@ -10,6 +10,8 @@ const files = Object.freeze([
   ['0005', '0005_feed_persistence.sql'],
   ['0006', '0006_subject_capacity.sql'],
   ['0007', '0007_evidence_storage.sql'],
+  ['0008', '0008_evidence_query_policy.sql'],
+  ['0009', '0009_catalog_candidates.sql'],
 ]);
 
 export class ProductMigrationError extends Error {

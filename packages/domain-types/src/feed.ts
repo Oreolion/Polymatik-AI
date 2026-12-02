@@ -98,7 +98,7 @@ export function isDismissalPage(
   }
 }
 export const FEED_POOL_LIMIT = 100;
-export const FEED_PAGE_LIMIT = 5;
+export const FEED_PAGE_LIMIT = 10;
 export function matchesFeedResource(
   resource: CatalogEntry,
   input: FeedRequest,

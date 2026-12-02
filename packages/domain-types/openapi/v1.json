@@ -1602,8 +1602,8 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 5,
-              "default": 5
+              "maximum": 10,
+              "default": 10
             },
             "description": "Canonical decimal 1..5. Fetches at most limit+1 rows for continuation."
           },
@@ -1657,7 +1657,8 @@
                 "Article",
                 "Course",
                 "Video",
-                "Book"
+                "Book",
+                "Poem"
               ]
             },
             "description": "Exact resource format."
@@ -2032,8 +2033,8 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 5,
-              "default": 5
+              "maximum": 10,
+              "default": 10
             }
           },
           {
@@ -3993,7 +3994,8 @@
               "Article",
               "Course",
               "Video",
-              "Book"
+              "Book",
+              "Poem"
             ]
           },
           "topic": {
@@ -4072,7 +4074,7 @@
             ]
           }
         },
-        "description": "Expanded reviewed public metadata. Editorial scores, rights evidence, reviewers and source-run internals are excluded. Cover is a reviewed storage reference, never an arbitrary remote URL. Only the four historical resources may have null covers."
+        "description": "Expanded reviewed public metadata. Editorial scores, rights evidence, reviewers and source-run internals are excluded. Cover is either null for an intentional text/video layout or an approved versioned storage reference; never an arbitrary remote URL."
       },
       "CatalogPage": {
         "type": "object",
@@ -4081,7 +4083,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 10,
             "uniqueItems": true,
             "items": {
               "$ref": "#/components/schemas/CatalogEntry"
@@ -4315,7 +4317,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 10,
             "items": {
               "$ref": "#/components/schemas/AccountLibraryItem"
             }
@@ -4388,7 +4390,8 @@
               "Article",
               "Course",
               "Video",
-              "Book"
+              "Book",
+              "Poem"
             ]
           },
           "q": {
@@ -4471,7 +4474,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 10,
             "items": {
               "$ref": "#/components/schemas/FeedItem"
             }

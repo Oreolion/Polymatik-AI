@@ -24,7 +24,7 @@ export const persistedSubjects = [
   'Literature',
   'Economics',
 ] as const;
-// Engineering is browse-only until its separate editorial/database rollout.
+// Engineering is browsable; saved interest choices retain their own taxonomy.
 export const catalogSubjects = [...persistedSubjects, 'Engineering'] as const;
 export const catalogKinds = [
   'Chapter',
@@ -33,8 +33,9 @@ export const catalogKinds = [
   'Course',
   'Video',
   'Book',
+  'Poem',
 ] as const;
-export const catalogPageLimit = 5;
+export const catalogPageLimit = 10;
 export type CatalogSubject = (typeof catalogSubjects)[number];
 /** Owner-selected learning progression, not a scientific reduction hierarchy. */
 export const subjectBrowseOrder = [
@@ -135,8 +136,8 @@ export function isCatalogEntry(value: unknown): value is CatalogEntry {
       )
   )
     return false;
-  if (value.cover === null)
-    return ['atoms', 'theory', 'browser', 'semester'].includes(value.id);
+  // A cover-free editorial layout is intentional, not an unreviewed image.
+  if (value.cover === null) return true;
   const cover = value.cover;
   return (
     object(cover) &&
@@ -234,7 +235,7 @@ export function catalogQuery(params: URLSearchParams): CatalogQuery {
   });
   if (invalid) throw new TypeError('Invalid catalog query.');
   const size = params.get('limit');
-  if (size !== null && !/^[1-5]$/.test(size))
+  if (size !== null && !/^(?:[1-9]|10)$/.test(size))
     throw new TypeError('Invalid page limit.');
   const subject = params.get('subject'),
     kind = params.get('kind'),

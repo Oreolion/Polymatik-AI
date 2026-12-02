@@ -1,5 +1,302 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-01 — owner accepts isolated Python editor rehearsal
+
+Owner reports the normal-terminal evidence-editor-rehearsal.mjs --rehearse
+command succeeds on br-muddy-bar-zayn69jl after the TLS correction.
+This is owner-reported real PostgreSQL/Python writer-driver evidence, not an
+agent rerun. Final receipt: migrations=[0007,0008], editor_verified=true,
+migration_committed=false, fixtures_rolled_back=true, source_unchanged=true,
+private_data_preserved=true, shared_development_changed=false,
+reader_login_tested=false, real_corpus_imported=false.
+
+The completed probe exercises the actual editor's synthetic stage/retry,
+draft invisibility, conflicting version with whole-action rollback, activation/
+retry, stale plans, late SQL cap rollback, version replacement, withdrawal and
+denied reactivation. Forced rollback and checked parent/child preservation pass.
+Neither migration, temporary membership nor fixture remains from the probe.
+This closes M2-01f isolated writer SQL acceptance. No repeat is needed for the
+unchanged accepted candidate.
+
+The successful connection follows the TLS correction, but no original libpq
+error text was captured; do not retrospectively claim a proven unique cause.
+The earlier connection failure is superseded for connectivity, not erased.
+Real restricted-reader LOGIN/retrieval SQL, concurrent writers/withdrawal,
+source rights/artifacts/human labels, committed development rollout, pilot corpus
+and hosted delivery remain separate gates.
+
+Documentation-only acceptance reconciliation: README, architecture, ADR,
+backlog, checkpoint, ledger and docs/57. No functional change or new database,
+credential/config, Git write or deployment operation. Prior agent checks remain
+336 Node / 122 Python / 21 focused and the recorded 20-case offline baseline;
+not rerun for this docs-only follow-up. Formatting and diff check:
+.cache/editor-acceptance-docs.txt.
+
+Next: prepare the separately reviewed restricted-reader provisioning/retrieval
+verification and rights-cleared pilot plan before any persistent rollout or real
+corpus activation. This receipt is not authority for those operations.
+
+### 2026-12-01 — Python evidence TLS roots and connection diagnostics
+
+Owner executed the exact proposed new editor command, supplying its separate
+child-only decision. Remote wrapper reports EVIDENCE_EDITOR_CONNECTION_FAILED,
+preservation confirmed and rollback unconfirmed, with an incorrect outer phase
+rollback-preservation. Python's connection phase precedes application SQL/DDL;
+no editor SQL acceptance follows. Original driver reason remains unknown.
+
+Agent local metadata: psycopg 3.3.9, libpq 180004; default Windows PostgreSQL
+root.crt absent and no PGSSLROOTCERT override; Python platform trust has 52 CAs.
+Primary PostgreSQL docs support a missing root-input explanation. It is not an
+independently captured owner driver error; no speculative grants or reinstall.
+
+Add evidence_tls.py shared by editor probe and restricted SQL reader. Preserve
+explicit PGSSLROOTCERT/default roots; otherwise export the bounded local platform
+trust set to an exclusive temporary PEM. Supply verify-full plus sslrootcert,
+then remove the file after connection success/failure. No downloaded CA, dependency,
+global config, target override or TLS downgrade. Empty/oversized trust fails.
+Driver-import/configuration behavior otherwise retained.
+
+Safe fixed failure categories expose no host/path/SQL/credential. Before SQL,
+connection failures report not_started; the outer wrapper now retains its actual
+rollback-only-sql phase instead of replacing it during preservation. Historical
+failure receipts are not retroactively upgraded. Later errors remain conservative.
+
+Agent Windows / Node 24.22.1 / Python 3.12.6 results:
+- New CA/diagnostic tests initially fail before helper implementation; full Python
+  122/122 (.cache/editor-tls-python.txt), focused Node 21/21
+  (.cache/editor-tls-focused.txt), full Node 336/336 with no skips/failures
+  (90.3s; .cache/editor-tls-root.txt). No assertion deadlines changed.
+- Root types, repository ESLint, Ruff check/format, Prettier and diff check pass.
+  Outputs .cache/editor-tls-{types,lint,ruff,final}.txt.
+- Actual local trust parsing: 52 CAs, verification_required=true,
+  hostname_checked=true, temporary_bundle_removed=true.
+  .cache/editor-tls-local-trust.txt. This is local CA proof, not remote TLS/SQL.
+- Retrieval/ranking unchanged; prior offline evidence 20/20 remains recorded.
+  No new corpus relevance/performance, rendered UI or hosted acceptance claim.
+
+Changed TLS helper/probe/reader, two regression files plus new TLS tests and
+operator wrapper diagnostics; README/architecture/ADR/backlog/checkpoint/log/docs57
+record the failure, inference and corrected same-scope retry. 0001–0008 unchanged.
+No agent remote SQL retry, permission/config change, install, corpus, Git write
+or deployment. The owner may retry the same command in docs/57; no repeat approval
+is needed for the same transient child-only operation. Live editor acceptance
+and all later shared/login/corpus gates remain open.
+
+### 2026-12-01 — M2-01f transaction-only evidence editor prepared
+
+Implement EvidenceEditor.stage/activate/withdraw with caller-owned transactions
+and nested savepoints; no connection or commit. Stage verifies complete stored
+bytes/metadata/passages and keeps publication pointers unchanged. Activation
+requires package digest/complete staged documents/expected current pointers.
+Stale plans and version/identity/rights conflicts fail; late SQL cap errors roll
+back earlier batch mutations. Withdrawal is terminal and works after catalog
+hiding, without requiring corrupt stored text to be readable. No history purge,
+source fetching, new grant/schema/provider or runtime mount.
+
+New fixed-child evidence-editor-rehearsal.mjs reuses remote branch/endpoint and
+parent/child preservation checks, passes credentials only over private stdin to
+the existing Python environment, verifies local/ledger checksums, refuses nonempty
+evidence storage, and runs the real Python editor on invented text inside forced
+rollback. It tests staging/activation retries, draft invisibility, conflict and
+late-cap rollback, replacement, stale plans, withdrawal and denied reactivation.
+Exact bounded receipts and phase codes only; no raw driver/SQL/stderr output.
+This is a prepared PostgreSQL probe, not live acceptance.
+
+Automatic approval review rejected the attempted new editor rehearsal before
+execution because the privileged operation lacks separate explicit owner approval
+under AGENTS.md. No retry or indirect workaround ran. A subsequent file-only
+--plan passes with database_inspected=false, changes_applied=false. Reviewable
+child-only scope and proposed command: docs/57. No live editor SQL, real source,
+reader LOGIN, shared rollout, config, Git write or deployment occurred.
+
+Agent Windows / Node 24.22.1 / Python 3.12.6:
+- Full Node suite 334/334, no skips/failures; 57.3s, using --test-concurrency=2.
+  .cache/editor-root-final.txt. Initial competing-check run hit the 60s command
+  wrapper deadline before completion, with no failed assertions; rerun alone
+  completes without changing assertion deadlines. Interrupted output is retained
+  in .cache/editor-root.txt.
+- Python 116/116; .cache/editor-python-full.txt. SQL doubles include full probe
+  scenario and atomic rollback; they are not parser/trigger/driver SQL acceptance.
+- Offline evidence 20/20, zero external calls; .cache/editor-evaluation.json and
+  .cache/editor-offline.txt. Retrieval formula/version unchanged; no new relevance
+  or claim-support result.
+- Root types, repository ESLint, Ruff check/format, file-only plan and diff check
+  pass; .cache/editor-{root-types,lint,python-style,python-format,plan,final}.txt.
+  Maintained documentation/source Prettier check passes. No UI/API behavior or
+  wire-contract change; rendered/hosted gates remain open.
+
+New files: evidence_editor.py, evidence_editor_probe.py, test_evidence_editor.py,
+scripts/evidence-editor-rehearsal.mjs, tests/spikes/catalog-evidence-editor.test.mjs
+and docs/57. README/architecture/ADR/backlog/checkpoint/log link the new boundary.
+All 0001–0008 migration bytes are preserved. Rollback removes this unmounted
+candidate without touching accepted data; no automatic destructive DB rollback.
+
+Next: explicit approval and isolated Python editor SQL acceptance, then source
+rights/artifact/human-label review and a separately reviewed committed development
+rollout/login/pilot-corpus plan. M2 remains incomplete.
+
+### 2026-12-01 — owner accepts isolated 0007/0008 SQL rehearsal
+
+Owner reports the approved normal-terminal evidence-storage-rehearsal.mjs
+--rehearse command passes on br-muddy-bar-zayn69jl. This is owner-reported
+PostgreSQL evidence, not an agent rerun. Safe plan receipt: gin_used=true,
+fts_leakproof=false, plan_nodes=6, sequential_scans=1. Restricted-reader GIN
+usability passes; the other scan does not establish a production latency result.
+
+All fixture phases complete: drafts/activation, FTS, integrity, versioning,
+current-version selection, publication, withdrawal, source cap and product-role
+denial. Final receipt: migration=0007, query_policy=0008, verified=true,
+gin_reader_verified=true, migration_committed=false, fixtures_rolled_back=true,
+source_unchanged=true, private_data_preserved=true,
+shared_development_changed=false, reader_login_tested=false,
+catalog_imported=false. Rollback and checked preservation pass.
+
+This supersedes pending isolated SQL acceptance below. Preserve both migration
+checksums; no repeat is needed for this unchanged candidate. No migration,
+reader membership, fixture or corpus remains from the probe. Actual LOGIN/
+Python-driver SQL, concurrent withdrawal, source rights/human labels, relevance/
+latency, shared rollout and hosted delivery remain open.
+
+Documentation-only reconciliation: README, architecture, ADR, backlog, ledger,
+docs/55/56 and AGENTS checkpoint. No functional code, SQL, credentials, provider,
+Git metadata or deployment changed in this follow-up. No retrieval/evaluation
+delta; prior agent 329 Node / 104 Python / 20 offline passes were not rerun.
+Formatting and diff check: .cache/evidence-sql-acceptance-docs.txt.
+
+Next ticket: idempotent draft staging and digest-bound activation with rollback-only
+conflict/integrity/withdrawal tests. Shared application, LOGIN provisioning and
+real source activation require separately reviewed scope. No shared-apply command
+exists in this runner.
+
+### 2026-12-01 — query-scoped RLS candidate for restricted GIN search
+
+Owner's approved child rerun reaches fixture-fts and returns
+EVIDENCE_GIN_UNUSABLE/P0001 with rollback confirmed and preservation confirmed.
+Earlier DDL/role/schema/index, draft/private denial and FTS matching checks ran;
+later integrity/version/withdrawal/cap checks were not reached in that live run.
+No migration/corpus was committed. This supersedes the earlier unknown-rollback
+state for that latest owner attempt, not a full storage acceptance claim.
+
+Primary PostgreSQL 18 docs/source show the non-LEAKPROOF FTS operator and optimizer
+security-level restriction. This supports the RLS/index-barrier explanation;
+remote plan metadata has not independently been captured yet. Prepare additive
+0008_evidence_query_policy.sql, preserving all 0001–0007 bytes. It retains the
+original passage-reader predicate verbatim and adds AND query-scoped FTS within
+that same policy. No role/grant, bypass, definer, extension or publication change.
+Empty/unset query uses a fixed Boolean tautology for whole integrity snapshots;
+empty-vector, oversize and malformed-query assertions are prepared for the real
+child probe, not recorded as live passes.
+
+Python requires the policy, clears request-local state at entry, installs only
+its validated literal query for ranking and clears it before complete snapshot
+rechecks. No ranking/formula/version/citation budget changed. State-sensitive SQL
+doubles reject filtered integrity reads and mismatched ranking queries. A storage
+missing the policy fails EVIDENCE_SEARCH_POLICY; no fallback is permitted.
+
+The rollback-only operator binds both migration checksums and applies missing
+0007/0008 in order without a ledger write. The restricted-reader GIN assertion
+is retained. Added query restriction/reset, empty-vector, invalid/oversize and
+broad-query withdrawal checks. A bounded pre-assertion EXPLAIN summary prints only
+GIN-used/operator-leakproof booleans and node counts; raw plans, names, filters,
+queries and data never appear. A usable forced tiny-fixture plan is not a claim
+that normal production planning always chooses GIN or meets latency limits.
+
+Agent Windows/Node 24.22.1/Python 3.12.6 verification:
+
+- New policy/state tests are red before implementation. Final full deterministic
+  Node suite **329/329**, no skips/failures (37.2s). Root types, repository ESLint,
+  Prettier, Ruff format, file-only plan and diff checks pass. Outputs: .cache/evidence-query-{root,lint-final,root-types,final}.txt.
+- Full Python: **104/104**; .cache/evidence-query-python-full.txt. Ruff check passes;
+  .cache/evidence-query-python-lint.txt. Driver/network mocked; not actual SQL.
+- Offline evidence: **20/20**, no external calls; .cache/evidence-query-evaluation.json.
+  Frozen lexical baseline only, Recall@5/MRR 1.0 and absence 7/7 unchanged. No SQL
+  recall, semantic support, human quality, actual optimizer or latency gain claim.
+- Final formatting, type checks, original SQL-byte preservation and file-only plan
+  are recorded in .cache/evidence-query-final.txt; plan inspects no database.
+
+No agent SQL, live credential handling, install, shared-development apply, corpus
+activation, new provider, Git write or deployment. Agent Neon cache remains
+unavailable from the prior attempt; owner normal-terminal retry is necessary.
+Docs/04/22 document the lesson and candidate design; docs/56 has the exact command.
+Next gate: real child 0007/0008 reader GIN and all remaining fixtures, rolled back;
+then separately reviewed shared rollout, restricted LOGIN and staging/activation.
+
+### 2026-11-30 — evidence rehearsal SQL failure correction
+
+Owner executed the approved --rehearse and reached rollback-only-sql after fixed
+branch/endpoint/connection and baseline checks. It failed with a generic code;
+no live acceptance, applied migration or verified rollback follows from that output.
+Inspection found an agent-introduced final DO delimiter typo (single dollar).
+Corrected the verification file only; no migration 0007 bytes changed. The original
+failure could have occurred earlier; its exact first SQLSTATE remains unknown.
+
+Added paired-DO regression, thirteen fixed SQL-step boundaries (no semicolon
+splitting), fixed assertion codes/SQLSTATE/numeric location diagnostics and explicit
+rollback state. SQL failure still triggers read-only preservation checks. Cleanup
+or rollback failure retains the primary SQL diagnostic. Early CLI failure says
+probe not_started and preservation not_checked. No raw SQL/message/detail/rows
+are printed; adversarial diagnostic tests include secret-bearing messages.
+
+Agent retry could not find cached Neon CLI in this session: NEON_CLI_NOT_CACHED at
+branch-inventory, before database connection. No install or credential workaround
+attempted. Owner's exact child-only scope remains approved for a retry; no repeat
+approval, new privileges, shared apply or production action is authorized.
+
+Agent Node 24.22.1 results: focused rehearsal/migration **36/36**, root TypeScript,
+affected ESLint/Prettier and diff checks pass; output files are
+.cache/evidence-rehearsal-diagnostic-{focused,types,lint,final}.txt.
+Full 321/321 from the previous checkpoint remains historical; no new full-root,
+SQL-parser, live SQL, browser or deployment pass is claimed here. No retrieval or
+ranking algorithm changed. The new file-only checks do not prove SQL execution.
+Docs/56 includes the corrected retry and remaining gates. No agent database/Git/
+provider change or deployment ran. Next: owner retry with named SQL result, then
+address its specific failed gate if any; do not proceed to corpus activation.
+
+### 2026-11-30 — M2-01e rollback-only evidence storage rehearsal
+
+Owner clarified the earlier request meant GitHub, not production, and reports that
+push complete. Read-only local inspection confirms clean master at
+4411574bcfc8494e546eaf344acf82bb257385bb before these changes; remote delivery was
+not independently checked. Production preflight stopped without a production action.
+
+Implemented scripts/evidence-storage-rehearsal.mjs, db/verification/0007_evidence_storage.sql
+and tests/spikes/catalog-evidence-rehearsal.test.mjs. Plan is file-only. The only SQL
+mode verifies the fixed development child/parent/endpoints, accepted 0001–0006
+checksums, product/private safeguards and before/after fingerprints. New 0007 DDL,
+NOLOGIN reader SET membership and invented source/publication fixtures share one
+transaction and roll back; no ledger insert or shared apply exists. Probe checks
+FTS/GIN usability, bytes/NFC/locators, current/draft/withdrawal boundaries, source
+limits, private read denial, evidence write denial and product-role separation.
+These SQL assertions are prepared, not executed. SET ROLE is not a restricted-login
+proof. Source/child snapshots and role metadata must match after rollback.
+
+Agent-run on Windows, Node 24.22.1 (installed dependencies; no install):
+
+- Initial regression is red with missing new runner; implementation then closes it.
+- Focused rehearsal/migration regression: **31/31**, no skips/failures.
+  .cache/evidence-rehearsal-check-0.txt. Seven new rehearsal cases are included in
+  the existing catalog-*.test.mjs root glob; no CI/deployment workflow changed.
+- Full deterministic root suite, exact package test patterns with concurrency 2:
+  **321/321**, no skips/failures, 94.7s. .cache/evidence-rehearsal-root.txt.
+- Root TypeScript check passes: node node_modules/typescript/bin/tsc -p tsconfig.json.
+  .cache/evidence-rehearsal-check-2.txt. No app/domain types changed.
+- Repository ESLint --max-warnings 0 passes: .cache/evidence-rehearsal-lint.txt.
+  An unused test-double argument was caught on the first focused lint and removed.
+- File-only --plan passes and binds 0007 checksum
+  961ac901a66bfe298cf2c449011ceb853b8e5dc9b59c9005e64f5c8bc11c1a42;
+  database_inspected false, changes_applied false, migration_committed false.
+  .cache/evidence-rehearsal-plan.txt. This is not a live SQL receipt.
+- Prettier and diff checks are captured in .cache/evidence-rehearsal-final.txt.
+
+No SQL, role/grant change, corpus import/activation, provider/configuration change,
+Git write/push or deployment ran. Existing 0001–0007 bytes are unchanged.
+No UI/ranking/retrieval algorithm changed, so no new rendered or relevance claim.
+Prior rendered five-subject/Google/hosted gates remain open. The root AGENTS
+privileged-action stop condition requires a concrete owner decision before running
+this new transient role-creating child probe. Scope, commands, rollback and
+remaining real SQL/login/corpus/runtime gates: docs/56. Next implementation after
+accepted SQL: idempotent draft staging and separately reviewed digest-bound activation.
+
 ### 2026-11-30 — foundations-to-life subject browsing order
 
 Owner requests Mathematics, Physics, Computing/Engineering, Chemistry, Biology
@@ -4924,3 +5221,171 @@ When a requirement is implemented, add a row `FR/NFR/INV-ID | test path | run co
 - Web Core Web Vitals: not measured.
 - Account isolation red-team: not run.
 - Deployment cost per 1k sessions: unknown.
+
+
+## 1 December 2026 — M1-03d candidate catalog / video local checkpoint
+
+Owner supplies catalog/catalog_candidates.json and requests feed integration with thoughtful video UI. Inspected the evolved tree, preserved prior evidence work, and read README/source of truth, architecture/backlog, product and design-system prompts. Applied frontend-design skill within the Living Atlas system.
+
+File plan: 105 inputs; 95 new canonical records; ten exact-source aliases; three held overlaps stay held; proposed public count149 with15 subjects,30 new videos and two poems. Original input bytes stay unchanged and are exempted from line-ending/format rewrites. Package SHA256: 939f42585a54f45ebd5154e7b3634d7711abad5c56f62f1163dfcefdc43f4b5e. No source transcript or artwork imported.
+
+Changed groups: scripts/catalog-candidates*.mjs and fixed-target connection export; prepared db/migrations/0009_catalog_candidates.sql/registry; v2 OpenAPI/generated/domain contracts; bounded API candidate query; video resolver, ResourceVideo, resource art/detail/Discover and CSS; contract/SSR/rehearsal tests and local preview harness; docs58/README/architecture/decision/backlog/checkpoint. Full file lists are available from git status; unrelated evidence changes remain. 0009 SHA256: 61fdfdafff5f815fa803182fb9ad0d324716f6b2af07ca7947c76f32706b5923. Accepted0001-0008 SQL bytes unchanged.
+
+Migration impact: explicit cover-free approval defaults false, primary Engineering and Poem; existing approval FK/private RLS/interests unchanged. New rollback-only child rehearsal tests temporary0009 and95 drafts/ten aliases, then rollback/preservation. No persistent apply mode. Pending0007/0008 are not silently executed or skipped. Owner approval for this new privileged rehearsal is requested separately; no live catalog SQL ran.
+
+Agent-run Windows/Node24.22.1 results (captured in ignored .cache/candidates-*):
+
+- Initial new tests red for missing planner; then43 focused pass (.cache/candidates-focused.txt).
+- Final root deterministic suite344/344,27.3s (.cache/candidates-root-tests.txt). New pool projection/ordering failures included; no skipped tests or raised test deadlines.
+- Metadata-only offline selection: primary subjects9/15→15/15 within100 unique candidates; current ranker deterministic/attributable. This is not a relevance or learning-outcome claim.
+- API Miniflare/workerd7/7 (.cache/candidates-api-runtime.txt).
+- Final built-web Miniflare/workerd19/19,14.6s (.cache/candidates-web-runtime.txt), including supported/external-video and poem SSR, safe Library returns and absence of pre-intent iframe/thumbnail markup. React comment-separated text is normalized in assertions.
+- Web build exit0; captured artifact .cache/candidates-web-build.txt. One supervised build attempt timed out; a later complete build exited0. Parallel full-suite supervision also timed out under build load; final sequential suite passes without changing test deadlines.
+- Local actual-video component preview bundle passes (.cache/candidates-video-bundle.txt). Root/web/API types, generation, ESLint and Prettier pass; final captures use candidates-final-* filenames.
+- API standard Wrangler dry run fails with sandbox EPERM on its log and ancestor-directory read; not an application packaging success. Capture .cache/candidates-api-package.txt. Owner normal-terminal command below remains required.
+
+Browser/native Computer Use helper returns “Computer Use helper already has an active request”. No screenshot, interactive playback, keyboard/viewport/theme visual acceptance or hosted delivery claimed. See docs58 for a copyable local preview command. No new dependency, provider/API key, remote thumbnail, autoplay, transcript ingestion, inferred mastery, permission change, Git write/push or deployment. The npm/pnpm network wrapper failed EACCES; existing installed pinned tools performed checks, without reinstall.
+
+Security/privacy: exact-host/ID player resolution, explicit user intent, origin-level Referer, retained source fallback, private saves unchanged, old held identities preserved. Performance: one bounded database query,100-item pool cap preserved, no YouTube SDK or pre-intent provider request. SQL/window query behavior and real restricted-login/publication remain unverified live. Rollback: revert app behavior; preserve current schema/data; later publication reversal would hide only new IDs, never delete historical/private records. Alternatives and sequencing: docs22 and docs58.
+
+Owner packaging command (from project root; dry run only):
+
+```bash
+bash scripts/node24.sh npx.cmd --yes pnpm@10.34.2 build:api:check
+```
+
+Next specific gate: explicit owner approval and real rollback-only child catalog rehearsal; then separately review ordered persistent schema and atomic/idempotent development publication with actual restricted-login Library/interests/catalog proofs. No new entries are yet live in Discover.
+
+## 2 December 2026 — Standalone video preview startup repair
+
+Owner reports a blank page from the local video preview. Inspection of the actual generated bundle found unresolved `process.env.NODE_ENV` references: Vite library mode retained a Node global, causing browser startup to fail before React mounted. The `use client` build warnings were not the cause. The earlier bundle-only check missed this failure.
+
+Changed tests/helpers/catalog-video-browser.mjs to replace that environment expression at build time and preflight the actual output. New tests/helpers/browser-bundle-preflight.mjs evaluates module startup without Node globals, stopping at the expected DOM entry. New tests/contracts/catalog-video-preview.test.mjs checks failure detection and builds/preflights the real helper bundle. This is module-startup verification, not DOM mounting or interactive browser acceptance.
+
+Tests first reproduced `ReferenceError: process is not defined`; after the fix, both targeted tests pass (2/2, 28.8s). Root TypeScript, repository ESLint with zero warnings and affected-file Prettier checks pass. Captured agent-run Windows/Node24 output: .cache/video-preview-repair-tests.txt, .cache/video-preview-repair-types.txt, .cache/video-preview-repair-lint.txt and .cache/video-preview-repair-format.txt. No new full-suite run is claimed for this helper-only repair.
+
+Owner-reported standard API packaging now passes: 281.92 KiB / 59.60 KiB gzip, with `--dry-run: exiting now`. This supersedes the prior sandbox packaging blocker; it proves packaging, not deployment or database acceptance.
+
+Browser access host is unavailable, so rendered appearance, keyboard interaction and actual playback remain open. Restart the existing helper with Ctrl+C and `bash scripts/node24.sh node tests/helpers/catalog-video-browser.mjs`, then reload http://127.0.0.1:5192/. The old running helper continues serving its old generated bundle until restarted.
+
+No product code, dependency, schema, provider, credential, Git metadata or deployment changes in this repair. Security/privacy and ranking behavior are unchanged; offline evaluation delta is N/A. Rollback is confined to the helper/preflight/tests and would restore the startup regression. Next specific check is rendered acceptance of the corrected preview; new privileged catalog SQL remains separately gated as recorded in docs58.
+
+## 2 December 2026 — Approved catalog rehearsal attempt and ten-item pagination
+
+Owner explicitly approves the fixed-child rollback-only catalog rehearsal, then
+requests ten content items per page. Git status and current catalog, API, browser
+adapters, account SQL, shared contracts and tests were inspected; prior evidence
+work and owner candidate bytes were preserved. Neon/Postgres skills were read;
+existing driver, credentials configuration and fixed targets remain unchanged.
+
+Agent command `bash scripts/node24.sh node scripts/catalog-candidates-rehearsal.mjs
+--rehearse` exits one with its bounded failure message. A separate read-only
+`runNeon` branch-get probe reports NEON_CLI_NOT_CACHED; this session cannot reach
+the existing CLI inventory prerequisite. No live SQL receipt or SQL/rollback
+acceptance is claimed. A shell quoting failure in an initial inline diagnostic
+was corrected by passing arguments directly through execFile; it executed no CLI
+or SQL. The unchanged owner-terminal rehearsal remains authorized, without repeat
+approval; docs58 has the copyable command. No permanent import or publication.
+
+Pagination changes: packages/domain-types/src/catalog-v2.ts, feed.ts and
+account-v2.ts; OpenAPI/generated types; packages/api-client/src/index.ts;
+apps/api/src/library-v2.ts. Explore all, For you and account Library now default
+to ten. Catalog/Library allow explicit sizes 1–10; eleven is rejected, final
+pages can be shorter, and SQL still fetches one bounded lookahead row. No new UI
+controls or storage are needed. Existing cursor navigation, private RLS/session
+checks, ranking order, pool cap, legacy v1 and the five-subject limit remain.
+
+Relevant catalog/feed/Library contract tests, API/built-web runtime assertions and
+the synthetic account fixture were updated. Three new tests first fail 5 !== 10,
+then pass. Focused affected suite passes 51/51. Full deterministic suite passes
+349/349, 40.6s; capture .cache/pagination-root-tests.txt. This includes the new
+preview startup tests. Existing explicit-five page tests retain compatibility;
+fixture size twelve permits continuation even with one hidden resource. Built web
+SSR verifies item9 is initially present and item10 remains on the next page;
+same-origin catalog fetches ten then one, and authenticated feed fetches ten.
+
+Agent-run Windows/Node24.22.1 verification:
+
+- Root, web, API, API-client and domain TypeScript pass; captures
+  .cache/pagination-types.txt, pagination-web-types.txt, pagination-api-types.txt,
+  pagination-client-types.txt and pagination-domain-types.txt.
+- Repository ESLint passes with zero warnings (.cache/pagination-lint.txt).
+  Initial test-only implicit-any and unused-variable findings were corrected.
+  Changed sources/tests/OpenAPI were formatted with installed Prettier.
+- `node scripts/generate-api.mjs` exits zero. Full root suite includes the
+  generation-drift check. Later changes only group imports/annotate test pages and
+  correct the SSR assertion; contracts are not changed after generation.
+- Installed web Vite build completes, but first command exits one after default
+  Wrangler log-directory EPERM (.cache/pagination-web-build.txt). Retry with
+  process-local WRANGLER_LOG_PATH inside ignored .cache exits zero and prints
+  Build complete (.cache/pagination-web-build-local-log.txt). No ACL changes.
+- `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/api-runtime.test.mjs
+  tests/contracts/web-runtime.test.mjs` finally passes 26/26, 15.0s, real local
+  workerd with deterministic catalog/account/Neon/storage doubles
+  (.cache/pagination-runtime-final.txt). Initial 25/26 run identified the old
+  five-item SSR assertion; it was corrected without raising deadlines.
+- Supplementary final root-types/generation/three-test reruns were not executed:
+  automatic approval review hit the account usage limit. This is a review failure,
+  not an unsafe-action determination. No alternative-tool retry bypassed it. The
+  already-running runtime check completed successfully afterward. No full-suite
+  rerun is claimed after test import/annotation cleanup.
+
+Privacy/security: same validation, credential stripping, current visibility and
+account isolation. Payload/deadline caps stay; pages can transfer twice as many
+items within the existing cap. No measured latency/cost improvement claimed.
+Ranked concatenation remains identical in deterministic tests; no ranking/agent
+policy changed, so new relevance evaluation is N/A. Browser host remains
+unavailable; rendered pagination/playback and hosted acceptance are open.
+
+Migration impact: none for pagination; 0001–0009 bytes preserved in this follow-up.
+No install, provider change, Git write/push or deployment. Rollback pagination by
+reverting its coordinated contract/client/repository limit changes; no data
+deletion or migration is necessary. Next exact gate: owner-terminal receipt from
+the approved child rehearsal, then separately review ordered persistent
+0007/0008/0009 rollout and development publication. Do not silently skip or commit
+the pending evidence migrations.
+
+## 2 December 2026 — Owner catalog rehearsal accepted; persistent scope reviewed
+
+Owner supplies the successful normal-terminal receipt for
+`bash scripts/node24.sh node scripts/catalog-candidates-rehearsal.mjs --rehearse`:
+
+```json
+{"new_entries":95,"aliases":10,"public_resources":149,"held_unchanged":3,"migration_committed":false,"catalog_imported":false,"restricted_login_verified":false,"branch_id":"br-muddy-bar-zayn69jl","rollback_verified":true,"source_unchanged":true}
+```
+
+This is owner-run acceptance on the fixed isolated child. Temporary catalog SQL,
+alias/publication probes and rollback/source preservation pass. No permanent
+schema, import, restricted-login or rendered acceptance follows. Do not repeat
+the unchanged accepted probe or ask for its approval again. The earlier agent
+CLI-cache limitation is superseded for this gate by the owner's receipt.
+
+Inspected current Git status, README/source of truth, actual 0007/0008/0009 SQL,
+migration registry, fixed activation targets and current rehearsal/planner. New
+docs59 records the proposed persistent effects, branch/endpoint and local input
+hash bindings, sequence, verification, risks and recovery. README, architecture,
+ADR, backlog, checkpoint and docs58 now distinguish the accepted child result
+from pending permanent import. No app or operator code changes in this follow-up.
+
+The ordered ledger cannot skip 0007/0008. They create empty evidence tables,
+forced-RLS policies/indexes and a NOLOGIN reader role with SELECT grants, which
+were not authorized for permanent provisioning by the rollback-only decision.
+Recommendation is an explicitly accepted ordered development rollout; defer its
+operator until that scope decision. New real-login and combined-order SQL tests
+remain requirements, not reported successes. No new live command is supplied
+for a nonexistent operator and no previous activation command is substituted.
+
+Agent local read-only SHA-256 verification matches candidate package
+939f42585a54f45ebd5154e7b3634d7711abad5c56f62f1163dfcefdc43f4b5e,
+0007 961ac901a66bfe298cf2c449011ceb853b8e5dc9b59c9005e64f5c8bc11c1a42,
+0008 e33f0436a400c162e242f6725a407be8696234e6eb970e8a3406a63864f9d98d,
+and 0009 61fdfdafff5f815fa803182fb9ad0d324716f6b2af07ca7947c76f32706b5923.
+These are current local file hashes, not fields included in the owner receipt.
+
+Verification is docs/receipt reconciliation and diff review only. Prior root
+349/349, API/built web 26/26, type/lint/build results are unchanged; no new suite
+run or evaluation delta claimed. No agent SQL, grants, install, credential/config,
+Git metadata, remote push or deployment. Rollback this documentation-only change
+by reverting its text; no data recovery is needed. Next exact decision is the
+persistent development dependency scope in docs59; then implement the guarded
+operator and tests before any new database operation.

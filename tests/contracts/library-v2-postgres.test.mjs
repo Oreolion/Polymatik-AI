@@ -43,19 +43,19 @@ function fixture(rows) {
 }
 
 test('expanded SQL pages retain microseconds, transaction-local RLS and unavailable IDs without returning hidden metadata', async () => {
-  const rows = Array.from({ length: 6 }, (_, i) => ({
+  const rows = Array.from({ length: 11 }, (_, i) => ({
     id: `saved-${i}`,
     saved_at: `2026-11-15T12:00:00.${String(999999 - i).padStart(6, '0')}Z`,
     resource: null,
   }));
   const f = fixture(rows);
   const page = await f.repo.page('alice', libraryQuery(new URLSearchParams()));
-  assert.equal(page.items.length, 5);
+  assert.equal(page.items.length, 10);
   assert.ok(page.next_cursor);
   assert.equal(
     libraryQuery(new URLSearchParams({ cursor: page.next_cursor })).after
       ?.saved_at,
-    '2026-11-15T12:00:00.999995Z',
+    '2026-11-15T12:00:00.999990Z',
   );
   assert.equal(f.calls[0]?.sql, 'BEGIN READ ONLY');
   assert.equal(f.calls.at(-1)?.sql, 'COMMIT');
@@ -70,7 +70,7 @@ test('expanded SQL pages retain microseconds, transaction-local RLS and unavaila
   assert.match(query.sql, /LIMIT \$4/);
   assert.match(query.sql, /ORDER BY s.saved_at DESC,s.content_id COLLATE "C"/);
   assert.match(query.sql, /s.content_id COLLATE "C">\$3::text COLLATE "C"/);
-  assert.deepEqual(query.values, ['alice', null, null, 6]);
+  assert.deepEqual(query.values, ['alice', null, null, 11]);
   assert.ok(f.calls.every((call) => !/INSERT|DELETE/.test(call.sql)));
   assert.ok(
     f.calls.some(

@@ -18,6 +18,30 @@ const feedPage = (resources, preferences, owner, input) =>
     `${owner}-synthetic-test-session`,
   );
 
+test('For you returns ten items then the remaining items without changing ranked order', async () => {
+  const { resources } = expandedAccountFixture();
+  const preferences = { status: 'selected', subjects: ['Physics'] };
+  const first = await feedPage(resources, preferences, 'alice', feedInput({}));
+  assert.equal(first.items.length, 10);
+  assert.ok(first.next_cursor);
+  const second = await feedPage(
+    resources,
+    preferences,
+    'alice',
+    feedInput({ cursor: first.next_cursor }),
+  );
+  assert.equal(second.items.length, resources.length - 10);
+  assert.equal(second.next_cursor, null);
+  assert.deepEqual(
+    [...first.items, ...second.items],
+    rankFeed(resources, preferences),
+  );
+  assert.equal(
+    isFeedPage({ ...first, items: [...first.items, ...second.items] }),
+    false,
+  );
+});
+
 test('feed input rejects identities, unbounded exclusions, bad cursors and invalid filters', () => {
   assert.deepEqual(feedInput({}), { excluded: [] });
   for (const value of [
@@ -339,9 +363,10 @@ test('candidate cap reports truncation and rejects unbounded repository results'
     ...resource,
     id: `candidate-${index}`,
     sort_order: index,
+    subject_position: index + 1,
     cover: null,
   }));
-  // Null covers are valid only for the four legacy IDs; keep their reviewed asset metadata.
+  // Covered rows still require exact reviewed versioned metadata.
   const validRows = rows.map((row) => ({
     ...row,
     cover: {
@@ -362,7 +387,7 @@ test('candidate cap reports truncation and rejects unbounded repository results'
     postgresFeedCandidates(async () => ({
       rows: [...validRows, ...validRows],
     }))({}),
-    /Invalid catalog page/,
+    /Invalid feed pool/,
   );
 });
 

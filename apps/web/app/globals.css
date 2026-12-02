@@ -2274,10 +2274,26 @@ h1,
   background: var(--surface);
 }
 .resource-art-window {
+  position: relative;
   /* Hide the initial artwork's fixed catalog-counter footer, at every size. */
   aspect-ratio: 12 / 7;
   overflow: hidden;
   background: var(--surface);
+}
+.resource-cover-watch {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  font-size: 0.85rem;
 }
 .resource-art img {
   object-fit: cover;
@@ -2308,6 +2324,148 @@ h1,
   color: var(--muted);
   font-size: 0.85rem;
   margin-top: 12px;
+}
+.resource-video-preview {
+  aspect-ratio: 16 / 9;
+}
+.video-card-link {
+  min-height: 160px;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+}
+.video-card-play {
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--accent);
+}
+.video-card-link > :last-child {
+  font-size: 0.8rem;
+}
+.video-card-link:hover {
+  border-color: var(--accent);
+}
+.video-study {
+  margin: 48px 0;
+  scroll-margin-top: 32px;
+}
+.video-study-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.video-study-heading h2 {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 400;
+  margin: 12px 0 0;
+}
+.video-provider {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.video-stage {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  min-height: 300px;
+}
+.video-invitation {
+  padding: clamp(24px, 5vw, 56px);
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.video-play-mark {
+  font-size: 3rem;
+  color: var(--accent);
+  line-height: 1;
+}
+.video-lesson-title {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  max-width: 28ch;
+  margin: 0;
+}
+.video-invitation > p:not(.video-lesson-title) {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+}
+.video-invitation .detail-primary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.video-stage-open {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 220px;
+  background: #111;
+}
+.video-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+.video-study-controls p {
+  flex: 1 1 300px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  margin: 0;
+}
+.video-study-controls > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.video-reflection {
+  border-top: 1px solid var(--rule);
+  margin-top: 28px;
+  padding-top: 24px;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+}
+.video-reflection p {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 58ch;
+}
+@media (max-width: 600px) {
+  .video-study-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .video-reflection {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .video-card-link {
+    min-height: 175px;
+  }
 }
 .unresolved-saves {
   margin: 24px 0;

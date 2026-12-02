@@ -11,7 +11,7 @@ import { feedBatchFixture } from './feed-batches.mjs';
 /** Deterministic account/catalog doubles, never provider access or a production auth bypass. */
 export function expandedAccountFixture(origin = 'https://app.test') {
   /** @type {import('../../packages/domain-types/src/catalog-v2.ts').CatalogEntry[]} */
-  const resources = Array.from({ length: 11 }, (_, i) => ({
+  const resources = Array.from({ length: 12 }, (_, i) => ({
     id: `fixture-${i}`,
     title: `Fixture learning resource ${i}`,
     source: 'Local acceptance fixture',

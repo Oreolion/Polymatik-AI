@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { WebResource } from '../src/catalog';
 import ResourceArt from './resource-art';
+import ResourceVideo from './resource-video';
 import ResourceAccountSave from './resource-account-save';
 import ResourceResearch from './resource-research';
 import type { CollectionView } from '../src/resource-navigation';
@@ -20,6 +21,7 @@ const readingGuide: Record<WebResource['kind'], string> = {
     'Review the course outline and prerequisites at the source. Choose a starting lesson and try its exercises when available.',
   Interactive:
     'Change one variable at a time. Predict what will happen, then compare the result with your prediction.',
+  Poem: 'Read once for the whole, then again for a line, image or sound that stays with you. Compare what the words say with how their rhythm and form shape the experience.',
 };
 
 export default function ResourceDetailView({
@@ -66,7 +68,17 @@ export default function ResourceDetailView({
           {resource.description}
         </p>
         <div className="detail-actions">
-          <a className="detail-primary" href={resource.url}>
+          {resource.kind === 'Video' && (
+            <a className="detail-primary" href="#resource-video">
+              Watch this lesson <span aria-hidden="true">↓</span>
+            </a>
+          )}
+          <a
+            className={
+              resource.kind === 'Video' ? 'detail-save' : 'detail-primary'
+            }
+            href={resource.url}
+          >
             Open source <span aria-hidden="true">↗</span>
           </a>
           <button
@@ -83,7 +95,11 @@ export default function ResourceDetailView({
         {feedback}
         {accountSaving && <ResourceAccountSave id={resource.id} />}
       </header>
-      <ResourceArt resource={resource} detail />
+      {resource.kind === 'Video' ? (
+        <ResourceVideo key={resource.id} resource={resource} />
+      ) : (
+        <ResourceArt resource={resource} detail />
+      )}
       <div className="detail-columns">
         <section
           className="detail-description"
@@ -145,8 +161,9 @@ export default function ResourceDetailView({
           sign-in.
         </p>
         <p>
-          This page contains resource metadata, not the original work or a
-          personalized recommendation.
+          {resource.kind === 'Video'
+            ? 'Video playback stays with its hosting provider. Saves do not record watch history or completion.'
+            : 'This page contains resource metadata, not the original work or a personalized recommendation.'}
         </p>
       </footer>
     </article>

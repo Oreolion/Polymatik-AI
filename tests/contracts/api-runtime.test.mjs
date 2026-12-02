@@ -181,7 +181,7 @@ test('actual workerd validates versioned queries and never substitutes preview d
         ]),
     ),
     ['/v2/resources/atoms', 503],
-    ['/v2/resources?limit=6', 422],
+    ['/v2/resources?limit=11', 422],
     ['/v2/resources?limit=2&limit=3', 422],
     ['/v2/resources?cursor=malformed', 422],
     ['/v2/resources/%ZZ', 422],

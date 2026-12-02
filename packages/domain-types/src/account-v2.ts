@@ -13,6 +13,7 @@ export type InterestUpdateV2 = components['schemas']['InterestUpdateV2'];
 export type LibraryPosition = { saved_at: string; id: string };
 export type LibraryQuery = { limit: number; after: LibraryPosition | null };
 export type LibraryPageInput = { limit?: number; cursor?: string };
+export const LIBRARY_PAGE_LIMIT = 10;
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
 const id = (v: unknown): v is string =>
@@ -63,8 +64,9 @@ export function libraryQuery(params: URLSearchParams): LibraryQuery {
     if (!['limit', 'cursor'].includes(key) || params.getAll(key).length !== 1)
       throw new TypeError('Invalid Library query.');
   });
-  const limit = params.get('limit') ?? '5';
-  if (!/^[1-5]$/.test(limit)) throw new TypeError('Invalid Library page size.');
+  const limit = params.get('limit') ?? String(LIBRARY_PAGE_LIMIT);
+  if (!/^(?:[1-9]|10)$/.test(limit))
+    throw new TypeError('Invalid Library page size.');
   return {
     limit: Number(limit),
     after: params.has('cursor')
@@ -77,7 +79,7 @@ export function isLibraryPage(value: unknown): value is AccountLibraryPage {
     !object(value) ||
     Object.keys(value).length !== 2 ||
     !Array.isArray(value.items) ||
-    value.items.length > 5 ||
+    value.items.length > LIBRARY_PAGE_LIMIT ||
     !('next_cursor' in value)
   )
     return false;

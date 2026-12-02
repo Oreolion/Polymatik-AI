@@ -6,9 +6,11 @@ import type { WebResource } from '../src/catalog';
 export default function ResourceArt({
   resource,
   detail = false,
+  detailHref,
 }: {
   resource: WebResource;
   detail?: boolean;
+  detailHref?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -19,7 +21,24 @@ export default function ResourceArt({
     if (source && image.current?.complete && image.current.naturalWidth === 0)
       setFailed(source);
   }, [source]);
-  if (!cover) return null;
+  if (!cover)
+    return !detail && resource.kind === 'Video' ? (
+      <figure className="resource-art resource-video-preview">
+        <a
+          className="video-card-link"
+          href={`${detailHref ?? `/resource/${resource.id}`}#resource-video`}
+          aria-label={`Watch ${resource.title}`}
+        >
+          <span className="eyebrow">{resource.topic}</span>
+          <span className="video-card-play" aria-hidden="true">
+            ▷
+          </span>
+          <span>
+            Watch &amp; explore <span aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </figure>
+    ) : null;
   return (
     <figure className={`resource-art ${detail ? 'resource-art-detail' : ''}`}>
       <div className="resource-art-window">
@@ -39,6 +58,15 @@ export default function ResourceArt({
             decoding="async"
             onError={() => setFailed(source)}
           />
+        )}
+        {!detail && resource.kind === 'Video' && (
+          <a
+            className="resource-cover-watch"
+            href={`${detailHref ?? `/resource/${resource.id}`}#resource-video`}
+            aria-label={`Watch ${resource.title}`}
+          >
+            <span aria-hidden="true">▷</span> Watch lesson
+          </a>
         )}
       </div>
       {detail && (

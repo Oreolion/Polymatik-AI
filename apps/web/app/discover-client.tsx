@@ -135,11 +135,14 @@ function ResourceRow({
 }) {
   return (
     <article
-      className={`resource ${featured ? 'resource-featured' : ''} ${'cover' in resource && resource.cover ? 'resource-has-art' : ''}`}
+      className={`resource ${featured ? 'resource-featured' : ''} ${('cover' in resource && resource.cover) || resource.kind === 'Video' ? 'resource-has-art' : ''}`}
       aria-labelledby={`title-${resource.id}`}
     >
       <div className="resource-body">
-        <ResourceArt resource={resource} />
+        <ResourceArt
+          resource={resource}
+          detailHref={`/resource/${resource.id}?from=${view}`}
+        />
         <div className="resource-source">
           <span>{resource.source}</span>
           <span className="source-dot" aria-hidden="true">
@@ -197,19 +200,22 @@ function ResourceRow({
           )}
         </div>
       </div>
-      {featured && !('cover' in resource && resource.cover) && (
-        <div className="atlas-index" aria-hidden="true">
-          <span className="atlas-index-top">THE PHYSICAL WORLD</span>
-          <span className="atlas-letter">
-            a<span>.</span>
-          </span>
-          <span className="atlas-index-bottom">
-            MATTER / MOTION / CURIOSITY
-          </span>
-          <div className="index-cross index-cross-one">+</div>
-          <div className="index-cross index-cross-two">+</div>
-        </div>
-      )}
+      {featured &&
+        resource.kind !== 'Video' &&
+        !('cover' in resource && resource.cover) && (
+          <div className="atlas-index" aria-hidden="true">
+            <span className="atlas-index-top">{resource.topic}</span>
+            <span className="atlas-letter">
+              {resource.topic.charAt(0).toLowerCase()}
+              <span>.</span>
+            </span>
+            <span className="atlas-index-bottom">
+              {resource.kind} / IDEAS / CURIOSITY
+            </span>
+            <div className="index-cross index-cross-one">+</div>
+            <div className="index-cross index-cross-two">+</div>
+          </div>
+        )}
     </article>
   );
 }

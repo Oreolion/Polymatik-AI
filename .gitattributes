@@ -3,3 +3,5 @@
 
 # This external CSV is a byte-exact SHA256SUMS.txt input, including its CRLF.
 /assets/catalog_review.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Owner-supplied catalog package is bound to review/rehearsal by its byte hash.
+/catalog/catalog_candidates.json -text

@@ -44,6 +44,7 @@ class Database:
         self.safe = True
         self.empty = False
         self.unknown_candidate = False
+        self.query_scope = "stale-prior-query"
 
     @asynccontextmanager
     async def connection(self):
@@ -54,11 +55,15 @@ class Database:
 
     async def execute(self, sql, params=()):
         self.calls.append((sql, params))
+        if "set_config('polymatik.evidence_query'" in sql:
+            self.query_scope = params[0]
+            return Cursor([])
         if "reader_identity" in sql:
-            return Cursor([{"safe": self.safe}])
+            return Cursor([{"safe": self.safe, "query_scoped": True}])
         if "catalog_identity" in sql:
             return Cursor([{"id": "atoms"}] if self.known else [])
         if "current_sources" in sql:
+            assert self.query_scope == "", "integrity snapshot was query-filtered"
             if self.empty:
                 return Cursor([])
             rows = [stored_document(self.document)]
@@ -68,6 +73,7 @@ class Database:
                 return Cursor([])
             return Cursor(rows)
         if "ranked_candidates" in sql:
+            assert self.query_scope == params[0], "ranking policy and query differ"
             if self.empty:
                 return Cursor([])
             if self.unknown_candidate:
@@ -230,3 +236,40 @@ def test_file_only_plan_needs_no_database_and_prints_no_artifacts_or_rights(
     assert "Amber bridges" not in captured.out
     assert document.source.rights.reference not in captured.out
     assert captured.err == ""
+
+
+def test_sql_search_scopes_query_only_during_ranking_and_clears_stale_state():
+    database = Database()
+    repository = PostgresRepository(database.connection)
+    asyncio.run(repository.retrieve("atoms", "amber | !copper"))
+    changes = [
+        (i, params)
+        for i, (sql, params) in enumerate(database.calls)
+        if "set_config('polymatik.evidence_query'" in sql
+    ]
+    assert [params for _, params in changes] == [("",), ("'amber' | 'copper'",), ("",)]
+    reads = [i for i, (sql, _) in enumerate(database.calls) if "current_sources" in sql]
+    ranked = next(i for i, (sql, _) in enumerate(database.calls) if "ranked_candidates" in sql)
+    assert changes[0][0] < reads[0] < changes[1][0] < ranked < changes[2][0] < reads[1]
+    assert all(
+        "true)" in sql
+        for sql, _ in database.calls
+        if "set_config('polymatik.evidence_query'" in sql
+    )
+
+
+def test_configured_sql_without_search_policy_fails_before_loading_or_ranking():
+    class MissingPolicy(Database):
+        async def execute(self, sql, params=()):
+            result = await super().execute(sql, params)
+            if "reader_identity" in sql:
+                return Cursor([{"safe": True, "query_scoped": False}])
+            return result
+
+    database = MissingPolicy()
+    with pytest.raises(ValueError, match="EVIDENCE_SEARCH_POLICY"):
+        asyncio.run(PostgresRepository(database.connection).retrieve("atoms", "amber"))
+    assert not any(
+        "current_sources" in sql or "ranked_candidates" in sql for sql, _ in database.calls
+    )
+    assert database.closed == 1

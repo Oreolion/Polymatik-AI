@@ -329,6 +329,87 @@ See docs/41 for exact grants, retry/secret handling and the command.
 Sources: [Neon SQL-created roles](https://neon.com/docs/manage/roles),
 [PostgreSQL RLS bypass](https://www.postgresql.org/docs/current/ddl-rowsecurity.html).
 
+## Evidence search and RLS planning — isolated correction accepted, 1 December 2026
+
+Owner's later fixed-child rerun accepts 0007/0008: restricted-reader GIN used=true,
+operator leakproof=false. All remaining integrity/version/publication/withdrawal/
+cap/private-role checks pass, followed by confirmed rollback and preservation.
+Neither migration is committed. This closes isolated SQL acceptance only; actual
+reader LOGIN, Python-driver SQL, concurrency, shared rollout and corpus relevance/
+performance remain open. A sequential scan elsewhere in the six-node fixture
+plan does not negate GIN usability or establish production latency.
+
+The paragraphs below retain the original failure analysis and correction design.
+
+The owner-run isolated 0007 probe created a valid GIN index but its restricted
+reader plan did not use it. Matching, draft/private denial and rollback/preservation
+checks preceding that gate passed. No storage migration is committed from a
+rollback-only probe. PostgreSQL's non-leakproof FTS operator and RLS planning rules
+are the supported explanation; real candidate-plan acceptance remains open.
+
+Keep FORCE RLS, the separate nonprivileged evidence reader and all original
+public/current-version predicates. Add prepared 0008 rather than edit 0007. The
+new migration appends a query-aware FTS condition with AND inside the existing
+reader policy, retaining its original expression verbatim. Transaction-local
+polymatik.evidence_query is a result restriction, never authorization. Empty/unset
+uses a fixed tautological query for full integrity snapshots; ranked reads use the
+validated literal query. The adapter clears state on entry and before rechecking
+full snapshots, and refuses storage missing the policy. Oversized settings deny
+matches, malformed settings fail. The real probe must verify empty vectors,
+query-mode reset, indexed execution and unchanged privacy/withdrawal boundaries.
+
+No LEAKPROOF override, BYPASSRLS, new grant, SECURITY DEFINER search, new provider
+or skipped GIN check is part of the correction. A usable index in a forced tiny
+fixture plan is not a production latency/optimizer guarantee. Mocks are not SQL
+parser, index or restricted-login proof. No shared rollout, real corpus or hosted
+research claim follows until the separate gates pass. Decision/evidence/commands:
+docs/22, docs/24 and docs/56.
+
+Sources: [PostgreSQL 18 RLS](https://www.postgresql.org/docs/18/ddl-rowsecurity.html),
+[FTS operator catalog](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/include/catalog/pg_proc.dat),
+[index security promotion](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/optimizer/path/indxpath.c).
+
+## Isolated editorial SQL acceptance — 1 December 2026
+
+Owner's corrected fixed-child Python editor rehearsal succeeds with 0007/0008:
+synthetic stage/retry, conflict/action rollback, activation/retry, stale plans,
+late cap rollback, version replacement, withdrawal and denied reactivation pass.
+Rollback and checked parent/child source/private preservation are confirmed.
+No migration, membership, fixture or real corpus remains. This is actual writer
+driver/SQL acceptance, not a restricted reader LOGIN/retrieval-adapter proof.
+Concurrency, rights/human labels, committed rollout and hosted delivery remain
+open. No persistent provisioning follows from this receipt. Docs/24/57.
+
+## Python evidence TLS trust — 1 December 2026
+
+The editor and restricted evidence reader keep verify-full certificate/hostname
+validation. Preserve explicit PGSSLROOTCERT and existing default libpq roots.
+If no such root input exists, export Python's local platform-trusted CAs to a
+bounded, temporary public-certificate PEM and pass sslrootcert to libpq. Delete
+it after the connection scope, including failures. No CA download, TLS downgrade,
+new dependency, runtime owner credential or global trust configuration is added.
+Missing trust fails closed. This reconciles Windows/libpq root input with the
+available local trust store; it does not establish remote TLS or SQL acceptance.
+Fixed diagnostic categories and independent preservation state avoid leaking
+driver text or misreporting a connection failure as failed SQL rollback. Docs/57.
+
+## Editorial evidence transactions — prepared, 1 December 2026
+
+The unmounted Python evidence editor is an administrative boundary, separate from
+the read-only research service. It requires an open outer transaction and exact
+editor identity, then uses nested savepoints for atomic actions. Stage is invisible
+and preserves active pointers; activation revalidates complete documents and binds
+the package digest plus expected current-version pointers. Exact retries are
+idempotent. Withdrawal binds current activation identity, works for hidden catalog
+resources, retains history and cannot be reversed through this operator.
+
+Resource/source locks serialize these operations; SQL's source cap is retained.
+No connection, commit, new grant, migration, package fetching or runtime route is
+added to the editor. A separate fixed-child probe uses the installed Python driver
+and forced rollback. It has no apply mode and awaits separate privileged approval
+and live SQL proof. This is not a corpus/reader-login/latency acceptance claim.
+Scope, failure paths and approval boundary: docs/57; checks: docs/24.
+
 ## Link to source docs
 
 ### Subject-aware discovery — 23 November 2026
@@ -348,3 +429,27 @@ actual evidence and delivery limits: docs/24.
 - Cloudflare Next.js: https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/
 - Cloudflare Queues guarantees: https://developers.cloudflare.com/queues/reference/delivery-guarantees/
 - Cloudflare Hyperdrive: https://developers.cloudflare.com/hyperdrive/get-started/
+
+
+## Candidate catalog and video boundary — 1 December 2026
+
+See [docs/58](58_CANDIDATE_CATALOG_AND_VIDEO.md). Owner input stays immutable: 95 unique link records and ten aliases preserve historical IDs and held decisions. Prepared 0009 adds primary Engineering, Poem and explicit cover-free publication approval while retaining approved-cover FKs, private RLS and the separate fourteen-choice interest taxonomy. It is not applied; pending 0007/0008 must not be silently executed or skipped.
+
+The bounded SQL candidate query rotates by primary-subject position before selecting 100, then restores curated order for the unchanged ranker. Public keyset pagination stays complete. On supplied metadata, subject coverage changes from 9/15 to 15/15; this is coverage, not relevance evidence. Existing fingerprints refresh changed batches.
+
+Video playback is presentation, not ingestion. Exact YouTube watch URLs can create privacy-enhanced iframes after intent; arbitrary catalog hosts cannot become frame destinations. University lessons retain official source navigation. No remote thumbnails, autoplay, SDK, transcript scraping, provider key, inferred completion or new dependency. Interactive playback remains unverified.
+
+### Candidate SQL acceptance and migration ordering — 2 December 2026
+
+The owner verified temporary 0009 plus 95 candidate inserts/ten aliases on the
+fixed child: 149 temporary public resources, held overlaps retained, rollback
+verified and source unchanged. This does not establish a committed ledger or
+restricted-login API acceptance. Existing shared development remains unchanged.
+
+An ordered migration registry is a technical dependency, not authorization to
+provision earlier pending features. Persistent 0009 cannot skip 0007/0008, but
+the accepted temporary catalog probe deliberately tested neither of them. Their
+empty evidence schema and NOLOGIN reader grants still require an explicit
+persistent-development decision. Keep SQL/checksums and product privileges
+intact. The proposed combined sequence, precise effects and remaining tests are
+in [docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md); it is not executed.

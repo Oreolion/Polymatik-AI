@@ -52,7 +52,121 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 30 November 2026
+## Current checkpoint — 2 December 2026
+- **Candidate child SQL accepted by owner:** fixed-child receipt reports 95 new
+  entries, ten aliases, 149 temporary public resources and three held overlaps
+  unchanged on br-muddy-bar-zayn69jl. Rollback verified and source unchanged;
+  migration_committed/catalog_imported false. Restricted login remains false.
+  Do not repeat the unchanged accepted probe or request its approval again.
+  Shared catalog stays 54. Ordered persistent 0007/0008 evidence storage/NOLOGIN
+  role/grants before 0009 needs a separate owner decision: docs59 records exact
+  local hashes, targets, proposed sequence, tests, risks and recovery. No apply
+  operator/command or new execution authority is implied. This follow-up changes
+  docs only; prior 349/349 and API/web 26/26 results remain, no new suite claimed.
+  No agent SQL, install, credentials/config, Git write or deployment. Docs24/58/59.
+- **Ten-item pages and approved catalog rehearsal:** owner explicitly approves
+  rollback-only 0009/catalog rehearsal on br-muddy-bar-zayn69jl. Agent attempt
+  fails; read-only inventory probe identifies NEON_CLI_NOT_CACHED, before SQL.
+  Same owner-terminal command in docs58 is authorized; no repeat approval needed.
+  Owner also requests ten content items/page: catalog, For you and account Library
+  defaults/validators/OpenAPI/client/SQL agree; five-subject cap stays. Root
+  349/349 and final built API/web 26/26 pass; affected types/ESLint pass. Web build
+  exits zero with supported logs in ignored .cache after default log EPERM.
+  Extra final checks could not execute: automatic approval review hit account
+  usage limit; not an unsafe-action judgment. No bypass. Rendered, real child SQL,
+  ordered persistent rollout and publication remain open. Docs24/58. No Git write
+  or deployment; preserve existing evidence and owner input bytes.
+- **Standalone video preview correction:** owner reports a white page. Actual
+  emitted library JS retains process.env.NODE_ENV and crashes without Node globals.
+  Harness now replaces it at build time; actual-bundle startup preflight reproduces
+  the original failure and passes after the fix. It stops at DOM entry, not a
+  rendered UI proof. Two targeted tests cover startup and the real build. Owner
+  standard API packaging passes (281.92 KiB / 59.60 KiB gzip), closing that gate.
+  Browser host unavailable; preview restart/reload and playback remain unverified.
+  No SQL/publication/approval inferred from these commands. Scope/results: docs/24/58.
+- **Owner candidate catalog/video slice:** 105 links, 15 subjects, 30 videos,
+  two poems; ten exact-source overlaps preserve IDs and three held overlaps.
+  File-only plan proposes 95 new resources and 149 public total; no real import
+  ran. v2 Poem/cover-free layouts, intent-loaded YouTube and publisher-hosted video
+  flows are local. The bounded feed pool balances primary subjects before the
+  unchanged ranker; metadata coverage 9/15→15/15 with 100 unique. Prepared 0009
+  preserves cover approval, RLS and interest capacity. New rollback-only child
+  rehearsal is now owner-approved (see latest checkpoint); never silently commit
+  or skip pending 0007/0008. Local 344/344, focused 43/43, types/lint/generation,
+  build and managed API/web checks pass; final evidence/limits: docs/24/58.
+  Browser helper is busy; rendered/playback and real SQL remain open. Preserve
+  input bytes and evidence work. No install, SQL, Git write or deployment. Next:
+  run the approved child-only catalog rehearsal, then review persistent ordering.
+- **Python editor SQL accepted by owner:** corrected fixed-child command succeeds
+  on br-muddy-bar-zayn69jl with editor_verified=true, migrations 0007/0008,
+  rollback/source/private preservation confirmed and no shared change or real
+  corpus import. Actual Python writer stage/activation/version/conflict/late-cap/
+  withdrawal workflow passes; neither migration nor temporary membership remains.
+  Do not repeat unchanged accepted probes. Writer SQL gate closed; restricted
+  reader LOGIN/retrieval SQL, concurrency, source rights/human labels, committed
+  development rollout/pilot and hosting remain open. The original connection
+  error cause remains inferred despite corrected connection success. Prior local
+  336/122/21 and offline 20 remain recorded. Docs-only reconciliation; no SQL,
+  config, credential, Git write or deployment. Next: separately reviewed reader/
+  pilot scope; no approval inferred for persistent provisioning. Docs/24/57.
+- **Editor connection gate follow-up:** owner explicitly ran the new fixed-child
+  command, satisfying its separate approval. It fails in Python connection setup
+  before editor SQL; outer preservation confirmed, original rollback unconfirmed.
+  Original driver reason is unknown. Agent-local libpq default CA is absent;
+  platform trust has 52 roots. Shared TLS helper preserves explicit/default roots
+  or exports local trusted CAs temporarily, retains verify-full/hostname checking,
+  cleans up and never downloads or installs. Reader and probe use it. Safe fixed
+  connection reasons and not_started state survive the wrapper; failure phase is
+  no longer overwritten by preservation. Root 336/336, Python 122/122, focused
+  21/21, types/lint/Ruff/format/local trust proof pass. Real editor SQL remains
+  open. Same owner-approved child-only retry: docs/57. No new approval for that
+  unchanged scope; no shared SQL, corpus, config, Git write or deployment.
+- **M2-01f local editorial operator:** transaction-only Python staging/activation/
+  withdrawal preserves history, binds exact package digests/expected pointers and
+  rolls back whole actions on conflicts or late cap errors. Separate fixed-child
+  Python driver rehearsal reuses remote inventory/preservation; no apply mode,
+  real corpus, LOGIN, provider or deployment. Root 334/334, Python 116/116 and
+  offline 20/20; root types/lint/Ruff/format/file-only plan pass. New privileged
+  rehearsal was rejected by automatic approval review because it lacks separate
+  explicit owner approval. Do not retry or ask owner to run it as a workaround;
+  present the concrete scope in docs/57 for approval first. No live editor SQL
+  ran. Preserve accepted storage evidence and 0001–0008; Git remains read-only.
+  Exact outputs/limits: docs/24/57. Next gate: approved isolated Python editor SQL.
+- **Evidence SQL child accepted by owner:** normal-terminal 0007/0008 rehearsal
+  passes all phases on br-muddy-bar-zayn69jl. Safe plan: GIN true, leakproof false,
+  six nodes/one sequential scan. Restricted-role FTS, integrity/version/current
+  visibility, publication/withdrawal/source-cap/product-role denial pass. Rollback
+  and checked source/private preservation confirmed; no committed migration,
+  shared change or corpus import. Actual reader LOGIN/Python-driver SQL remain
+  open. Do not repeat the unchanged accepted child probe. Next: idempotent draft
+  staging and digest-bound activation with rollback-only conflict/integrity/
+  withdrawal proof. Shared rollout, LOGIN provision and real corpus need separate
+  reviewed scope. Prior 329/104/20 agent checks remain; this follow-up changes
+  docs only. Exact owner receipt/limits: docs/24/56. Preserve 0001–0008 and
+  read-only Git.
+- **Query-scoped evidence GIN correction prepared:** owner run confirms rollback/
+  preservation and isolates EVIDENCE_GIN_UNUSABLE; not a full SQL pass. Additive
+  0008 retains the exact old predicate plus an AND query condition; 0001–0007
+  stay byte-identical. Adapter clears/scopes/resets query state, rejects missing
+  policy. Reader GIN gate stays; safe planner facts and extra reset/privacy tests
+  added. Root 329/329, Python 104/104, offline evidence 20/20 and repository
+  lint/format/types pass; results in docs/24. No SQL, shared apply, corpus, provider, push or deployment.
+  Owner retry tests both migrations only in the fixed-child rollback transaction;
+  docs/04/22/56. Real GIN/LOGIN/corpus/runtime acceptance remains open.
+- **Evidence child retry pending:** owner approved/executed rollback-only 0007
+  probe; generic SQL failure gives no live acceptance or verified rollback. Fixed
+  agent-introduced final DO delimiter typo; added named steps, safe SQLSTATE/location
+  and rollback/preservation diagnostics, retaining primary errors through cleanup.
+  Focused 36/36, root types and affected lint/format pass. Agent retry fails before
+  DB at NEON_CLI_NOT_CACHED. Owner may retry the same approved child-only command
+  in docs/56; no repeated approval, shared apply, corpus activation or production.
+- **M2-01e isolated evidence rehearsal prepared:** owner clarifies GitHub push,
+  not production; local clean baseline 4411574. Fixed child/endpoint/checksum
+  checks and rollback-only 0007 DDL/FTS/RLS/withdrawal/private-denial probes are
+  implemented. Full root 321/321, focused 31/31, root types and repository ESLint
+  pass. No SQL or role operation ran; concrete privileged child probe needs owner
+  decision. No shared apply or real-login/corpus/hosted proof. Docs/24/56.
+  Preserve 0001–0007 bytes; Git metadata remains read-only.
 - **Subject browse order:** owner requests Mathematics → Physics → Computing /
   Engineering → Chemistry → Biology, then mind/society/humanities. One display
   order feeds chips/index, with two-digit indexes and expanded loading-shell mode.

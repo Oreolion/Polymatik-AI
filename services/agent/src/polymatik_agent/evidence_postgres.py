@@ -21,6 +21,7 @@ from polymatik_agent.evidence import (
     query_terms,
 )
 from polymatik_agent.evidence_service import EvidenceInput, EvidenceSnapshot
+from polymatik_agent.evidence_tls import evidence_tls_options
 
 PG_RETRIEVER_VERSION = "postgres-fts-simple-v1"
 MAX_RESOURCE_SOURCES = 8
@@ -122,6 +123,9 @@ class PostgresRepository:
             await connection.execute("SET LOCAL lock_timeout='1000ms'")
             await connection.execute("SET LOCAL row_security=on")
             await connection.execute("SELECT set_config('polymatik.auth_subject', '', true)")
+            await connection.execute(
+                "SELECT set_config('polymatik.evidence_query', %s, true)", ("",)
+            )
             identity = await (
                 await connection.execute("""/* reader_identity */
 SELECT current_user='polymatik_evidence_reader' AND r.rolcanlogin
@@ -137,12 +141,19 @@ AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnames
 AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
  WHERE n.nspname='polymatik' AND c.relname IN
  ('evidence_sources','evidence_versions','evidence_passages')
- AND has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE')) AS safe
+ AND has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE')) AS safe,
+EXISTS (SELECT 1 FROM pg_policy p
+ WHERE p.polrelid='polymatik.evidence_passages'::regclass
+ AND p.polname='evidence_passage_reader' AND p.polcmd='r' AND p.polpermissive
+ AND p.polroles=ARRAY[r.oid]
+ AND position('polymatik.evidence_query' IN pg_get_expr(p.polqual,p.polrelid))>0) AS query_scoped
 FROM pg_roles r WHERE r.rolname=current_user
 """)
             ).fetchall()
-            if identity != [{"safe": True}]:
+            if len(identity) != 1 or identity[0].get("safe") is not True:
                 raise ValueError("EVIDENCE_READER_ROLE")
+            if identity[0].get("query_scoped") is not True:
+                raise ValueError("EVIDENCE_SEARCH_POLICY")
             catalog = await (
                 await connection.execute(
                     """/* catalog_identity */
@@ -162,10 +173,19 @@ SELECT id FROM polymatik.evidence_public_catalog WHERE id=%s
             current = SourceRegistry(sources=tuple(d.source for d in index.documents))
             if any(s.resource_id != request.resource_id for s in current.sources):
                 raise ValueError("RESOURCE_SNAPSHOT_MISMATCH")
+            # Policy-level matching permits the GIN predicate without bypassing RLS.
+            # This transaction-local value only narrows already-public/current rows.
+            await connection.execute(
+                "SELECT set_config('polymatik.evidence_query', %s, true)", (tsquery,)
+            )
             ranked = await (
                 await connection.execute(RANKED_CANDIDATES, (tsquery, request.resource_id))
             ).fetchall()
             candidates = tuple(row["passage_id"] for row in ranked)
+            # Restore complete snapshots before byte/passage/current-state checks.
+            await connection.execute(
+                "SELECT set_config('polymatik.evidence_query', %s, true)", ("",)
+            )
             # READ COMMITTED deliberately checks withdrawal/version replacement
             # again after lookup. No cache survives this request.
             after = await (
@@ -215,9 +235,10 @@ def postgres_connection(dsn: str):
         from psycopg import AsyncConnection
         from psycopg.rows import dict_row
 
-        async with await AsyncConnection.connect(
-            dsn, row_factory=dict_row, connect_timeout=3, prepare_threshold=None
-        ) as connection:
-            yield connection
+        with evidence_tls_options() as tls:
+            async with await AsyncConnection.connect(
+                dsn, row_factory=dict_row, connect_timeout=3, prepare_threshold=None, **tls
+            ) as connection:
+                yield connection
 
     return connect

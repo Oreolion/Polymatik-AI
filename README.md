@@ -38,6 +38,20 @@ supported choices. The full [collection order](docs/48_PERSONALIZED_DISCOVER.md)
 is independent of stored preference order and resource ranking.
 The legacy four-resource API remains compatible.
 
+Local pagination now defaults to **10 content items per page** in Explore all,
+For you and the account Library. The final page can be shorter. Search/filter
+cursors and private account checks remain in place; deployment is still pending.
+
+The [new candidate collection and video experience](docs/58_CANDIDATE_CATALOG_AND_VIDEO.md)
+are implemented locally: 105 supplied links resolve to 95 new entries and ten
+existing identities. The proposed public total is 149, including 30 new videos
+and two poems; **these entries are not imported or published yet**. Video pages
+offer click-to-load YouTube playback for supported links, a publisher-hosted flow
+for course lessons and an optional study prompt. The owner verified the isolated
+rollback-only catalog rehearsal. Restricted-login, permanent rollout and rendered
+acceptance remain open. The existing 54-resource catalog is preserved. See the
+[ordered development rollout review](docs/59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).
+
 For you prioritizes explicitly selected interests and offers a varied start when
 choices are skipped or unmatched. It ranks at most 100 reviewed candidates;
 **Explore all** remains the complete catalog, with visit-only dismissal controls.
@@ -75,7 +89,16 @@ active PostgreSQL evidence repository or hosted Python service is configured yet
 preview reports research as unavailable until those dependencies are ready.
 The [next storage checkpoint](docs/55_EVIDENCE_STORAGE_AND_ACCOUNT_ENTRY.md)
 prepares migration 0007, a dedicated public-evidence reader role and a bounded
-PostgreSQL FTS adapter. It has not run SQL or imported/activated source text.
+PostgreSQL FTS adapter. The owner verified 0007/0008 in an
+[isolated rollback-only rehearsal](docs/56_EVIDENCE_STORAGE_REHEARSAL.md), including
+restricted-reader GIN use and privacy/withdrawal protections. Neither migration
+was committed and no real source text was imported or activated. Actual reader
+login/retrieval SQL, reviewed pilot corpus and shared rollout remain open.
+The [editorial evidence operator](docs/57_EVIDENCE_EDITOR.md) supports idempotent
+draft staging, digest-bound activation and terminal withdrawal. The owner verified
+its actual Python/PostgreSQL workflow on invented text with rollback and
+preservation confirmed. Neither migration was committed, and no real corpus was
+retained. No committed corpus/apply mode is enabled.
 The new `/sign-in` page is implemented locally; rendered Google and hosted
 delivery acceptance remain open.
 

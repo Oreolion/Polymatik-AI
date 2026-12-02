@@ -40,6 +40,7 @@ import {
 } from '@polymatik/domain-types/interests';
 import {
   librarySearch,
+  LIBRARY_PAGE_LIMIT,
   isLibraryPage,
   isLibraryChange,
   interestUpdateV2,
@@ -249,7 +250,8 @@ export function createApiClient(options: ApiClientOptions) {
         `/v2/library?${params}`,
         (value): value is AccountLibraryPage =>
           isLibraryPage(value) &&
-          value.items.length <= Number(params.get('limit') ?? 5),
+          value.items.length <=
+            Number(params.get('limit') ?? LIBRARY_PAGE_LIMIT),
         signal,
         token,
       );

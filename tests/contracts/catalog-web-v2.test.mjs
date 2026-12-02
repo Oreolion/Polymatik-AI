@@ -211,7 +211,7 @@ test('catalog BFF accepts only bounded reads, never forwards browser credentials
   /** @type {[string,string,number][]} */
   const cases = [
     ['?upstream=https://evil.test', 'GET', 422],
-    ['?limit=9', 'GET', 422],
+    ['?limit=11', 'GET', 422],
     ['', 'POST', 405],
   ];
   for (const [path, method, status] of cases)

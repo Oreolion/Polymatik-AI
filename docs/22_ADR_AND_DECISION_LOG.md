@@ -1,5 +1,96 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-12-01 — isolated editorial implementation accepted, rollout separate
+
+Owner's corrected fixed-child Python editor probe passes with 0007/0008,
+editor_verified=true, forced rollback and checked source/private preservation.
+Accept the transaction-only staging/activation/withdrawal design for this
+isolated synthetic writer gate. No migration is committed, real corpus imported
+or restricted LOGIN tested. Do not repeat the unchanged accepted probes.
+Separate reader provisioning/retrieval, rights/human-label and committed
+development/pilot decisions remain required. Original connection cause remains
+inferred; connection succeeds after the trust correction. Receipt: docs/24/57.
+
+### 2026-12-01 — explicit local CA input for Python evidence connections
+
+Owner-authorized editor attempt fails before SQL; exact original driver cause
+is unknown. Agent-local libpq has no default root.crt while Python platform trust
+contains 52 CAs. Reuse that local trust when libpq has no configured/default root
+input: export temporarily, keep verify-full/hostname checking, and clean up.
+Preserve deliberate CA configuration, including failed explicit configuration;
+never silently retry with weaker TLS. Apply the helper to the editor and existing
+restricted reader, without adding dependencies, downloading roots or modifying
+global configuration. Local CA loading/cleanup and failure-path tests pass.
+Remote TLS/editor SQL remains unverified; the same child retry is now authorized
+by the owner's execution. Exact result and limits: docs/24/57.
+Source: [libpq certificate trust](https://www.postgresql.org/docs/18/libpq-ssl.html).
+
+### 2026-12-01 — transaction-only editorial staging and digest-bound activation
+
+Status: local operator/tests prepared; separate privileged child execution awaits
+explicit approval after automatic review rejection. No live editor SQL ran.
+
+Keep corpus editing out of the web/API/research runtime. Reuse validated evidence
+documents and canonical file-only package digests. Stage immutable drafts without
+changing active pointers. Activate only complete staged bytes/metadata/passages,
+with explicit expected current-version pointers; reject stale or conflicting
+plans. Retry exact state without rewriting history. Withdrawal is terminal,
+version/digest-bound and remains available after catalog hiding.
+
+Require an already-open transaction and nested savepoints so a caller catching
+an action failure cannot accidentally retain partial inserts/pointer changes.
+The fixed-child driver probe always forces rollback and checks preservation.
+Rejected: startup auto-import, activation on stage, owner credentials in runtime,
+automatic history purge, replacing immutable versions and unrestricted apply flags.
+Retain reviewed-source rights, actual login and corpus relevance gates.
+Scope/commands: docs/57. Driver semantics:
+[Psycopg transaction contexts](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
+
+### 2026-12-01 — candidate query-scoped evidence RLS for GIN
+
+Status: isolated SQL accepted by owner on 1 December 2026; rollout remains pending.
+The later owner rerun completes all fixture phases with GIN used=true and
+fts_leakproof=false. Rollback and checked source/private preservation pass;
+neither migration is committed. Actual LOGIN, Python-driver SQL and corpus/
+production performance remain unverified. Exact receipt: docs/24/56.
+The following failure analysis records the earlier attempt and design rationale. Owner's approved
+rollback-only rehearsal reached fixture-fts and reported EVIDENCE_GIN_UNUSABLE,
+with rollback and parent/child preservation confirmed. All earlier DDL/role/RLS
+and FTS result assertions completed. No 0007 migration was committed.
+
+PostgreSQL 18 marks ts_match_vq as non-LEAKPROOF. Its optimizer refuses index quals
+that would have to cross a lower-security restriction. This explains the observed
+RLS/GIN incompatibility as an inference supported by upstream source, not a claim
+that the remote plan/proleakproof values have independently been inspected.
+
+Prepare additive 0008; preserve every byte of 0001–0007. Append a trusted FTS
+condition with AND to the existing passage-reader policy, retaining the complete
+current-version/public-source predicate. The RHS uses a bounded transaction-local
+polymatik.evidence_query tsquery. Empty/unset selects a fixed Boolean tautology for
+complete integrity snapshots; nonempty selects matching passages only. Test that
+snapshot mode includes empty vectors. Invalid queries fail, oversize queries match
+nothing. A caller-controlled GUC can narrow this policy, never bypass its original
+visibility condition. It is not identity or authorization.
+
+Python clears the setting at transaction entry, sets the validated literal query
+only for ranking, then clears it before complete after-read integrity checks.
+Configured storage without the query-scoped policy is unavailable, never an
+unindexed/package fallback. Rights, ranking version, result caps and source
+rechecks are unchanged. Rehearsal applies missing 0007/0008 only in the existing
+child transaction, never records either, and retains the restricted-reader GIN,
+privacy, immutability and preservation assertions.
+
+Rejected: disable/relax FORCE RLS; change built-in LEAKPROOF flags; privileged
+SECURITY DEFINER search; skip the index gate; pretend tiny-fixture sequential
+scans prove an indexed runtime. No new role, membership or table grant is added
+by 0008. Real GIN usage and snapshot/query/reset behavior must pass before rollout;
+no production latency, corpus relevance or hosted readiness follows from unit tests.
+
+References: [PostgreSQL 18 RLS](https://www.postgresql.org/docs/18/ddl-rowsecurity.html),
+[ts_match_vq catalog](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/include/catalog/pg_proc.dat),
+[index security checks](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/optimizer/path/indxpath.c).
+Operator scope/results: docs/56 and docs/24.
+
 ### 2026-11-30 — subject collection browsing order
 
 Owner requests Mathematics → Physics → Computing/Engineering → Chemistry →
@@ -915,3 +1006,26 @@ No storage permission, account, API, provider or model call. Add deterministic
 Router/component tests and platform bundle exports; owner device/VoiceOver and
 visual checks remain distinct requirements. Scope/rollback: docs/37. M0-06 stays
 deferred. The app name remains Polymatik AI.
+
+
+## ADR — Candidate identities, cover-free presentation and video boundary (1 December 2026)
+
+**Status:** local implementation; SQL/release acceptance pending. Owner supplies 105 links and requests feed integration plus video UX. Preserve ten exact-source overlaps as aliases, existing IDs/saves and held reviews; never merge by title. Add Poem in v2 and deliberate cover-free presentation instead of invented artwork. Prepared 0009 requires explicit cover-free approval, retaining the approved-cover FK. Primary Engineering does not widen saved interests.
+
+Select the bounded 100-resource pool by subject rounds, restore curated order, then use the current ranker. This addresses later-subject starvation without increasing storage/response caps. The recorded coverage fixture is not measured relevance.
+
+Exact YouTube watch URLs use official privacy-enhanced embedding after intent; other lessons open at their publisher. Reject arbitrary frame hosts, injected parameters and guessed video matches. No SDK, key, new API provider, remote image or transcript ingestion. Rejected alternatives: duplicate resources, automatic release of held entries, fabricated covers/durations and implicitly committing evidence infrastructure for this catalog request. Ordered persistent migration scope remains separately reviewed. [Implementation and official references](58_CANDIDATE_CATALOG_AND_VIDEO.md).
+
+### 2 December — Candidate rehearsal accepted; persistent dependency decision pending
+
+Owner receipt closes the fixed-child temporary catalog SQL/rollback gate. It
+explicitly leaves restricted login unverified and retains no committed migration
+or imported catalog. This supersedes the earlier agent CLI-cache blocker for
+that acceptance gate; do not repeat the probe.
+
+Proposed, not accepted: retain the ordered registry by provisioning empty
+0007/0008 evidence storage and NOLOGIN reader grants before persistent 0009 and
+candidate publication in development. Never infer this persistent authority from
+rollback-only approval, rewrite historical SQL, or fake a ledger gap. The owner
+must resolve this scope before the permanent operator is prepared. Alternatives,
+fixed targets/hashes, tests and recovery: [docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).

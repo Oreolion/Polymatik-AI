@@ -30,20 +30,78 @@ const tupleAfter = (
 
 /** Internal bounded selection; public catalog pagination remains capped at five. */
 export function postgresFeedCandidates(query: SqlQuery) {
-  const catalog = postgresCatalogV2(query);
   return async (input: {
     subject?: CatalogQuery['subject'];
     kind?: CatalogQuery['kind'];
     q?: string;
   }) => {
-    const page = await catalog.page({
-      limit: FEED_POOL_LIMIT,
-      after: null,
-      subject: input.subject ?? null,
-      kind: input.kind ?? null,
-      q: input.q ?? null,
+    // Balance the bounded pool by primary subject before the unchanged ranker.
+    // Otherwise appending a larger collection starves its later disciplines.
+    const result = await query(
+      `WITH eligible AS (
+      SELECT ${columns},i.sort_order,
+        row_number() OVER (PARTITION BY i.topic ORDER BY i.sort_order,i.id) AS subject_position
+      ${from} WHERE ${published}
+      AND ($1::text IS NULL OR i.topic=$1 OR $1=ANY(i.secondary_subjects))
+      AND ($2::text IS NULL OR i.kind=$2)
+      AND ($3::text IS NULL OR concat_ws(' ',i.title,i.source,i.publisher,i.description) ILIKE $3 ESCAPE '\\')
+    ) SELECT * FROM eligible ORDER BY subject_position,sort_order,id LIMIT $4`,
+      [
+        input.subject ?? null,
+        input.kind ?? null,
+        input.q ? `%${input.q.replace(/[\\%_]/g, '\\$&')}%` : null,
+        FEED_POOL_LIMIT + 1,
+      ],
+    );
+    if (result.rows.length > FEED_POOL_LIMIT + 1)
+      throw new Error('Invalid feed pool.');
+    const seen = new Set<string>();
+    const rows = result.rows.map((value) => {
+      if (!value || typeof value !== 'object' || Array.isArray(value))
+        throw new Error('Invalid feed row.');
+      const { sort_order, subject_position, ...resource } = value as Record<
+        string,
+        unknown
+      >;
+      if (
+        !position(sort_order) ||
+        !isCatalogEntry(resource) ||
+        seen.has(resource.id) ||
+        !Number.isSafeInteger(Number(subject_position)) ||
+        !/^[1-9][0-9]*$/.test(String(subject_position))
+      )
+        throw new Error('Invalid feed row.');
+      seen.add(resource.id);
+      return {
+        resource,
+        sort_order,
+        subject_position: Number(subject_position),
+      };
     });
-    return { items: page.items, limited: page.next_cursor !== null };
+    for (let i = 1; i < rows.length; i++) {
+      const previous = rows[i - 1]!,
+        current = rows[i]!;
+      if (
+        current.subject_position < previous.subject_position ||
+        (current.subject_position === previous.subject_position &&
+          !tupleAfter(current.sort_order, current.resource.id, {
+            sort_order: previous.sort_order,
+            id: previous.resource.id,
+          }))
+      )
+        throw new Error('Invalid feed order.');
+    }
+    return {
+      items: rows
+        .slice(0, FEED_POOL_LIMIT)
+        .sort(
+          (a, b) =>
+            a.sort_order - b.sort_order ||
+            a.resource.id.localeCompare(b.resource.id),
+        )
+        .map((r) => r.resource),
+      limited: rows.length > FEED_POOL_LIMIT,
+    };
   };
 }
 

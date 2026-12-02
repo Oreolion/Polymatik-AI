@@ -85,7 +85,21 @@ manifest/lock candidate contains that exact driver, its binary extra and tzdata.
 Psycopg is LGPL-3.0-only; retain its notices and review distribution obligations
 before distributing native binaries. No model/provider dependency was added.
 
+The next slice is now prepared: [editorial evidence operations](57_EVIDENCE_EDITOR.md)
+implement draft staging, digest-bound activation and withdrawal, plus a separate
+rollback-only Python-driver probe. New live editor acceptance awaits explicit
+approval; no corpus/apply/runtime activation is enabled.
+
 ## Next gates and operator commands
+
+The fixed-child rollback-only runner, SQL assertions and additive 0008 query-policy
+correction are now prepared in
+[docs/56](56_EVIDENCE_STORAGE_REHEARSAL.md). The corrected owner child rehearsal
+passes every SQL phase, restricted-reader GIN and rollback/preservation checks.
+Neither migration was committed; actual LOGIN/Python-driver SQL remain open.
+That guide retains the exact privileged scope and keeps shared apply unavailable.
+The first step below is accepted for this unchanged candidate; staging and
+activation remain next.
 
 1. Review 0007 and prepare a fixed-child, checksum-guarded transactional runner.
    It must verify the existing source/child fingerprints and restricted role,

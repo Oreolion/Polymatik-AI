@@ -11,6 +11,7 @@ import {
 import { interestUpdate } from '../../packages/domain-types/src/interests.ts';
 import { resources } from '../../packages/domain-types/src/discovery-preview.ts';
 import { expandedAccountFixture } from '../helpers/expanded-accounts.mjs';
+
 import { createApiClient } from '../../packages/api-client/src/index.ts';
 import { accountV2Request } from '../../apps/web/src/account-v2-api.ts';
 import {
@@ -21,6 +22,44 @@ import {
 import { accountInterests } from '../../apps/web/src/account-interests.ts';
 import { persistedSubjects } from '../../packages/domain-types/src/catalog-v2.ts';
 import { readFile } from 'node:fs/promises';
+
+test('account Library defaults to ten, preserves unavailable saves and ends its final page', async () => {
+  const f = expandedAccountFixture();
+  const own = f.saves.get('alice');
+  assert.ok(own);
+  for (const [i, resource] of f.resources.entries())
+    own.set(
+      resource.id,
+      `2026-11-15T12:00:${String(59 - i).padStart(2, '0')}.000001Z`,
+    );
+  const read = (search = '') =>
+    f.api.fetch(
+      new Request(`https://api.test/v2/library${search}`, {
+        headers: {
+          origin: 'https://app.test',
+          cookie: 'neon-auth.session_token=alice',
+        },
+      }),
+    );
+  assert.equal(libraryQuery(new URLSearchParams()).limit, 10);
+  /** @type {import('../../packages/domain-types/src/account-v2.ts').AccountLibraryPage} */
+  const first = await (await read()).json();
+  assert.equal(first.items.length, 10);
+  assert.ok(first.next_cursor);
+  assert.deepEqual(
+    first.items.find((item) => item.id === 'fixture-6'),
+    { id: 'fixture-6', resource: null },
+  );
+  /** @type {import('../../packages/domain-types/src/account-v2.ts').AccountLibraryPage} */
+  const second = await (await read(`?cursor=${first.next_cursor}`)).json();
+  assert.equal(second.items.length, f.resources.length - 10);
+  assert.equal(second.next_cursor, null);
+  assert.equal(
+    new Set([...first.items, ...second.items].map((item) => item.id)).size,
+    f.resources.length,
+  );
+  assert.equal((await read('?limit=11')).status, 422);
+});
 
 test('fourteen saved subjects agree with OpenAPI while legacy choices and the five-subject cap remain strict', async () => {
   const schema = JSON.parse(
@@ -117,11 +156,11 @@ test('expanded account contracts keep a five-subject cap, exact pages and micros
   const after = { saved_at: '2026-11-14T12:00:00.123456Z', id: 'atoms' };
   const cursor = encodeLibraryCursor(after);
   assert.deepEqual(libraryQuery(new URLSearchParams({ cursor })), {
-    limit: 5,
+    limit: 10,
     after,
   });
   for (const query of [
-    'limit=6',
+    'limit=11',
     'cursor=bad',
     'user_id=bob',
     'limit=2&limit=3',
@@ -168,7 +207,7 @@ test('expanded account API isolates users across pages, preserves unavailable sa
         },
       }),
     );
-  const first = await (await request('/v2/library')).json();
+  const first = await (await request('/v2/library?limit=5')).json();
   assert.equal(first.items.length, 5);
   assert.ok(first.next_cursor);
   /** @type {import('../../packages/domain-types/src/account-v2.ts').AccountLibraryPage} */
@@ -265,14 +304,14 @@ test('expanded BFF and typed client preserve cookie isolation, account precondit
     );
   const result = await read();
   assert.equal(result.status, 200);
-  assert.equal((await result.json()).items.length, 5);
+  assert.equal((await result.json()).items.length, 7);
   assert.equal(result.headers.get('cache-control'), 'no-store');
   const before = calls;
   assert.equal(
     (await read(undefined, { origin: 'https://evil.test' })).status,
     403,
   );
-  assert.equal((await read('/api/account/v2/library?limit=6')).status, 422);
+  assert.equal((await read('/api/account/v2/library?limit=11')).status, 422);
   assert.equal(
     (await read(undefined, { authorization: 'Bearer forged' })).status,
     401,
@@ -303,7 +342,7 @@ test('expanded BFF and typed client preserve cookie isolation, account precondit
   });
   const page = await client.libraryPage();
   assert.ok(page.data);
-  assert.equal(page.data.items.length, 5);
+  assert.equal(page.data.items.length, 7);
   assert.deepEqual((await client.changeLibrary('fixture-alias', true)).data, {
     id: 'fixture-5',
     saved: true,

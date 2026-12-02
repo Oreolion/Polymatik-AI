@@ -1,5 +1,5 @@
 // Generated from openapi/v1.json by openapi-typescript. Do not edit.
-// Schema SHA-256: 7627258be80037fd3f2cb7991f1821102aca3d4267b55267cd521336fc4c6010
+// Schema SHA-256: 8d01800fa3e36cd8c78da56e3c57f0f5b50903bca6cc47b496bd55dc9ac809bd
 export interface paths {
   '/v1/health': {
     parameters: {
@@ -420,14 +420,21 @@ export interface components {
       /** @constant */
       media_type: 'image/webp';
     };
-    /** @description Expanded reviewed public metadata. Editorial scores, rights evidence, reviewers and source-run internals are excluded. Cover is a reviewed storage reference, never an arbitrary remote URL. Only the four historical resources may have null covers. */
+    /** @description Expanded reviewed public metadata. Editorial scores, rights evidence, reviewers and source-run internals are excluded. Cover is either null for an intentional text/video layout or an approved versioned storage reference; never an arbitrary remote URL. */
     CatalogEntry: {
       id: string;
       title: string;
       source: string;
       publisher: string;
       /** @enum {string} */
-      kind: 'Chapter' | 'Interactive' | 'Article' | 'Course' | 'Video' | 'Book';
+      kind:
+        | 'Chapter'
+        | 'Interactive'
+        | 'Article'
+        | 'Course'
+        | 'Video'
+        | 'Book'
+        | 'Poem';
       /** @enum {string} */
       topic:
         | 'Physics'
@@ -621,7 +628,8 @@ export interface components {
         | 'Article'
         | 'Course'
         | 'Video'
-        | 'Book';
+        | 'Book'
+        | 'Poem';
       q?: string;
       /** @description Explicit resource exclusions for this browsing session; not persisted or inferred. */
       excluded?: string[];
@@ -1923,7 +1931,8 @@ export interface operations {
           | 'Article'
           | 'Course'
           | 'Video'
-          | 'Book';
+          | 'Book'
+          | 'Poem';
         /** @description Trimmed nonempty literal case-insensitive substring of title/source/publisher/description. Percent and underscore are literal. No full-text ingestion or semantic ranking. */
         q?: string;
       };

@@ -1,0 +1,126 @@
+// Actual video components with local candidate metadata. No accounts or SQL.
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { themes } from '../../packages/ui-tokens/src/index.ts';
+import { readCandidatePlan } from '../../scripts/catalog-candidates.mjs';
+import { preflightBrowserBundle } from './browser-bundle-preflight.mjs';
+
+const webRequire = createRequire(
+  new URL('../../apps/web/package.json', import.meta.url),
+);
+const { build } = await import(pathToFileURL(webRequire.resolve('vite')).href);
+const tailwind = webRequire('@tailwindcss/postcss');
+await mkdir('.cache', { recursive: true });
+const directory = await mkdtemp(resolve('.cache/catalog-video-'));
+const videos = (await readCandidatePlan()).new_entries.filter(
+  (r) => r.kind === 'Video',
+);
+const component = resolve('apps/web/app/resource-video.tsx').replaceAll(
+  '\\',
+  '/',
+);
+const art = resolve('apps/web/app/resource-art.tsx').replaceAll('\\', '/');
+const css = resolve('apps/web/app/globals.css').replaceAll('\\', '/');
+await writeFile(
+  resolve(directory, 'main.tsx'),
+  `
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import ResourceVideo from ${JSON.stringify(component)};
+import ResourceArt from ${JSON.stringify(art)};
+import ${JSON.stringify(css)};
+const videos=${JSON.stringify(videos)};
+function Preview(){
+ const [id,setId]=useState(videos[0].id),[saved,setSaved]=useState(false);
+ const r=videos.find(r=>r.id===id);
+ return <main style={{maxWidth:1000,margin:'0 auto',padding:'32px 24px'}}>
+  <p className="eyebrow">LOCAL CATALOG / VIDEO PREVIEW · NO DATABASE WRITES</p>
+  <nav style={{display:'flex',gap:16,flexWrap:'wrap',margin:'24px 0'}}>
+   <button onClick={()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'}>Switch light / dark</button>
+   <label>Lesson <select value={id} onChange={e=>{setId(e.target.value);setSaved(false);}}>{videos.map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label>
+  </nav>
+  <p className="eyebrow">{r.topic} / VIDEO</p>
+  <h1 style={{fontFamily:'var(--serif)',fontSize:'clamp(2rem,5vw,3.5rem)',margin:'16px 0'}}>{r.title}</h1>
+  <p style={{color:'var(--muted)',lineHeight:1.7}}>{r.description}</p>
+  <button className="detail-save" aria-pressed={saved} onClick={()=>setSaved(!saved)} style={{marginTop:24}}>{saved?'Saved in this preview':'Try preview save'}</button>
+  <ResourceVideo key={r.id} resource={r}/>
+  <h2 style={{fontFamily:'var(--serif)',marginBottom:24}}>In the feed</h2>
+  <div style={{maxWidth:360}}><ResourceArt resource={r}/></div>
+ </main>;
+}
+createRoot(document.getElementById('root')).render(<Preview/>);
+`,
+);
+await build({
+  configFile: false,
+  // Vite library mode preserves process.env for library consumers. This bundle
+  // runs directly in a browser, where no Node process global exists.
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  root: directory,
+  logLevel: 'warn',
+  css: { postcss: { plugins: [tailwind()] } },
+  resolve: {
+    alias: [
+      { find: /^react$/, replacement: webRequire.resolve('react') },
+      {
+        find: /^react\/jsx-runtime$/,
+        replacement: webRequire.resolve('react/jsx-runtime'),
+      },
+      {
+        find: /^react-dom\/client$/,
+        replacement: webRequire.resolve('react-dom/client'),
+      },
+    ],
+  },
+  build: {
+    outDir: resolve(directory, 'dist'),
+    lib: {
+      entry: resolve(directory, 'main.tsx'),
+      formats: ['es'],
+      fileName: () => 'ui.js',
+      cssFileName: 'style',
+    },
+  },
+});
+preflightBrowserBundle(
+  await readFile(resolve(directory, 'dist', 'ui.js'), 'utf8'),
+);
+const declarations = (theme) =>
+  Object.entries(theme)
+    .map(([k, v]) => `--${k}:${v}`)
+    .join(';');
+const html = `<!doctype html><html lang="en" data-theme="light"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Polymatik AI — video preview</title><link rel="stylesheet" href="/style.css"><style>:root{${declarations(themes.light)}}html[data-theme=dark]{${declarations(themes.dark)}}select{max-width:100%}button,select{min-height:44px}</style></head><body><div id="root"></div><script type="module" src="/ui.js"></script></body></html>`;
+if (process.argv.includes('--build-only'))
+  console.log(
+    'Catalog video preview bundle and browser-startup preflight passed; no server or database started.',
+  );
+else
+  createServer(async (req, res) => {
+    const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
+    if (!['/', '/ui.js', '/style.css'].includes(path)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.setHeader('cache-control', 'no-store');
+    res.setHeader(
+      'content-type',
+      path === '/'
+        ? 'text/html; charset=utf-8'
+        : path === '/ui.js'
+          ? 'text/javascript'
+          : 'text/css',
+    );
+    res.end(
+      path === '/'
+        ? html
+        : await readFile(resolve(directory, 'dist', path.slice(1))),
+    );
+  }).listen(5192, '127.0.0.1', () =>
+    console.log(
+      'Catalog video preview: http://127.0.0.1:5192/ — local metadata only. Ctrl+C to stop.',
+    ),
+  );

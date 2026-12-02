@@ -4,6 +4,55 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**1 December — M2-01f isolated Python writer accepted by owner:** corrected
+fixed-child editor rehearsal succeeds with 0007/0008, editor_verified=true,
+rollback and source/private preservation confirmed. No committed migration,
+shared change, real corpus or reader LOGIN proof. Actual synthetic Python writer
+workflow gate closes; no repeat of unchanged accepted probes. Next is a separately
+reviewed restricted-reader/retrieval and rights-cleared pilot plan, followed by
+explicit persistent development rollout. Receipt/limits: docs/24/57.
+Earlier pending writer SQL statements below are historical.
+
+**1 December — editor connection correction:** owner authorized and attempted
+M2-01f child probe; connection fails before editorial SQL and preservation passes.
+Agent-local libpq CA input is absent; platform roots are available. Shared TLS
+helper provides temporary local trusted roots when no configured/default roots
+exist, preserves verify-full and explicit configuration, and cleans up. Fixed
+safe reason/phase/not-started diagnostics replace the ambiguous connection output.
+336 Node / 122 Python / 21 focused checks pass. Remote cause/editor SQL acceptance
+remains open; retry is within the now owner-approved same child scope. Docs/24/57.
+
+**1 December — M2-01f editorial operator prepared:** idempotent staging, complete
+stored-document checks, digest/expected-pointer activation and terminal withdrawal
+are implemented behind transaction/savepoint boundaries, unmounted from runtime.
+Separate fixed-child Python driver rehearsal has no apply mode and no real corpus.
+Root 334/334, Python 116/116 and offline 20/20 pass. New privileged rehearsal needs
+separate explicit approval; automatic approval review rejected the attempted run.
+No live editor SQL, shared apply, credential/config or deployment change occurred.
+Reviewable scope/commands and next SQL gate: docs/57; exact checks: docs/24.
+
+**1 December — M2-01e isolated SQL accepted by owner:** fixed-child 0007/0008
+rehearsal completes every fixture phase. Restricted reader uses GIN; operator
+is non-leakproof. Rollback and checked source/private preservation pass. Neither
+migration is committed; no shared change or corpus import. Actual reader LOGIN/
+Python-driver SQL remain unverified. Do not repeat the unchanged accepted probe.
+Next: idempotent draft staging and digest-bound activation with rollback-only
+integrity/conflict/withdrawal tests; shared rollout remains separate. Docs/24/56.
+Earlier pending statements below are historical for this isolated SQL gate.
+
+**1 December — M2-01e GIN correction prepared:** owner child probe confirms
+rollback/preservation and isolates EVIDENCE_GIN_UNUSABLE. Additive 0008 appends
+a query condition to existing RLS; adapter scopes/resets it during ranking.
+0001–0007 remain unchanged; no new authority or disabled index assertion. Node
+329/329, Python 104/104 and offline evidence 20/20 pass; real SQL/GIN acceptance
+is pending the same rollback-only child command. Docs/04/22/24/56.
+
+**30 November — M2-01e isolated evidence rehearsal prepared:** fixed-child, checksum-guarded
+rollback-only 0007 DDL/FTS/RLS/withdrawal probes and deterministic orchestration
+regressions are implemented. No database command ran. Privileged child execution
+needs an explicit owner decision; no shared apply, corpus import or runtime login.
+See docs/56 and docs/24. M2-01/02 remain incomplete.
+
 **30 November — subject collection order:** owner requests a foundations-to-life
 progression. Feed filters/index now follow Mathematics, Physics, Computing,
 Engineering, Chemistry, Biology, Psychology, Sociology, Economics, Politics,
@@ -541,3 +590,31 @@ M6-01 security/threat/model reviews and restore drill; M6-02 staged load tests a
 
 ## Learning-through-building track
 M0 cloud-native runtime and contracts; M1 recommendation system and product instrumentation; M2 agent harness, retrieval, tracing and evaluation; M3 memory and adaptive feedback; M4 API connector and OAuth; M5 deterministic simulations and visualization; M6 distributed reliability/cost. Maintain engineering notes and tradeoff explanations for portfolio.
+
+
+### M1-03d — Candidate collection and video experience (1 December 2026)
+
+Owner steers next work to catalog/catalog_candidates.json and video UX. Local v2 contracts, file-only plan, rollback-only SQL rehearsal preparation, cover-free/Poem layouts, source-preserving video flow and balanced bounded candidate selection are implemented. [Scope, commands and acceptance](58_CANDIDATE_CATALOG_AND_VIDEO.md). No real SQL/publication ran. Root 344/344, focused 43/43, managed API 7/7; final built-web, lint/types and packaging results are in docs/24.
+
+**2 December follow-up:** owner approves the fixed-child rollback-only catalog
+rehearsal. Agent execution fails; the read-only CLI probe reports
+NEON_CLI_NOT_CACHED. Owner normal-terminal run now passes: 95 entries/ten aliases,
+149 temporary public resources, three held overlaps preserved, rollback verified
+and source unchanged; no committed migration/import. Restricted login remains
+unverified. Do not repeat the accepted probe. Persistent ordering/publication
+remains separately reviewed in docs59.
+
+### M1-03e — Ten-item content pages (2 December 2026)
+
+Owner requests ten items per page. Local Explore all, For you and account Library
+now use ten by default, retaining smaller explicit catalog/Library requests,
+short final pages, independent identity checks and existing cursor navigation.
+The five-subject cap remains. Shared contracts/OpenAPI/client and SQL validation
+are updated together. Root 349/349, built API/web 26/26, affected types, ESLint and
+web build pass. No DB migration or deployment; rendered acceptance remains open.
+Evidence and final supplementary-check limitation: docs24/58.
+
+Next: resolve the persistent 0007/0008 dependency decision in
+[docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md), then prepare/test the guarded
+ordered development operator. Current child catalog rehearsal is accepted;
+restricted product login, reader LOGIN/pilot and rendered/hosted gates remain open.

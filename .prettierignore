@@ -35,3 +35,5 @@ assets/asset_manifest.json
 assets/id_aliases.json
 assets/assets/covers/
 assets/scripts/validate_import_package.mjs
+# Owner-supplied input is hashed byte-for-byte, not rewritten as app source.
+catalog/catalog_candidates.json

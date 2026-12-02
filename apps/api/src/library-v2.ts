@@ -1,6 +1,7 @@
 import {
   encodeLibraryCursor,
   isLibraryPage,
+  LIBRARY_PAGE_LIMIT,
   type LibraryQuery,
   type AccountLibraryPage,
   type AccountLibraryChange,
@@ -70,7 +71,7 @@ export function postgresLibraryV2(
         if (
           !Number.isInteger(input.limit) ||
           input.limit < 1 ||
-          input.limit > 5
+          input.limit > LIBRARY_PAGE_LIMIT
         )
           throw new TypeError('Invalid page size.');
         const result = await client.query(rowsSql, [

@@ -40,6 +40,36 @@ const cursor = (after = 5, query = {}) =>
     catalogQuery(new URLSearchParams(query)),
   );
 
+test('catalog defaults to ten items and rejects an eleventh item or oversized request', async () => {
+  const query = catalogQuery(new URLSearchParams());
+  assert.equal(query.limit, 10);
+  assert.equal(catalogQuery(new URLSearchParams({ limit: '10' })).limit, 10);
+  assert.throws(() => catalogQuery(new URLSearchParams({ limit: '11' })));
+  const rows = Array.from({ length: 11 }, (_, i) => ({
+    ...entry(i),
+    sort_order: i,
+  }));
+  const repo = postgresCatalogV2(async (_sql, values) => {
+    assert.equal(
+      values.at(-1),
+      11,
+      'one lookahead row beyond the ten-item page',
+    );
+    return { rows };
+  });
+  const page = await repo.page(query);
+  assert.equal(page.items.length, 10);
+  assert.ok(page.next_cursor);
+  assert.ok(isCatalogPage(page));
+  assert.equal(
+    isCatalogPage({
+        items: rows.map((row) => entry(row.sort_order)),
+      next_cursor: null,
+    }),
+    false,
+  );
+});
+
 test('expanded public contract accepts all subjects/formats and only bounded approved metadata', () => {
   for (const topic of catalogSubjects)
     for (const kind of [
@@ -57,7 +87,7 @@ test('expanded public contract accepts all subjects/formats and only bounded app
     isCatalogEntry({ ...resources[0], secondary_subjects: [], cover: null }),
   );
   for (const bad of [
-    { ...entry(), cover: null },
+    { ...entry(), cover: undefined },
     { ...entry(), editorial: 'private' },
     { ...entry(), secondary_subjects: ['Biology'] },
     { ...entry(), secondary_subjects: ['Philosophy', 'Philosophy'] },
@@ -125,7 +155,7 @@ test('new subjects allow saved curiosity while browse pages remain honestly empt
 
 test('query and cursor validation are bounded, strict and bound to the original filters', () => {
   assert.deepEqual(catalogQuery(new URLSearchParams()), {
-    limit: 5,
+    limit: 10,
     subject: null,
     kind: null,
     q: null,
@@ -148,7 +178,7 @@ test('query and cursor validation are bounded, strict and bound to the original 
   );
   for (const search of [
     'limit=0',
-    'limit=6',
+    'limit=11',
     'limit=01',
     'limit=1&limit=2',
     'offset=5',
@@ -171,7 +201,10 @@ test('page validator rejects duplicate identities, extra fields and invalid cont
   for (const bad of [
     { items: [entry(), entry()], next_cursor: null },
     { items: [], next_cursor: cursor() },
-    { items: Array.from({ length: 6 }, (_, i) => entry(i)), next_cursor: null },
+    {
+      items: Array.from({ length: 11 }, (_, i) => entry(i)),
+      next_cursor: null,
+    },
     { items: [entry()], next_cursor: 'invalid' },
     { items: [], next_cursor: null, private: true },
     { items: [entry()], next_cursor: cursor() },
@@ -230,7 +263,7 @@ test('SQL row drift, ordering violations and oversized pages fail closed', async
     [{ ...entry(), sort_order: -1 }],
     [{ ...entry(), sort_order: 0, visibility: 'hidden' }],
     [1, 0].map((i) => ({ ...entry(i), sort_order: i })),
-    Array.from({ length: 7 }, (_, i) => ({ ...entry(i), sort_order: i })),
+    Array.from({ length: 12 }, (_, i) => ({ ...entry(i), sort_order: i })),
   ])
     await assert.rejects(
       postgresCatalogV2(async () => ({ rows })).page(
@@ -351,7 +384,7 @@ test('client rejects invalid requests and oversized or inconsistent page respons
       return Response.json({ items: [entry()], next_cursor: null });
     },
   });
-  assert.throws(() => client.catalogPage({ limit: 6 }));
+  assert.throws(() => client.catalogPage({ limit: 11 }));
   assert.equal(calls, 0);
   const oversized = createApiClient({
     baseUrl: 'https://api.test',

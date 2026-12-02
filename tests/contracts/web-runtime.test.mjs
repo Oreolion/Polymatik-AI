@@ -287,7 +287,10 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
       ).status,
       403,
     );
-    const first = await call('/api/account/v2/library');
+    const defaultLibrary = await (await call('/api/account/v2/library')).json();
+    assert.equal(defaultLibrary.items.length, 7);
+    assert.equal(defaultLibrary.next_cursor, null);
+    const first = await call('/api/account/v2/library?limit=5');
     assert.equal(first.status, 200);
     const page = await first.json();
     assert.equal(page.items.length, 5);
@@ -366,7 +369,7 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
     /** @type {import('../../packages/domain-types/src/feed.ts').FeedPage} */
     const noMatches = await selection.json();
     assert.equal(noMatches.basis, 'no_matches');
-    assert.equal(noMatches.items.length, 5);
+    assert.equal(noMatches.items.length, 10);
     assert.ok(noMatches.items.every((item) => item.reason.kind === 'explore'));
     assert.equal(selection.headers.get('cache-control'), 'no-store');
     await call('/api/account/v2/interests', 'PUT', {
@@ -584,7 +587,8 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
       'on this page',
     ])
       assert.ok(html.includes(text), text);
-    assert.ok(!html.includes('Fixture learning resource 5'));
+    assert.ok(html.includes('Fixture learning resource 9'));
+    assert.ok(!html.includes('Fixture learning resource 10'));
     for (const region of [
       html.match(/aria-label="Filter by subject"[\s\S]*?<\/div>/)?.[0],
       html.match(/class="subject-index"[\s\S]*?<\/div>/)?.[0],
@@ -638,15 +642,15 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
         signal: AbortSignal.timeout(10000),
       })
     ).json();
-    assert.equal(first.items.length, 5);
+    assert.equal(first.items.length, 10);
     assert.ok(first.nextCursor);
     const second = await (
       await fetch(`${origin}/api/catalog?cursor=${first.nextCursor}`, {
         signal: AbortSignal.timeout(10000),
       })
     ).json();
-    assert.equal(second.items.length, 5);
-    assert.equal(second.items[0].id, 'fixture-5');
+    assert.equal(second.items.length, 1);
+    assert.equal(second.items[0].id, 'fixture-10');
     const detail = await fetch(`${origin}/resource/fixture-alias`, {
       signal: AbortSignal.timeout(10000),
     });
@@ -672,6 +676,41 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
       })
     ).json();
     assert.equal(saved.resource.id, 'fixture-10');
+    // Exercise actual built presentation with explicit synthetic hosting paths.
+    const embedded = api.items[4],
+      external = api.items[10];
+    assert.ok(embedded && external);
+    embedded.url = 'https://www.youtube.com/watch?v=WUvTyaaNkzM';
+    embedded.cover = null;
+    external.kind = 'Video';
+    external.cover = null;
+    external.url = 'https://oyc.yale.edu/physics/phys-200/lecture-3';
+    /** @type {[string,string][]} */
+    const videoCases = [
+      ['fixture-4', 'Load YouTube player'],
+      ['fixture-10', 'Watch at Test publisher'],
+    ];
+    for (const [id, action] of videoCases) {
+      const video = await fetch(`${origin}/resource/${id}?from=library`);
+      assert.equal(video.status, 200);
+      const videoHtml = await video.text();
+      assert.ok(videoHtml.replace(/<[^>]*>/g, '').includes(action));
+      assert.ok(videoHtml.includes('PAUSE &amp; CONSIDER'));
+      assert.ok(
+        videoHtml.replace(/<[^>]*>/g, '').includes('Back to browser saves'),
+      );
+      assert.ok(
+        !videoHtml.includes('<iframe'),
+        'SSR does not contact a player before user intent',
+      );
+      assert.ok(
+        !videoHtml.includes('i.ytimg.com'),
+        'no remote thumbnail request',
+      );
+    }
+    const poem = await (await fetch(`${origin}/resource/fixture-6`)).text();
+    assert.ok(poem.includes('Poem'));
+    assert.ok(poem.includes('Read once for the whole'));
     api.setAvailable(false);
     const unavailable = await fetch(`${origin}/resource/fixture-5`);
     assert.equal(unavailable.status, 200);

@@ -105,6 +105,9 @@ async function connections(targetName) {
   return result;
 }
 
+// Fixed development targets and credential-safe resolver reused by later imports.
+export { connections as activationConnections };
+
 /** Real SQL through the restricted login, actual repositories and typed HTTP client. */
 export async function verifyActivatedCatalog(client, plan) {
   await verifyApplicationRole(client);
@@ -159,8 +162,14 @@ export async function verifyActivatedCatalog(client, plan) {
         expected,
       );
     }
-    for (const kind of catalogKinds)
-      assert.ok((await http.catalogPage({ kind })).data?.items.length);
+    for (const kind of catalogKinds) {
+      const page = await http.catalogPage({ kind });
+      assert.ok(page.data);
+      assert.equal(
+        Boolean(page.data.items.length),
+        all.some((r) => r.kind === kind),
+      );
+    }
     for (const id of plan.held)
       assert.equal(
         (await http.catalogResource(id)).error?.error.code,
