@@ -5389,3 +5389,29 @@ Git metadata, remote push or deployment. Rollback this documentation-only change
 by reverting its text; no data recovery is needed. Next exact decision is the
 persistent development dependency scope in docs59; then implement the guarded
 operator and tests before any new database operation.
+
+## 2 December 2026 — CI #18 formatting repair
+
+Owner reports Ubuntu and Windows workspace lint failures for
+tests/contracts/catalog-v2.test.mjs on commit 2ab8465. Inspected the clean current
+tree and repository instructions. Reproduced the same Prettier failure locally;
+the ten-item page test's items property had two excess indentation spaces.
+
+Ran the installed pinned Prettier with --write on that file only. The resulting
+diff changes one line's indentation; git diff --ignore-all-space for that file
+is empty. No assertion, product behavior, package, schema or workflow changed.
+
+Agent Windows/Node24.22.1 checks: repository ESLint with --max-warnings 0 exits
+zero; full Prettier check using package.json's generated-directory exclusion
+also exits zero and reports all matched files use Prettier style. These are both
+commands comprising pnpm lint, invoked through their installed binaries without
+installation. Captures: .cache/ci18-eslint.txt and .cache/ci18-prettier.txt. No
+functional suite rerun is necessary for the whitespace-only edit; prior test
+results are not claimed as a new run. git diff --check passes.
+
+Changed files: the test and this ledger entry. Security/privacy/performance/eval
+impact: none. Rollback: revert the indentation correction, which restores the
+CI formatting failure; no data recovery needed. Git metadata is read-only in
+this session, so no commit/push or remote green-CI result is claimed. Next: owner
+commits/pushes the two-file correction to master and observes the new workspace
+run. Pending persistent database-scope approval remains separate and unchanged.

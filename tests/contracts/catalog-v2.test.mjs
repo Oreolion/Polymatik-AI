@@ -63,7 +63,7 @@ test('catalog defaults to ten items and rejects an eleventh item or oversized re
   assert.ok(isCatalogPage(page));
   assert.equal(
     isCatalogPage({
-        items: rows.map((row) => entry(row.sort_order)),
+      items: rows.map((row) => entry(row.sort_order)),
       next_cursor: null,
     }),
     false,
