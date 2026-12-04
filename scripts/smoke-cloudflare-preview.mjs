@@ -71,7 +71,7 @@ export async function smokePreview(
   let catalogTitles = [];
   /** @type {string | undefined} */
   let originalUrl;
-  /** @param {string} name @param {string} url @param {number} expected @param {number} limit @param {(body: string) => boolean} [validate] */
+  /** @param {string} name @param {string} url @param {number} expected @param {number} limit @param {(body: string) => boolean | 'HOME_BRAND_MISSING' | 'HOME_SUBJECTS_MISSING' | 'HOME_CATALOG_MISSING' | 'HOME_FILTERS_MISSING'} [validate] */
   const check = async (name, url, expected, limit, validate = () => true) => {
     const started = performance.now();
     /** @type {PreviewSmokeDiagnostic['phase']} */
@@ -98,7 +98,11 @@ export async function smokePreview(
         await readBoundedBody(response.body, limit, signal),
       );
       phase = 'validation';
-      if (!validate(body)) throw new Error();
+      const validation = validate(body);
+      if (validation !== true) {
+        if (typeof validation === 'string') reason = validation;
+        throw new Error();
+      }
     } catch (error) {
       reason ??=
         phase === 'validation'
@@ -161,19 +165,22 @@ export async function smokePreview(
       return valid;
     },
   );
-  await check(
-    'web-home',
-    web,
-    200,
-    524288,
-    (body) =>
-      body.includes('Polymatik AI') &&
-      (catalogVersion === 'v1' ||
-        catalogSubjects.every((subject) => body.includes(subject))) &&
-      catalogTitles.every((title) => body.includes(htmlText(title))) &&
-      (catalogVersion !== 'v2' ||
-        body.includes('aria-label="Filter by content type"')),
-  );
+  await check('web-home', web, 200, 524288, (body) => {
+    if (!body.includes('Polymatik AI')) return 'HOME_BRAND_MISSING';
+    if (
+      catalogVersion === 'v2' &&
+      !catalogSubjects.every((subject) => body.includes(subject))
+    )
+      return 'HOME_SUBJECTS_MISSING';
+    if (!catalogTitles.every((title) => body.includes(htmlText(title))))
+      return 'HOME_CATALOG_MISSING';
+    if (
+      catalogVersion === 'v2' &&
+      !body.includes('aria-label="Filter by content type"')
+    )
+      return 'HOME_FILTERS_MISSING';
+    return true;
+  });
   await check(
     'web-detail',
     `${web}/resource/atoms`,

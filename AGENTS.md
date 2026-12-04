@@ -53,6 +53,15 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 4 December 2026
+- **Preview CI smoke follow-up:** checkpoint is committed as f426b96. Owner CI
+  reports homepage200/INVALID_RESPONSE; normal-terminal rerun then passes all nine
+  hosted checks without app/config changes. Cause is unconfirmed, not a proven
+  propagation/cold-start fix. Add fixed HOME_BRAND/SUBJECTS/CATALOG/FILTERS_MISSING
+  diagnostics while retaining every assertion/deadline and fail-on-first-error.
+  Focused/config/actual isolated-artifact20/20, root types, repository lint/format
+  pass. No app/config/SQL/dependency/deploy/Git write. Agent hosted GET is EACCES;
+  browser/playback and successful new CI run remain open. Docs24/63; regenerate
+  the local staging manifest for this small follow-up, excluding owner prompt.
 - **Discovery/video push checkpoint prepared:** owner asks for a coherent push
   milestone. Existing filters/video workspace/catalog operator/local Learn draft
   are grouped; hosted Learn remains closed. Preview packaging now runs the actual

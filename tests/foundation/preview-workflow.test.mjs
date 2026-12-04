@@ -200,6 +200,34 @@ test('a terminal catalog page must still match the requested format without a co
   );
 });
 
+test('homepage diagnostics identify the failed requirement without logging catalog text', async () => {
+  const fixture = expandedFixture();
+  const brand = 'Polymatik AI';
+  const subjects = catalogSubjects.join(' ');
+  const titles = fixture.items.map((item) => item.title).join(' ');
+  const filters = '<select aria-label="Filter by content type"></select>';
+  for (const [body, reason] of [
+    [`${subjects} ${titles} ${filters}`, 'HOME_BRAND_MISSING'],
+    [`${brand} ${titles} ${filters}`, 'HOME_SUBJECTS_MISSING'],
+    [`${brand} ${subjects} ${filters}`, 'HOME_CATALOG_MISSING'],
+    [`${brand} ${subjects} ${titles}`, 'HOME_FILTERS_MISSING'],
+  ]) {
+    /** @type {import('../../scripts/smoke-cloudflare-preview.mjs').PreviewSmokeDiagnostic[]} */
+    const diagnostics = [];
+    const f = expandedFixture({ '/': () => new Response(body) });
+    await assert.rejects(
+      smokePreview(f.transport, (event) => diagnostics.push(event), 'v2'),
+    );
+    const failure = diagnostics.at(-1);
+    assert.equal(failure?.reason, reason);
+    assert.equal(failure?.check, 'web-home');
+    assert.doesNotMatch(
+      JSON.stringify(diagnostics),
+      /New chapter|Atoms in Motion/,
+    );
+  }
+});
+
 test('expanded checkpoint refuses an open draft, wrong-kind video response, missing filters or a mounted pre-intent iframe', async () => {
   const valid = expandedFixture();
   for (const overrides of [

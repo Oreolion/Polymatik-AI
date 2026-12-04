@@ -1,5 +1,48 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-04 — hosted homepage smoke diagnosis after checkpoint push
+
+Working tree inspection confirms owner checkpoint commit `f426b96`, with only
+the owner's `docs/prompt.md` edit before this follow-up. CI run20 reports health
+and catalog pass, then homepage200/INVALID_RESPONSE. It provides no individual
+homepage assertion failure. Agent direct credential-free hosted reads are
+network-denied (EACCES); the web retrieval tool also cannot access these URLs.
+No response body or provider logs establish a root cause.
+
+Keep the original requirements and deadlines. Split the boolean homepage
+validator into equivalent fixed failure codes: HOME_BRAND_MISSING,
+HOME_SUBJECTS_MISSING, HOME_CATALOG_MISSING and HOME_FILTERS_MISSING. Only these
+source-defined codes cross diagnostics; no catalog text, body, credentials or
+raw exception is logged. New test first fails with INVALID_RESPONSE, then passes
+for all four distinct failures. Existing corruption/redirect/size/unsigned and
+iframe/draft refusal checks remain. No retry or assertion relaxation is added.
+
+The owner ran the updated local smoke against the existing hosted preview:
+all nine checks pass, including homepage781ms, video results212ms, video detail
+386ms and Learn404. **This succeeds without a deployed application change.**
+Treat the CI failure as no longer reproducing; do not assert a cold start,
+propagation, caching or data-repair cause. A successful local public read does
+not change GitHub's failed job status or prove interactive playback/Google login.
+
+Agent-run Node24.22.1 Windows checks:
+
+- Focused smoke/config plus actual isolated-preview workerd integration **20/20**,
+  zero failures/skips, 11461ms: `.cache/home-smoke-accepted.txt`.
+- Root TypeScript exit0: `.cache/home-smoke-types.txt`.
+- Repository ESLint exit0 and Prettier all matched files pass:
+  `.cache/home-smoke-lint.txt`, `home-smoke-format.txt`.
+- App/artifact source has not changed since the prior successful builds. The
+  integration exercises the existing isolated artifact using the updated smoke
+  code; no rebuild or full SQL/agent/native suite is claimed or required for
+  this diagnostics-only change. No ranking/evaluation delta.
+
+No app/config/provider/database/dependency/workflow/deployment operation runs.
+Git metadata remains read-only; owner can commit/push the diagnostics follow-up
+to trigger a new development-preview CI run, or rerun the existing failed job.
+The original assertion failure remains unidentified. New CI acceptance requires
+a passing new job; named diagnostics will help if the failure recurs. Owner prompt
+stays excluded. See docs63 for current follow-up and commands.
+
 ### 2026-12-04 — discovery/video checkpoint and isolated artifact smoke
 
 Owner requests the next checkpoint worth pushing. Inspect HEAD `ef7095e` and

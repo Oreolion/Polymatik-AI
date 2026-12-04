@@ -1,5 +1,15 @@
 # Discovery and video study checkpoint — 4 December 2026
 
+**Push follow-up:** the owner committed this checkpoint as `f426b96`. CI run20
+failed homepage content validation despite HTTP200; the owner's subsequent
+normal-terminal smoke passes all nine hosted checks without an app deployment
+change. Cause remains unknown. The small diagnostics follow-up now identifies
+which homepage requirement fails, with all checks/deadlines retained and no
+automatic retry. Agent focused/config/artifact20/20, root types and repository
+lint/format pass; details are in docs24. GitHub's failed status still needs a new
+passing run. The local staging manifest now contains only this follow-up's files,
+since the original47-file checkpoint is committed. Owner prompt remains excluded.
+
 The owner requests a substantial checkpoint worth pushing. This groups the
 existing catalog rollout operator, complete format-filter flow and video study
 workspace. The first learning path is included for local editorial review and
