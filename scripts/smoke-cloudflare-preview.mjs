@@ -7,12 +7,24 @@ import {
 import { isCatalogResource } from '../packages/domain-types/src/catalog-resource.ts';
 import {
   isCatalogPage,
+  isCatalogPageForQuery,
+  catalogQuery,
   catalogSubjects,
 } from '../packages/domain-types/src/catalog-v2.ts';
 
 /** @typedef {{check: string, phase: 'headers' | 'body' | 'validation', outcome: 'passed' | 'failed', expected_status: number, status?: number, elapsed_ms: number, reason?: string}} PreviewSmokeDiagnostic */
 
 class PreviewSmokeError extends Error {}
+/** Match rendered text without treating catalog text as markup.
+ * @param {string} value */
+function htmlText(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#x27;');
+}
 
 /** Only known error codes may cross the diagnostic boundary.
  * @param {unknown} error
@@ -158,7 +170,9 @@ export async function smokePreview(
       body.includes('Polymatik AI') &&
       (catalogVersion === 'v1' ||
         catalogSubjects.every((subject) => body.includes(subject))) &&
-      catalogTitles.every((title) => body.includes(title)),
+      catalogTitles.every((title) => body.includes(htmlText(title))) &&
+      (catalogVersion !== 'v2' ||
+        body.includes('aria-label="Filter by content type"')),
   );
   await check(
     'web-detail',
@@ -173,6 +187,43 @@ export async function smokePreview(
   );
   await check('api-unsigned', `${api}/v1/me`, 401, 8192);
   await check('web-unsigned', `${web}/api/account/me`, 401, 8192);
+  await check('web-learn-closed', `${web}/learn`, 404, 524288);
+  if (catalogVersion === 'v2') {
+    /** @type {{id:string,title:string} | undefined} */
+    let video;
+    const params = new URLSearchParams({ kind: 'Video', limit: '10' });
+    await check(
+      'api-videos',
+      `${api}/v2/resources?${params}`,
+      200,
+      65536,
+      (body) => {
+        const page = JSON.parse(body);
+        if (
+          !isCatalogPageForQuery(page, catalogQuery(params)) ||
+          page.items.length !== 10
+        )
+          return false;
+        const first = page.items[0];
+        if (!first) return false;
+        video = { id: first.id, title: first.title };
+        return true;
+      },
+    );
+    if (!video) throw new PreviewSmokeError('Video identity unavailable.');
+    const selectedVideo = video;
+    await check(
+      'web-video-detail',
+      `${web}/resource/${encodeURIComponent(selectedVideo.id)}`,
+      200,
+      524288,
+      (body) =>
+        body.includes(htmlText(selectedVideo.title)) &&
+        body.includes('Your lesson notes') &&
+        body.includes('Watch later') &&
+        !body.includes('<iframe'),
+    );
+  }
 }
 
 if (
@@ -199,7 +250,7 @@ if (
     .then(
       () =>
         console.log(
-          'Preview public/catalog/detail and unsigned-account checks passed. Google sign-in still needs a browser check.',
+          'Preview catalog/detail, format/video workspace, unsigned-account and closed-Learn checks passed. Interactive playback and Google sign-in still need browser checks.',
         ),
       (error) => {
         console.error(

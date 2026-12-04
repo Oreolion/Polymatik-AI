@@ -7,6 +7,12 @@ import {
 } from '../src/catalog-browser';
 import type { ResourceCatalogState, WebResource } from '../src/catalog';
 import type { Topic } from '../src/discover';
+import type { CollectionFilters } from '../src/collection-context';
+import {
+  collectionFilterInput,
+  readCatalogPosition,
+  writeCatalogPosition,
+} from '../src/collection-context';
 
 /** Explicit page navigation, with cancellation on filter/view/page changes. */
 export function useCatalogPages(
@@ -14,9 +20,15 @@ export function useCatalogPages(
   enabled: boolean,
   topic: Topic,
   query: string,
+  kind?: CollectionFilters['kind'],
+  initialFilters: CollectionFilters = { topic: 'All subjects', query: '' },
 ) {
-  const key = JSON.stringify([topic, query.trim()]);
-  const initialKey = JSON.stringify(['All subjects', '']);
+  const key = JSON.stringify([topic, query.trim(), kind ?? null]);
+  const initialKey = JSON.stringify([
+    initialFilters.topic,
+    initialFilters.query.trim(),
+    initialFilters.kind ?? null,
+  ]);
   const [navigation, setNavigation] = useState<{
     key: string;
     cursors: (string | undefined)[];
@@ -30,9 +42,42 @@ export function useCatalogPages(
     state: initial,
   });
   const [revision, setRevision] = useState(0);
+  const [restoredKey, setRestoredKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || restoredKey === key) return;
+    const filters = { topic, query, ...(kind ? { kind } : {}) };
+    try {
+      const saved = readCatalogPosition(window.sessionStorage, filters);
+      setNavigation({
+        key,
+        page: saved?.page ?? 0,
+        cursors: saved
+          ? saved.cursors.map((value) => value ?? undefined)
+          : [undefined],
+      });
+    } catch {
+      setNavigation({ key, page: 0, cursors: [undefined] });
+    }
+    setRestoredKey(key);
+  }, [enabled, key, restoredKey, topic, query, kind]);
+  useEffect(() => {
+    if (!enabled || restoredKey !== key || navigation.key !== key) return;
+    try {
+      writeCatalogPosition(
+        window.sessionStorage,
+        { topic, query, ...(kind ? { kind } : {}) },
+        {
+          page: navigation.page,
+          cursors: navigation.cursors.map((value) => value ?? null),
+        },
+      );
+    } catch {
+      /* Optional restoration never blocks browsing. */
+    }
+  }, [enabled, restoredKey, key, navigation, topic, query, kind]);
   const primed = useRef(false);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || restoredKey !== key) return;
     if (
       !primed.current &&
       key === initialKey &&
@@ -49,8 +94,7 @@ export function useCatalogPages(
     const timer = setTimeout(() => {
       void readBrowserCatalog(
         {
-          ...(topic !== 'All subjects' ? { subject: topic } : {}),
-          ...(query.trim() ? { q: query.trim() } : {}),
+          ...collectionFilterInput({ topic, query, ...(kind ? { kind } : {}) }),
           ...(cursor ? { cursor } : {}),
         },
         controller.signal,
@@ -62,7 +106,19 @@ export function useCatalogPages(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [enabled, key, page, cursor, revision, initialKey, initial, topic, query]);
+  }, [
+    enabled,
+    key,
+    page,
+    cursor,
+    revision,
+    initialKey,
+    initial,
+    topic,
+    query,
+    kind,
+    restoredKey,
+  ]);
   const state: ResourceCatalogState =
     result.key === key && result.page === page
       ? result.state

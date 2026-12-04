@@ -2,6 +2,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import { readFeed, FeedError } from '../src/personalized-feed';
+import {
+  collectionFilterInput,
+  type CollectionFilters,
+} from '../src/collection-context';
 import type { FeedItem, FeedPage } from '@polymatik/domain-types/feed';
 import type { FeedDismissalPage } from '@polymatik/domain-types/feed';
 import {
@@ -11,6 +15,7 @@ import {
 } from '../src/feed-dismissals';
 
 type Props = {
+  filters: CollectionFilters;
   renderItem: (
     item: FeedItem,
     index: number,
@@ -51,13 +56,20 @@ function SessionFeed({ client, ...props }: Props & { client: AuthClient }) {
   if (isPending) return <p role="status">Checking your account…</p>;
   if (error || !data?.user)
     return <Recovery onExploreAll={props.onExploreAll} />;
-  return <Selection key={data.user.id} accountId={data.user.id} {...props} />;
+  return (
+    <Selection
+      key={`${data.user.id}:${JSON.stringify(collectionFilterInput(props.filters))}`}
+      accountId={data.user.id}
+      {...props}
+    />
+  );
 }
 function Selection({
   accountId,
   renderItem,
   feedback,
   onExploreAll,
+  filters,
 }: Props & { accountId: string }) {
   const [pages, setPages] = useState<FeedPage[]>([]),
     [index, setIndex] = useState(0),
@@ -159,7 +171,7 @@ function Selection({
       }
     }
   }
-  async function load(cursor?: string, reset = false) {
+  async function load(cursor?: string, reset = false, focus = true) {
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -172,6 +184,7 @@ function Selection({
     try {
       const page = await readFeed(
         {
+          ...collectionFilterInput(filters),
           ...(cursor ? { cursor } : {}),
         },
         accountId,
@@ -185,7 +198,7 @@ function Selection({
         setPages((current) => [...current, page]);
         setIndex((current) => current + 1);
       }
-      heading.current?.focus();
+      if (focus) heading.current?.focus();
     } catch (error) {
       if (!controller.signal.aborted) {
         const next =
@@ -210,8 +223,9 @@ function Selection({
     }
   }
   useEffect(() => {
-    void load(undefined, true);
+    const timer = setTimeout(() => void load(undefined, true, false), 200);
     return () => {
+      clearTimeout(timer);
       active.current?.abort();
       changing.current?.abort();
       listing.current?.abort();
@@ -370,7 +384,7 @@ function Selection({
           <p>
             {page.next_cursor
               ? 'These resources are set aside. Continue to the next page or restore items above.'
-              : 'No more resources in this selection. Explore the collection or refresh for a new starting point.'}
+              : 'No more resources match in this selection. Explore all with these filters, or change your selection.'}
           </p>
           <button onClick={onExploreAll}>Explore all</button>
         </div>

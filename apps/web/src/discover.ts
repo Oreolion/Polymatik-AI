@@ -4,6 +4,7 @@ import type { WebResource } from './catalog';
 import {
   isCatalogEntry,
   subjectBrowseOrder,
+  type CatalogKind,
   type CatalogSubject,
 } from '@polymatik/domain-types/catalog-v2';
 import { isCatalogResource } from '@polymatik/domain-types/catalog-resource';
@@ -18,6 +19,7 @@ export const legacyTopics = topics.filter(
     resources.some((resource) => resource.topic === topic),
 );
 export type CatalogFilters = {
+  kind?: CatalogKind;
   topic?: Topic;
   query?: string;
   savedOnly?: boolean;
@@ -48,6 +50,7 @@ export function selectCatalogResources(
         item.topic === filters.topic ||
         ('secondary_subjects' in item &&
           item.secondary_subjects.includes(filters.topic))) &&
+      (!filters.kind || item.kind === filters.kind) &&
       (!query ||
         `${item.title} ${item.source} ${item.publisher} ${item.description} ${item.topic} ${item.kind}`
           .toLowerCase()

@@ -52,7 +52,78 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 2 December 2026
+## Current checkpoint — 4 December 2026
+- **Discovery/video push checkpoint prepared:** owner asks for a coherent push
+  milestone. Existing filters/video workspace/catalog operator/local Learn draft
+  are grouped; hosted Learn remains closed. Preview packaging now runs the actual
+  isolated web artifact with public origins intact against synthetic catalog and
+  no public-network fallback. Nine smoke reads cover filters/video shell/unsigned
+  denial/default404. A terminal-page kind-validation gap is fixed with regression
+  tests. Root377/377, built API/web27/27, artifact1/1, six workspace/root types,
+  generation, repository lint/format and normal/preview web builds pass. Full
+  Wrangler packaging stops at sandbox ancestor ACL; owner command is in docs63.
+  Browser host unavailable; rendered/playback/editorial/hosted gates stay open.
+  Curated47-file staging manifest excludes owner prompt and ignored output;
+  pattern/ignore review passes. Git metadata read-only: no commit/push/deploy.
+  No new SQL, dependency, workflow/provider or ranker change. Docs24/63 bind evidence
+  and next action; do not repeat accepted catalog rollouts.
+- **M3-02a local path pilot and moderate detail art:** owner continues docs60 and
+  asks for smaller resource banners. Five-step functions→motion draft has shared
+  versioned contracts, primary readings, numerical practice, a deterministic
+  secant illustration, validated step links and reversible optional browser
+  progress. No mastery or account-sync claim. Server draft flag gates `/learn`/
+  nav; default404/query denial and noindex pass. Only ignored local web flag is
+  enabled. Human curriculum and rendered review remain open (browser host
+  unavailable). Detail illustrations cap560×280; feed/video sizes unchanged.
+  Root375/375, final focused5/5, rebuilt API/web27/27, root/web types, repository
+  lint/format and final build pass. Initial test typing/offscreen assertions and
+  a stale fixture-cover identity were corrected without weakening product checks.
+  No SQL/provider/ranker/Git write/deployment. Preserve prior work/owner prompt;
+  no repeat accepted catalog migrations. Review packet/commands: docs62; exact
+  evidence: docs24. Next: editorial/rendered acceptance before hosted Learn,
+  then separately scoped private path progress and additional reviewed paths.
+- **M1-05b local video workspace:** owner continues docs60. Existing intent-loaded
+  player now sits beside a browser notebook with manual locator, explicit local
+  persistence, autosave/retry/download/removal and independent Watched/Practiced
+  markers. Ordered Watch later caps20 canonical IDs, resolves bounded current
+  metadata, retains unavailable entries and never auto-plays. Shared-browser
+  privacy and non-atomic cross-tab limits are explicit. Root370/370, five focused,
+  root/web types, lint/format, final build and rebuilt Worker26/26 pass; preview
+  bundle preflight and five fixture HTTP probes also pass (docs24/61).
+  Rendered/playback remains open because browser
+  host is unavailable. No SQL/provider/ranker/Git write/deployment. Preserve owner
+  prompt and earlier uncommitted work. Next: rendered review and one reviewed
+  beginner path; private account study design in docs61 requires separate SQL scope.
+- **Ordered candidate rollout prepared:** owner accepts persistent empty 0007/0008
+  before 0009 and 95-entry/ten-alias publication, fixed child before shared dev.
+  New explicit atomic/idempotent operator preserves historical/private fingerprints,
+  validates exact hashes/ledger, keeps commit acknowledgement uncertainty truthful,
+  and tests restricted product catalog/private isolation after commit. Root 359/359,
+  root types, ESLint and affected formatting pass. Agent child attempt fails at
+  target-inventory: NEON_CLI_NOT_CACHED, not_committed; no DB connection or SQL.
+  Owner normal-terminal --apply-child now succeeds: committed, inserted95,
+  plan388c5781aa7699c4593108b8c5f920e6b5325ca48aa10d0f48f23790e2083a4b,
+  public149, restricted_login_verified=true, aliases10, held_unchanged3,
+  private_data_preserved/evidence_empty=true; no reader LOGIN or deployment.
+  Ordered child gate closed; do not repeat child/old rollback-only probes.
+  Owner --apply-development now also succeeds on br-noisy-poetry-zaka8dav with
+  the same plan, committed95/public149/restricted login/private preservation,
+  aliases10/held3/evidence empty and no reader LOGIN/deployment. Both ordered
+  SQL gates close; do not repeat either rollout. Agent cache limitation persists.
+  No Git write, provider/config change or deployment. Preserve owner prompt edit.
+  Owner also requests video-first learning, beginner paths, format filters,
+  adaptation, personal concept graph and adaptive diagrams. Source-linked plan
+  docs60 sequences these under M1/M2/M3; none is claimed implemented by the plan.
+  Active UI ticket: existing-format filter flow and refinement. Six new focused
+  tests and full root365 pass; root/web types, lint and formatting pass after
+  correcting an old subject shortcut and test annotations. Final web build exits0
+  and actual API/built-web Miniflare/workerd26/26 pass after preserving old return
+  URLs/form-name compatibility. Native subject/format selectors, typed server/client
+  filters, For you scope, URL/resource returns and bounded public page restoration
+  are local. No Textbook classification, ranker or DB change. Browser host is
+  unavailable and local servers are unreachable; no rendered/hosted acceptance.
+  Copyable dev server commands and results: docs24/60. Preserve owner prompt and
+  read-only Git. Next product ticket is the video workspace; no new SQL scope.
 - **Candidate child SQL accepted by owner:** fixed-child receipt reports 95 new
   entries, ten aliases, 149 temporary public resources and three held overlaps
   unchanged on br-muddy-bar-zayn69jl. Rollback verified and source unchanged;

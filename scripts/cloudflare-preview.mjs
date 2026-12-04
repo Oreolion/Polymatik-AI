@@ -130,8 +130,11 @@ async function main() {
     '--config',
     join(output, 'wrangler.json'),
   ]);
+  await run('web', '--test', [
+    join(root, 'tests/integration/preview-checkpoint.test.mjs'),
+  ]);
   console.log(
-    'Preview configuration and packaging checks passed. Nothing deployed; remote bindings/auth remain to be verified.',
+    'Preview configuration, packaging and local artifact checkpoint smoke passed. Nothing deployed; remote bindings/auth and interactive UX remain to be verified.',
   );
 }
 

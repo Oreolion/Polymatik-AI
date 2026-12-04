@@ -104,6 +104,9 @@ test('preview packaging refuses a different account, database binding, local ori
     (c) => {
       c.vars.SPIKE_FIXTURE = 'local-only-fixture';
     },
+    (c) => {
+      c.vars.LEARNING_PATH_PREVIEW = 'draft-v1';
+    },
   ];
   for (const target of ['api', 'web']) {
     for (const mutate of mutations) {

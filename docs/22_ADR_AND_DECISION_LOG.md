@@ -1,5 +1,41 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-12-04 — versioned local path pilot before curriculum publication
+
+Owner requests the next learning-plan implementation. Existing catalog resources
+are insufficient for a beginner sequence, so prepare one bounded editorial draft
+with primary publisher references and original activities rather than advertise
+complete subject coverage. Shared path/progress contracts separate self-reported
+completion from one-example practice outcomes. No ranker, agent or database
+authority is added. Browser persistence is optional and visibly not account sync.
+
+Only server `LEARNING_PATH_PREVIEW=draft-v1` enables the route/nav; query strings
+cannot publish it. The ignored local flag is enabled; no provider/deployment config
+or workflow is changed. Noindex and a visible draft/human-review-pending label
+support review; this is a publication/visibility gate, not confidential storage.
+Manual reviewer/version acceptance remains required by docs60 before a hosted
+curriculum claim. Future private progress needs separately reviewed schema/RLS.
+Owner banner request is a scoped detail-art CSS cap, preserving feed/video sizes.
+Concrete review packet and rollback: docs62; test evidence: docs24.
+
+### 2026-12-03 — initial video study storage stays explicit and browser-local
+
+Owner authorizes docs60 implementation and continued video UX work. Deliver the
+existing-provider viewing workspace with an ordered max20 queue, opt-in lesson
+notes/manual locators, independent self-reports and download/recovery controls.
+Reuse catalog identities and bounded same-origin reads. Browser records carry no
+account identity or authority and are visibly shared with anyone using that
+browser; no sign-in-triggered upload or personalization signal is introduced.
+
+Alternative account persistence needs an additive private schema, RLS, revision
+conflicts, deletion/copy controls and a separately reviewed development SQL
+operation. That design is concrete in docs61, not executed. An automatic player
+SDK/resume path is also deferred until its event/origin/consent and live playback
+tests exist. No metadata rights are upgraded into transcript/full-text rights.
+Stale local revisions are detected, but localStorage is not atomic collaborative
+storage; Downloads are available and unsaved memory can still be lost on crashes.
+Local evidence and remaining rendered gate: docs24/61.
+
 ### 2026-12-01 — isolated editorial implementation accepted, rollout separate
 
 Owner's corrected fixed-child Python editor probe passes with 0007/0008,
@@ -1015,6 +1051,46 @@ deferred. The app name remains Polymatik AI.
 Select the bounded 100-resource pool by subject rounds, restore curated order, then use the current ranker. This addresses later-subject starvation without increasing storage/response caps. The recorded coverage fixture is not measured relevance.
 
 Exact YouTube watch URLs use official privacy-enhanced embedding after intent; other lessons open at their publisher. Reject arbitrary frame hosts, injected parameters and guessed video matches. No SDK, key, new API provider, remote image or transcript ingestion. Rejected alternatives: duplicate resources, automatic release of held entries, fabricated covers/durations and implicitly committing evidence infrastructure for this catalog request. Ordered persistent migration scope remains separately reviewed. [Implementation and official references](58_CANDIDATE_CATALOG_AND_VIDEO.md).
+
+### 3 December — Ordered candidate development scope accepted and operator prepared
+
+**Experience follow-up — existing-format filters:** use the current single-kind
+catalog/feed query contract for labelled native controls, with subject/text
+intersection before pagination. Do not filter only the currently loaded page.
+Preserve legacy unfiltered return URLs and old optional session contexts; carry
+validated known filters through SSR, resource links and recovery. Public cursor
+restoration is bounded and filter-bound; never store private feed/session tokens
+in it. For you explains its bounded scope and retains the same ranker; Explore all
+stays complete. Reject whole-query counts from a single page and automatic
+Textbook relabelling. Local 365 tests, types/lint/format/build and actual workerd
+26/26 pass. Rendered verification is blocked by the browser host; no delivery
+claim or new schema/provider authority. Details: docs24/60.
+
+Owner continuation after the concrete docs59 review accepts empty persistent
+0007/0008 with NOLOGIN reader SELECT grants before 0009/catalog publication,
+first fixed child then shared development. Keep migration order/checksums; reject
+gapped ledgers, altered inputs and arbitrary targets. One transaction covers
+pending DDL, hidden staging, aliasing and candidate publication. Preserve old
+metadata/covers/private records and keep held entries held. Exact-state retries
+verify without overwrite; ambiguous COMMIT acknowledgements remain unknown.
+
+Alternative of renumbering or fake ledger completion is rejected. No usable
+reader credential, source corpus, provider, Git write or deployment is included.
+Local 359 tests/types/lint pass; agent child attempt is blocked before DB by
+NEON_CLI_NOT_CACHED. Owner subsequently runs the child mode successfully:
+committed, 95 inserted, 149 public, restricted login and private preservation
+verified, ten aliases and three held overlaps preserved; evidence empty and no
+reader LOGIN or deployment. Ordered isolated-child acceptance closes. Do not
+repeat the child. The owner subsequently confirms shared-development application
+with the same reviewed plan, committed95/public149, restricted login/private
+preservation, aliases10/held3/evidence empty and no reader LOGIN or deployment.
+Both ordered SQL gates close; no repeat rollout is needed.
+Scope/operator commands: [docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).
+
+Owner additionally requests a coherent learning/video/diagram experience plan.
+[docs60](60_POLYMATH_LEARNING_AND_EXPERIENCE_PLAN.md) records inspected gaps,
+primary-source inspiration and implementation order. Future schemas/providers
+and UI acceptance are not authorized or completed merely by this plan.
 
 ### 2 December — Candidate rehearsal accepted; persistent dependency decision pending
 

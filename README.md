@@ -16,10 +16,12 @@ durable record of the learner's work.
 The hosted preview is a development environment, not a production release.
 The [verification ledger](docs/24_IMPLEMENTATION_LOG.md) separates deployed
 features, local implementation, owner confirmations and remaining acceptance work.
+The current [discovery and video checkpoint](docs/63_DISCOVERY_LEARNING_CHECKPOINT.md)
+lists the prepared changes, exact checks and commands before a development-preview push.
 
 | Area              | Current capability                                                                                                                                        |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Discover          | Reviewed catalog, integrated search, subject/format filters, pagination and explicit recovery states                                                      |
+| Discover          | Reviewed catalog, integrated search, subject and content-type controls, ten-item pagination and filter restoration; latest UI changes are local, with rendered acceptance pending |
 | Resource details  | Attributed description, clickable breadcrumbs and an **Open source** action                                                                               |
 | Library           | Dedicated private account Library, direct account saving from resource pages, and separate browser saves with explicit copying                            |
 | Accounts          | Google sign-in through Neon-managed Auth; new header entry and dedicated sign-in/registration page; API session revalidation                              |
@@ -28,9 +30,10 @@ features, local implementation, owner confirmations and remaining acceptance wor
 | Appearance        | Light/dark controls using a sun/moon toggle                                                                                                               |
 | Resource research | New local question-to-source workspace, authenticated web/API/Python lookup, attributed passages and cancel/retry; live corpus/service setup remains open |
 
-The expanded development catalog contains **54 public resources across seven
-subjects and six formats**. Six drafts remain held for artwork corrections.
-Additional subject filters can be empty until reviewed content is available.
+The expanded shared-development catalog now contains **149 public resources**.
+The owner verified the ordered rollout through the restricted application login;
+existing private data and held publication decisions are preserved.
+Some subject/content-type combinations can be empty.
 Browse subjects now start Mathematics → Physics → Computing → Engineering →
 Chemistry → Biology, then continue through mind, society and humanities.
 Engineering is currently browse-only; account interests retain their fourteen
@@ -42,15 +45,44 @@ Local pagination now defaults to **10 content items per page** in Explore all,
 For you and the account Library. The final page can be shorter. Search/filter
 cursors and private account checks remain in place; deployment is still pending.
 
+The new local filter bar combines subject, content type and search in Explore all,
+For you and browser saves. Filtered resource links preserve their return context;
+public catalog pages can restore their position from optional tab storage.
+For you filters its bounded selection; Explore all searches the complete catalog.
+Textbooks are not separately classified yet. Local checks/build pass, including
+27 API/built-web Worker tests; rendered and hosted acceptance remain open.
+
 The [new candidate collection and video experience](docs/58_CANDIDATE_CATALOG_AND_VIDEO.md)
 are implemented locally: 105 supplied links resolve to 95 new entries and ten
-existing identities. The proposed public total is 149, including 30 new videos
-and two poems; **these entries are not imported or published yet**. Video pages
+existing identities. The public total is 149, including 30 new videos
+and two poems; **these entries are committed and verified on both the isolated
+child and shared development**. Video pages
 offer click-to-load YouTube playback for supported links, a publisher-hosted flow
-for course lessons and an optional study prompt. The owner verified the isolated
-rollback-only catalog rehearsal. Restricted-login, permanent rollout and rendered
-acceptance remain open. The existing 54-resource catalog is preserved. See the
+for course lessons and a local study workspace: an ordered Watch later queue,
+lesson notes with manual timestamps, download/recovery controls and separate
+Watched/Practiced check-ins. Notes persist only after the user chooses browser
+storage; they are visible to anyone using that browser and are not account-sync
+or automatic watch tracking. See the [video workspace](docs/61_VIDEO_LEARNING_WORKSPACE.md).
+The owner verified the isolated
+rollback-only rehearsal and subsequent permanent child rollout, including the
+restricted login and private preservation on both targets. Rendered and hosted
+acceptance remain open. Historical catalog identities are preserved. See the
 [ordered development rollout review](docs/59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).
+
+The [learning and experience plan](docs/60_POLYMATH_LEARNING_AND_EXPERIENCE_PLAN.md)
+tracks the local format-filter and initial video-workspace milestones and the
+next stages: private account study storage, reviewed beginner paths, adaptive progression, a personal idea atlas
+and sourced diagrams. Those later stages remain planned Learn capabilities.
+
+The first [Learn editorial preview](docs/62_FIRST_LEARNING_PATH_PREVIEW.md) is
+implemented locally: five source-linked investigations from functions to motion,
+worked numerical practice, a small rate diagram and reversible browser progress.
+It states its arithmetic prerequisites and does not claim a complete curriculum
+or subject mastery. `/learn` and its navigation stay disabled unless the exact
+server draft-preview flag is enabled; only the ignored local web setting is
+enabled for review. Human curriculum review and rendered acceptance remain open.
+Resource detail illustrations are now capped at 560px wide / 280px high; feed
+thumbnail and video-player sizing are unchanged.
 
 For you prioritizes explicitly selected interests and offers a varied start when
 choices are skipped or unmatched. It ranks at most 100 reviewed candidates;
@@ -92,13 +124,14 @@ prepares migration 0007, a dedicated public-evidence reader role and a bounded
 PostgreSQL FTS adapter. The owner verified 0007/0008 in an
 [isolated rollback-only rehearsal](docs/56_EVIDENCE_STORAGE_REHEARSAL.md), including
 restricted-reader GIN use and privacy/withdrawal protections. Neither migration
-was committed and no real source text was imported or activated. Actual reader
-login/retrieval SQL, reviewed pilot corpus and shared rollout remain open.
+was committed by that rollback-only rehearsal. The later owner-verified candidate
+rollout committed 0007/0008/0009 on both development targets with evidence empty.
+Actual reader login/retrieval SQL and a reviewed pilot corpus remain open.
 The [editorial evidence operator](docs/57_EVIDENCE_EDITOR.md) supports idempotent
 draft staging, digest-bound activation and terminal withdrawal. The owner verified
 its actual Python/PostgreSQL workflow on invented text with rollback and
-preservation confirmed. Neither migration was committed, and no real corpus was
-retained. No committed corpus/apply mode is enabled.
+preservation confirmed. That probe retained no real corpus. The subsequent
+catalog rollout preserved empty evidence storage; corpus activation stays separate.
 The new `/sign-in` page is implemented locally; rendered Google and hosted
 delivery acceptance remain open.
 
@@ -217,7 +250,7 @@ Avoid concurrent installs or manual changes to generated dependency links.
 | `pnpm test:api:runtime`    | Exercise the API in a local Worker runtime                    |
 | `pnpm test:web`            | Exercise the built web Worker; build web first                |
 | `pnpm build:api:check`     | Package the API without uploading                             |
-| `pnpm build:preview:check` | Check isolated preview packaging without deploying            |
+| `pnpm build:preview:check` | Package isolated preview and smoke-test the artifact locally, without deploying |
 | `pnpm dev:mobile`          | Start Expo Go over LAN                                        |
 | `pnpm test:mobile`         | Run native JavaScript integration tests                       |
 | `pnpm build:mobile:check`  | Export iOS/Android JavaScript and Hermes bundles              |

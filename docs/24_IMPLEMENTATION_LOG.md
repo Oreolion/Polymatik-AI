@@ -1,5 +1,447 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-04 — discovery/video checkpoint and isolated artifact smoke
+
+Owner requests the next checkpoint worth pushing. Inspect HEAD `ef7095e` and
+all tracked/untracked work, retain the owner prompt edit and prior catalog,
+filters, video and draft-path changes. Complete delivery validation rather than
+begin another partially connected persistence feature. Full review/file groups,
+alternatives, privacy/performance limits, recovery and copyable commands: docs63.
+
+`scripts/cloudflare-preview.mjs` now invokes
+`tests/integration/preview-checkpoint.test.mjs` after its existing dry runs. The
+actual isolated web artifact runs in Miniflare/workerd with its original public
+origins and PRODUCT_API binding; only bounded synthetic API data is substituted.
+Public outbound requests throw. Generated vars must exclude the Learn draft flag
+and local secret file. Existing CI already calls this packaging entry point;
+the workflow file/provider/deploy commands remain unchanged.
+
+The shared remote/local smoke expands to nine v2 reads, covering format selector,
+ten Video results, escaped title, notebook/Watch later shell, no initial iframe
+and closed `/learn`, alongside original catalog/detail/auth denial. New negative
+tests reject missing controls, wrong format, premature iframe and exposed draft.
+They found that `isCatalogPageForQuery` accepted wrong-kind terminal pages;
+every page now checks requested kind before cursor handling. No wire schema,
+generated type, ranker or identity rule changed.
+
+The first artifact probe returned403 on the unsigned web read because its test
+transport changed the request URL to localhost while preserving the fixed public
+origin. The harness now dispatches the original public URL locally to workerd;
+application origin protection and expected401 remain. The initial convenience
+compiler runner also used an unexported TypeScript7 subpath; the corrected runner
+uses each installed package's declared compiler executable. No install/relink.
+
+Agent-run Windows / Node24.22.1, final captures:
+
+- Root test arguments **377/377**, zero fail/skip, 87518ms:
+  `.cache/checkpoint-tests.txt`; smoke/config focused **18/18**:
+  `.cache/checkpoint-focused.txt` (included in the root total).
+- Actual rebuilt API/web Miniflare/workerd **27/27**, zero fail/skip,
+  30226ms: `.cache/checkpoint-runtime.txt`.
+- Isolated preview-artifact integration **1/1**, zero fail/skip, 4760ms,
+  all nine reads passed and public outbound count0:
+  `.cache/checkpoint-artifact.txt`.
+- Root TypeScript and all six workspaces exit0:
+  `.cache/checkpoint-types.txt`, `checkpoint-workspace-types.txt`.
+- Repository ESLint exit0 and Prettier all matched files pass:
+  `.cache/checkpoint-lint.txt`, `checkpoint-format.txt`.
+- Normal/isolated preview web builds complete:
+  `.cache/checkpoint-web-build.txt`, `checkpoint-preview-web-build.txt`.
+- OpenAPI generation current: `.cache/checkpoint-generation.txt`.
+- `git diff --check` passes. Read-only tracked/ignored inventory and credential
+  pattern review pass for47 checkpoint files, excluding the owner's prompt:
+  `.cache/checkpoint-file-review.txt`. This bounded pattern scan is not a complete
+  security audit. No ignored settings, dependencies or generated outputs are
+  selected. Candidate input SHA256 remains
+  `939f42585a54f45ebd5154e7b3634d7711abad5c56f62f1163dfcefdc43f4b5e`;
+  migration/catalog/lockfile/workflow diffs are empty.
+
+The **combined packaging command did not pass**: its first API Wrangler dry run
+cannot read a sandbox ancestor directory (Access denied); see
+`.cache/checkpoint-package.txt`. No escalation/mirror/permission bypass. The web
+build and local artifact test were then run independently. Owner must run the
+full command in docs63 before pushing. Cached `npx --offline pnpm@10.34.2` is also
+unavailable in this session; equivalent installed tools were invoked directly
+with pinned Node, without claiming the package-manager command succeeded.
+
+No browser host is available; no rendered screenshot/playback/accessibility or
+live Google result is claimed. Keep Learn disabled on the host until curriculum
+and rendered review; preserve earlier open gates. No model/retrieval/ranking
+behavior changed, and no new evaluation improvement is claimed. No SQL,
+dependency/provider mutation, Git write, remote deployment or hosted acceptance
+ran. Curated literal pathspecs and hashes are in ignored
+`.cache/push-checkpoint-paths.txt` / `push-checkpoint-receipt.json`; Git metadata
+is read-only. Master push would trigger the already-authorized development
+preview pipeline; it remains unexecuted here. Next: full normal-terminal
+packaging, checkpoint review/push and exact-new-commit CI/hosted/browser checks,
+then separately scoped private study continuity (docs61/63).
+
+### 2026-12-04 — M3-02a local learning-path pilot and reduced detail banner
+
+Owner requests the next experience-plan implementation and, while active, asks to
+reduce the clicked-resource banner. Inspect current uncommitted video/filter/
+operator work, preserve the owner prompt and accepted SQL gates. Existing catalog
+does not provide a complete elementary sequence, so prepare a human-reviewable
+draft rather than advertise a complete Mathematics curriculum. Primary OpenStax
+and 3Blue1Brown pages were checked read-only; no source text/assets are ingested.
+
+New `packages/domain-types/src/learning-path.ts` defines versioned path, step,
+reading/practice and independent progress contracts. `apps/web/src/learning-path.ts`
+provides five draft steps, strict bounded numeric checks, finite-window arithmetic,
+version-bound optional browser storage and stale-write refusal. New
+`apps/web/app/learning-journey.tsx` supplies source-linked objectives/activities,
+reversible skip/start/complete, separate one-example practice feedback, a small
+SVG with text/numeric alternative, manual reset and optional save/resume/retry.
+Known step links preserve the public lesson selection without accepting arbitrary
+destinations/identity. Correct practice never completes a step or establishes mastery.
+
+New `/learn` page requires exact server `LEARNING_PATH_PREVIEW=draft-v1`; query
+strings cannot enable it and it carries noindex/nofollow. Home/Profile/Library/
+resource navigation receives only the server decision; the path UI is loaded
+conditionally. Current `math-calculus` is independently read via the existing
+typed product API before offering a catalog video link. Missing/withdrawn/wrong-
+kind/outage results do not guess a replacement. No new API/schema/agent/ranker.
+The flag is a route/navigation review gate, not confidential code storage.
+
+Only the ignored **local** `apps/web/.dev.vars` was edited: one preview flag
+enabled, existing settings retained privately and no credentials printed. No
+workflow/provider/hosted configuration changed. `review.status=draft` and human
+reviewer=null remain. Existing source catalog approval is not curriculum approval.
+Browser progress is optional and shared with others using the same browser,
+including after sign-out; no submitted answer text is stored/uploaded. Versioned
+keys preserve old progress rather than silently completing revised content.
+LocalStorage/unload limits and future private revision/RLS design are in docs62.
+
+Only detail-art CSS changes for the owner banner request: max560px width,
+max280px height and compact2:1 crop; feed12:7 and provider player sizes remain.
+No source image, cover key, catalog metadata or migration changes.
+
+Agent-run Windows / isolated Node24.22.1 evidence:
+
+- Root package `test` argv **375/375**, zero failures/skips, 53054ms:
+  `.cache/learning-tests.txt`.
+- Final focused path contracts **5/5**, zero failures/skips, 833ms:
+  `.cache/learning-focused-final.txt`. Independent arithmetic checks all five
+  answers, limits, input refusal, versioning, skip/reopen/reset/stale/corrupt/
+  unavailable storage, known step IDs and exact server flag behavior.
+- Root and web TypeScript exit0:
+  `.cache/learning-root-types-final.txt`, `learning-web-types-final.txt`.
+- Repository ESLint exit0 / Prettier all matched files pass:
+  `.cache/learning-lint-final.txt`, `learning-format-final.txt`.
+- Final web build exit0 / Build complete: `.cache/learning-build-final.txt`.
+- Actual rebuilt API/web Miniflare/workerd **27/27**, zero failures/skips,
+  23627ms: `.cache/learning-runtime-accepted.txt`. Deterministic identity/storage
+  fixtures and no live provider calls. Default404/query denial, enabled/noindex,
+  selected-step SSR, primary links/diagram, catalog validity and outage are covered.
+
+Tests were written first (expected missing-module failure). Initial root checkJs
+found unchecked array accesses in tests; explicit presence assertions corrected
+them. Initial Worker test incorrectly expected accumulation-only controls on the
+first step. Validated deep links make each lesson shareable and test its actual
+SSR. A second fixture failure retained an old cover key after changing the
+resource ID; cover-free Video metadata corrected that synthetic fixture and an
+independent upstream200 assertion was added. Failed outputs remain in
+`.cache/learning-runtime.txt` / `learning-runtime-final.txt`; no product assertion,
+deadline or skip was weakened. One formatting invocation used the wrong app
+working directory and did not run; the root invocation and final repository check
+pass. Existing bundler warnings remain; no performance benchmark is claimed.
+
+Browser inventory returns no enabled browser and “browser access host is
+unavailable.” Activity was closed; no alternate-browser bypass, screenshot,
+rendered/mobile/theme/screen-reader or learning-outcome acceptance is claimed.
+The local gated review and banner walkthrough, exact source references, human
+review checklist and rollback are in docs62. Final manifest/helper source SHA256:
+`30e22932bf388df57bbd0301029304aa2782bcd9dede948dbb2e71801e0d5fa6`.
+Retain learner browser keys on rollback. No SQL, grants, provider, catalog
+publication, Git write or deployment ran. Future account progress requires its
+own reviewed private schema/operation. Next: human/editorial and rendered pilot
+review before hosted Learn, then scoped account persistence and further paths.
+No ranking/agent/prompt/retrieval change occurred; no ranking-evaluation delta is
+claimed. The five deterministic examples are checks, not a validated assessment.
+
+### 2026-12-03 — M1-05b video viewing and study workspace
+
+After the locally verified filter milestone, owner says proceed. Deliver one
+coherent browser-local video workflow: existing click-to-load player/source,
+ordered editable Watch later, lesson notebook, manual timestamp, explicit local
+persistence, autosave with retry/download/removal and independent editable
+Watched/Practiced markers. Desktop side-by-side/mobile player-first styling
+extends Living Atlas. It does not introduce account history, automatic player
+events, mastery, AI generation or a new provider. Alternative private account
+schema and its required security/migration acceptance are documented in docs61.
+
+New files: `apps/web/src/video-workspace.ts`, `apps/web/app/video-notebook.tsx`,
+`apps/web/app/video-queue.tsx`, `tests/contracts/catalog-video-workspace.test.mjs`
+and docs61. Modified video/detail/CSS and actual built-web video contracts; README,
+architecture/ADR/backlog/experience plan/checkpoint describe scope and limits.
+Existing filter/operator work and the owner's prompt edit are preserved.
+
+The queue stores only bounded identity strings; opening it resolves current
+canonical metadata through the existing credential-free reader. Unavailable
+entries can be removed, and navigation closes the old embed. The notebook stores
+nothing until the user chooses persistence. Browser scope, including visibility
+after sign-out, is stated before that action. Read validation rejects corrupt or
+unexpected fields without auto-overwriting. Quota/blocked storage and stale
+revisions retain drafts. Separate deletion keys preserve queue/notes/Library.
+No notes/check-ins enter ranking, API, model, telemetry or a provider. Manual
+YouTube time links remain distinct from observed playback. Dirty drafts guard
+ordinary links and request unload confirmation, but crashes/mobile/Back behavior
+cannot guarantee retention. LocalStorage cross-tab writes are not atomic; no
+collaborative-editing claim is made.
+
+Tests written first fail on the missing module, then pass after implementation.
+Five storage contracts cover reload/identity/ordering/cap/invalid inputs, separate
+markers/deletion, corrupt/blocked/full storage and stale-tab write/delete refusal.
+Actual built Worker tests cover both embedded and publisher video paths, labelled
+notebook/queue controls and no initial iframe/SDK. No live provider is called in
+CI. Queue review corrected unrelated storage-event refreshes and reset status;
+the final-source build follows that correction.
+
+Agent-run Windows / isolated Node24.22.1 captured checks:
+
+- Root package `test` argv: **370/370**, zero failures/skips, 53924ms,
+  `.cache/video-workspace-tests.txt`.
+- Focused notebook/queue contracts: **5/5**, zero skips,
+  `.cache/video-workspace-focused.txt`.
+- Root and web `tsc`: exit0, `.cache/video-workspace-root-types.txt`,
+  `web-types.txt` and final `types-final.txt`.
+- Repository ESLint and Prettier: exit0,
+  `.cache/video-workspace-lint.txt` / `format.txt`.
+- Initial actual API/built-web Miniflare/workerd: **26/26**, zero failures/skips,
+  40589ms, `.cache/video-workspace-runtime.txt`; deterministic Neon/storage doubles.
+- Initial web build: exit0 / Build complete,
+  `.cache/video-workspace-build.txt`. Final-source follow-up below.
+
+Final-source follow-up: web build exit0 / Build complete in
+`.cache/video-workspace-build-final.txt`; rebuilt API/web workerd **26/26**,
+zero failures/skips, 23785ms, `.cache/video-workspace-runtime-final.txt`.
+The video preview helper also serves canonical local fixture detail/metadata
+routes, so queue navigation is meaningful in that preview. Optional `--port=`
+avoids an existing listener without terminating the owner's process. Bundle and
+browser-startup preflight pass (`video-workspace-preview-final.txt`), and five
+actual HTTP status/identity probes pass on the separately started port5193
+(`video-workspace-preview-http.json`): home/detail/metadata200, missing
+detail/metadata404. Only the test server we started was stopped. These HTTP and
+startup checks do not establish DOM, playback or visual acceptance.
+Affected helper ESLint/format exit0 (`helper-lint.txt`, `helper-format.txt`).
+An initial helper child exited before HTTP acceptance; port5192 was found already
+occupied. A Node REPL retry then hit its startup deadline. A first shell probe
+selected no ID because of its PowerShell array pipeline and was rejected, not
+counted as product failure or acceptance. The corrected fixed-known-ID shell
+probes above pass against the new helper on5193. No existing process was killed.
+
+The first combined Node REPL checker timed out and reset; no result was accepted
+from it. Checks above ran through captured shell sessions. Existing bundler
+sourcemap/dynamic-import/route-classification warnings remain. No skip, deadline
+increase or weakened assertion was used.
+
+No migration, permission, dependency, provider, source ingestion, catalog publish,
+Git write or deployment ran. Browser host inventory already reported unavailable;
+no browser workflow/screenshot/playback acceptance is claimed. Normal-terminal
+start commands and a concrete rendered test sequence are in docs61. Existing
+accepted catalog/dev SQL must not be repeated. Rollback removes the presentation
+slice while retaining user-authored browser keys. Next specific product ticket:
+reviewed Mathematics beginner path with a Physics bridge; private account study
+storage is separately designed and scoped. No offline ranking delta is needed:
+ranking, retrieval, prompts and agents are unchanged.
+
+### 2026-12-03 — M1-05a content-format discovery and navigation
+
+Owner says implement docs60 after the successful shared rollout. Deliver one
+complete existing-format discovery flow: Videos, Articles, Books, Courses,
+Interactive, Chapters and Poems. Reuse the existing kind contract; Textbook
+classification remains a reviewed dependent data ticket, not a fabricated label.
+No new dependency, schema, provider, ranker or account-Library contract.
+
+New collection-filters.tsx provides labelled native subject/content selectors,
+search, scope copy and clear/reset with responsive Living Atlas styling.
+Discover/context/page hooks send the intersection before pagination; browser
+saves intersect only resolved saved resources. For you uses the same typed
+filters against its bounded ranked pool, resets scoped pagination, aborts obsolete
+loads and retains authenticated/session guards. Search-triggered loads do not
+steal focus. Resource links, safe return/recovery URLs, server-rendered initial
+selections and loading shell retain filter/feed scope. URL builders forward only
+known filters, never identity, destination or account cursor input.
+
+Optional per-tab public cursor history is bounded to 256 entries/128 KiB and
+validated against the exact filter signature. Old session contexts remain valid;
+failed storage does not block browsing. Account selection pages/tokens are never
+persisted there. Old unfiltered Discover/Library/Search return URLs remain intact;
+Search is still an alias, not a new tab. Filter changes reset incompatible pages.
+Counts describe the current page; no whole-catalog facets are invented.
+
+Tests written before implementation: catalog-filters initially fails on missing
+exports; six cases now prove browser-save intersections, context compatibility,
+safe URL restoration, public cursor scope/storage failure, real typed BFF/API
+pagination and authenticated For you continuation/format rejection. Expanded
+built Worker coverage adds filtered SSR/intersection/control selection and safe
+resource return links. Existing auth/privacy/outage assertions remain active.
+
+Final agent Windows/Node 24.22.1 evidence in ignored .cache/format-flow-*:
+
+- Root test argv from package.json, executed with pinned Node: **365/365**,
+  zero skips/failures, 65762 ms; tests.txt.
+- Root and web TypeScript: exit 0; types.txt and web-types.txt.
+- Repository ESLint and Prettier: exit 0; lint.txt and format.txt.
+- Web Vite production build: exit 0, Build complete; build.txt. Pinned Node was
+  invoked with cwd apps/web and process-local Wrangler log/metrics settings.
+  Existing sourcemap/dynamic-import/classification warnings remain.
+- Actual API + built-web Miniflare/workerd: **26/26**, zero failures/skips,
+  21790 ms; runtime.txt. Deterministic Neon/storage doubles remain explicit.
+
+Corrections during verification: an old subject-index handler referenced removed
+setters; a test store needed string annotations. First build invocation used a
+launcher that returns cwd to root, so it could not resolve app-local Vite; fixed
+the command without changing runtime selection/config. Initial Worker suite
+passed23/26 and caught old unfiltered return links and form-name compatibility.
+Restored those contracts and added regression assertions; final rebuilt suite
+passes26/26. Initial failure log retained as runtime-initial.txt.
+
+Computer Use inventory reports The browser access host is unavailable. Local
+API8789/web5173 availability probes also fail. No rendered/mobile/keyboard/theme,
+real sign-in/playback or exact hosted delivery acceptance is claimed. Owner may
+start dev:api/dev:web using the commands below; no SQL rerun is needed.
+
+```bash
+bash scripts/node24.sh npx.cmd --yes pnpm@10.34.2 dev:api
+```
+
+```bash
+bash scripts/node24.sh npx.cmd --yes pnpm@10.34.2 dev:web
+```
+
+Use separate terminals. On the web URL, select Physics + Videos, change/clear
+filters, navigate pages and a resource/back, switch Explore all/For you, and check
+browser saves, light/dark and narrow keyboard navigation. Empty personal filters
+must offer Explore all without silently widening the format. Account Library
+remains its own private scope.
+
+Functional files: app collection-filters/discover-client/for-you-feed/page,
+use-catalog-pages, resource detail/state and resource route; globals.css;
+src collection-context/discover; catalog-filters and web-runtime tests.
+README/checkpoint/architecture/backlog/ADR/plan reconcile accepted rollout and
+local UI gates. Preserve owner docs/prompt.md and the combined uncommitted work.
+Security/privacy: no new auth authority; public query text is now in shareable
+filter URLs, with credentials/identities excluded. Bounded restoration is local
+and optional. Performance: 200ms debounce, cancellation, ten-item pages and no
+model-on-scroll or added runtime dependency. Ranker unchanged; existing root
+deterministic ranking tests pass, no relevance improvement claimed.
+Rollback: revert presentation/helpers together; no migration or saved-ID rewrite.
+New format field is optional in old per-tab context. No agent SQL, Git write,
+push or deployment. Next product ticket: video workspace queue/player experience,
+then separately reviewed private resume/notes storage and provider events. Retain
+this ticket's rendered/hosted gates rather than treating continuation as acceptance.
+
+### 2026-12-03 — shared-development candidate rollout accepted by owner
+
+Owner normal-terminal `catalog-candidates-rollout.mjs --apply-development`
+succeeds on br-noisy-poetry-zaka8dav. Receipt: committed, inserted95,
+plan_sha256=388c5781aa7699c4593108b8c5f920e6b5325ca48aa10d0f48f23790e2083a4b,
+public_resources149, restricted_login_verified=true, aliases10, held_unchanged3,
+private_data_preserved=true, evidence_empty=true, reader_login_created=false,
+deployed=false. The operator rechecks the accepted child first. This closes
+ordered 0007/0008/0009 and candidate catalog restricted-login acceptance on both
+targets. Do not repeat the rollouts. No production change, usable reader login,
+corpus or deployment follows. Owner-reported real SQL, not an agent rerun.
+Next active ticket is complete existing-format discovery UI and context flow.
+
+### 2026-12-03 — permanent ordered child rollout accepted by owner
+
+Owner normal-terminal `catalog-candidates-rollout.mjs --apply-child` succeeds on
+br-muddy-bar-zayn69jl. Receipt: committed, inserted95,
+plan_sha256=388c5781aa7699c4593108b8c5f920e6b5325ca48aa10d0f48f23790e2083a4b,
+public_resources149, restricted_login_verified=true, aliases10, held_unchanged3,
+private_data_preserved=true, evidence_empty=true, reader_login_created=false,
+deployed=false. This matches the locally reviewed plan and closes the real
+ordered 0007/0008/0009 plus candidate-publication child acceptance gate.
+It is owner-reported PostgreSQL/restricted-login evidence, not an agent rerun.
+The operator's successful completion includes catalog/alias/filter/legacy reads,
+private isolation fixtures and preservation; no usable reader/corpus is enabled.
+
+Do not repeat the child or its historical rollback-only probes. The already
+authorized shared mode is next: `bash scripts/node24.sh node
+scripts/catalog-candidates-rollout.mjs --apply-development`. It rechecks the
+accepted child before accessing dev-auth-working. Shared development remains
+at its prior 54 public resources until that operation succeeds. No production,
+provider/config change or deployment follows from this receipt.
+
+Docs-only reconciliation: README, AGENTS, architecture, backlog, ADR, docs58/59/60
+and this ledger. Preserve the owner's prompt and all uncommitted implementation.
+Prior 359 tests/root types/ESLint/format results are unchanged and not rerun for
+this receipt. `git diff --check` passes apart from the existing prompt line-ending
+warning. Agent CLI cache remains unavailable; no repeat failed CLI attempt,
+install or credential workaround. The normal-terminal command is provided.
+
+### 2026-12-03 — ordered candidate operator and learning experience plan
+
+Goal: implement the owner-accepted persistent development scope from docs59,
+retaining ordered 0007/0008 before 0009 and candidate publication. Baseline HEAD
+ef7095e; existing owner docs/prompt.md edit preserved. No changes to historical
+migrations, input package, installed dependencies, credentials, provider settings
+or Git metadata.
+
+New scripts/catalog-candidates-rollout.mjs binds the exact package, nine-migration
+registry and plan digest. Fixed child/shared targets reuse the independently
+guarded Neon resolver. Require accepted 0001–0006; apply pending 0007/8/9 and
+95 hidden drafts/ten aliases/new-only publication in one bounded transaction.
+Verify metadata, held decisions, covers and private/history fingerprints before
+commit. Existing evidence must remain empty with a restricted NOLOGIN reader,
+forced RLS, guards and valid GIN/query policy. Exact retries do not overwrite.
+Failed commit acknowledgement is unknown; postcommit failures retain committed.
+
+After commit, actual restricted login is intended to traverse all 149 resources
+through the real typed API/client and repositories, verify subject/kind/search,
+canonical and held aliases, old v1 identities, product evidence denial, two-user
+Library/interests and five-subject-cap fixtures with rollback. Shared mode checks
+the ordered child and restricted reads before resolving the shared connection.
+These actual PostgreSQL checks remain unexecuted, not accepted from mocks.
+
+Tests written first in tests/spikes/catalog-candidates-rollout.test.mjs initially
+fail on the absent module. Ten deterministic tests now cover target/input/ledger/
+identity denial, atomic order, exact retry, stage/DDL/preservation failures,
+lost COMMIT acknowledgement, parent sequencing, postcommit state and connection
+cleanup. Actual repository/API/client verification runs over deterministic SQL
+rows, including PostgreSQL-like aborted transaction/savepoint behavior.
+
+Agent Windows/Node 24.22.1 results, captured under ignored .cache:
+
+- Root package test argv executed directly with pinned Node: **359/359**, zero
+  failures/skips, 41661 ms; candidate-rollout-tests.txt.
+- Root `tsc -p tsconfig.json`: exit 0; candidate-rollout-types.txt.
+- Repository `eslint . --max-warnings 0`: exit 0; candidate-rollout-lint.txt.
+- Affected script/test Prettier check: exit 0; candidate-rollout-format.txt.
+
+Final repository-wide Prettier check also passes: All matched files use Prettier
+code style. `git diff --check` reports no whitespace errors. Its warnings concern
+the pre-existing owner prompt line endings and inaccessible global Git ignore;
+neither was changed. Planning Markdown is preserved by the existing ignore rule.
+
+New child command attempted once: `bash scripts/node24.sh node
+scripts/catalog-candidates-rollout.mjs --apply-child`. Receipt:
+NEON_CLI_NOT_CACHED, target-inventory, not_committed, no SQL step. No database
+connection, migration, role or catalog change ran. Exact safe diagnostic retained
+in .cache/candidate-rollout-child.txt. No reinstall or alternate credential path.
+Owner normal-terminal command is in docs59; new persistent child acceptance is
+next, then the accepted shared mode. Old rollback-only acceptance stays closed.
+
+Owner also requests excellent UI/UX, format filters, beginner interdisciplinary
+paths, seamless video, adaptive ranking/progress, personal idea graph and adaptive
+diagrams. Inspected actual Discover/context/hooks/contracts, video details,
+For you and backlog. docs60 contains primary-source Deepstash/Karpathy/YouTube
+references, specific screen flows, data boundaries, staged tests and coverage gaps.
+Corrected README's visible-format-filter overstatement. No future learning/player
+feature is claimed implemented or rendered. Source pages inspected via web;
+authenticated competitor workflows were not tested. No new UI acceptance is claimed.
+
+Changed files: operator/test, README, AGENTS, docs04/20/22/24/58/59 and new docs60.
+Security: fixed targets and secret-free diagnostics; no product evidence access;
+private preservation gates. Performance: bounded snapshots, lock/statement budgets,
+no runtime path changes. Risks: live SQL and restricted login still open; possible
+short development lock contention; committed failure requires inspection, not
+destructive rollback. Recovery policy is documented in docs59. No application
+build rerun for this operator-only functional change. Next UI ticket is the
+complete existing-format discovery flow after catalog acceptance.
+
 ### 2026-12-01 — owner accepts isolated Python editor rehearsal
 
 Owner reports the normal-terminal evidence-editor-rehearsal.mjs --rehearse

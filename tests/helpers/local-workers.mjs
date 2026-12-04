@@ -36,6 +36,10 @@ async function start(options) {
     return {
       origin,
       port,
+      dispatchFetch: (
+        /** @type {string} */ url,
+        /** @type {RequestInit} */ init,
+      ) => worker.dispatchFetch(url, init),
       stop: async () => {
         await worker.dispose();
       },
@@ -89,10 +93,10 @@ export async function startApiWorker(options = {}) {
   });
 }
 
-/** @param {string} apiOrigin @param {Record<string,string>} [bindings] @param {{port?:number,outboundService?:(request:Request)=>Promise<Response>,serviceBindings?:Record<string,(request:Request)=>Promise<Response>>}} [options] */
+/** @param {string} apiOrigin @param {Record<string,string>} [bindings] @param {{artifactDir?:URL,port?:number,outboundService?:(request:Request)=>Promise<Response>,serviceBindings?:Record<string,(request:Request)=>Promise<Response>>}} [options] */
 export async function startWebWorker(apiOrigin, bindings = {}, options = {}) {
   const origin = loopbackOrigin(apiOrigin);
-  const server = new URL('apps/web/dist/server/', root);
+  const server = options.artifactDir ?? new URL('apps/web/dist/server/', root);
   const config = JSON.parse(
     await readFile(new URL('wrangler.json', server), 'utf8'),
   );

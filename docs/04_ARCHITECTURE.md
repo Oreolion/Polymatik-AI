@@ -2,6 +2,39 @@
 
 ## Architecture style
 
+**3 December — ordered candidate development publication:** the owner authorizes
+persistent empty evidence 0007/0008 before catalog 0009, fixed isolated child
+before shared development. The explicit operator pins inputs, validates the
+contiguous ledger/remote target, locks and fingerprints historical/private data,
+and commits pending DDL plus candidate publication together. Exact retries verify
+without overwriting; failed COMMIT acknowledgement is unknown, and postcommit
+verification failure never claims rollback. Restricted product login must prove
+catalog and private isolation separately from owner DDL. No startup/CI DDL,
+reader LOGIN, corpus or provider integration is included. Local tests pass;
+the agent's CLI-cache failure precedes database access. Real ordered SQL is now
+owner-verified on the isolated child: committed 0007/0008/0009, 149 public,
+restricted login and private preservation pass, evidence empty, no usable reader
+credential. Owner shared-development rollout now passes with the same reviewed
+plan and public149/restricted-login/private preservation. Do not repeat either
+accepted rollout. Rendered and hosted acceptance remain separate.
+Accepted historical rollback-only evidence is preserved. docs59/24.
+
+The owner-requested learning/video/diagram direction is planned in docs60.
+Preserve product-domain operations on Workers/Hyperdrive/Neon and private RLS;
+keep bounded research orchestration in Python. A public reviewed concept graph
+and private learner overlay need no new graph database. New path/progress/video
+history schemas and playback API integration require their own reviewed tickets.
+
+**Local content-filter boundary, 3 December:** optional kind joins subject/search
+in collection context, SSR and public catalog/private feed requests. Existing
+strict cursor/query binding and account verification remain authoritative; no
+client-only page filter can stand in for the complete queried collection. Public
+page restoration is bounded tab state with validated filter signatures, separate
+from private ranked selections. Only allowlisted query fields enter share/return
+links; auth identifiers and tokens are excluded. Textbook classification remains
+a separate metadata/contract/migration decision. Actual built workerd26/26 and
+root365 pass; local rendered/hosted acceptance is still open. docs24/60.
+
 **30 November — prepared persistent public evidence boundary:** the resource
 reader now has an opt-in psycopg adapter with read-only, bounded, parameterized
 PostgreSQL FTS and content/current-policy integrity checks. Prepared 0007 adds
@@ -432,6 +465,22 @@ actual evidence and delivery limits: docs/24.
 
 
 ## Candidate catalog and video boundary — 1 December 2026
+
+**4 December learning pilot:** docs62 describes a draft versioned public-content
+manifest and browser-local progress. `/learn` is disabled unless the exact
+server preview flag is enabled. Primary citations and original exercises are not
+new catalog publication, text ingestion or assessment authority. Correct answers
+and self-reported completion are separate; no mastery or ranking follows. Shared
+domain types precede any future independently authenticated private API/schema.
+Human review, account persistence and rendered acceptance remain open.
+
+**3 December follow-up:** both ordered development rollouts are accepted in
+docs59; older preparation statements in this section are historical. The local
+video workspace now has browser-only notes and Watch later, separate from account
+data and provider playback. No new API/SQL/ranking dependency is introduced.
+Bounded versioned storage, stale-revision refusal, explicit opt-in, deletion and
+download are described in docs61. Account study data remains a separately reviewed
+private schema; a browser check-in is not an assessment or mastery observation.
 
 See [docs/58](58_CANDIDATE_CATALOG_AND_VIDEO.md). Owner input stays immutable: 95 unique link records and ten aliases preserve historical IDs and held decisions. Prepared 0009 adds primary Engineering, Poem and explicit cover-free publication approval while retaining approved-cover FKs, private RLS and the separate fourteen-choice interest taxonomy. It is not applied; pending 0007/0008 must not be silently executed or skipped.
 

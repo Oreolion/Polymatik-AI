@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   readSaves,
   writeSaves,
@@ -10,7 +10,6 @@ import {
   legacyTopics,
   setResourceSaved,
 } from '../src/discover';
-import type { Topic } from '../src/discover';
 import type { ResourceCatalogState, WebResource } from '../src/catalog';
 import { useCatalogPages, useDeviceResources } from './use-catalog-pages';
 import ResourceArt from './resource-art';
@@ -27,13 +26,17 @@ import {
   MAX_COLLECTION_QUERY,
   resetCollectionFilters,
   restoreLegacySearch,
+  readFilterLocation,
+  filterLocationHref,
   type CollectionFilters,
 } from '../src/collection-context';
 import ResourceDetailView from './resource-detail-view';
 import ProfileView from './profile-view';
 import AccountEntry from './account-entry';
+const LearningJourney = lazy(() => import('./learning-journey'));
 import LibraryView from './library-view';
 import ForYouFeed from './for-you-feed';
+import CollectionFilterBar from './collection-filters';
 import ResourceStateView, {
   resourceStateTitles,
   type ResourceState,
@@ -121,6 +124,8 @@ function ResourceRow({
   featured,
   view,
   reason,
+  filters,
+  feedMode = 'all',
 }: {
   resource: WebResource;
   saved: boolean;
@@ -132,17 +137,23 @@ function ResourceRow({
   featured: boolean;
   view: View;
   reason?: string;
+  filters?: CollectionFilters;
+  feedMode?: 'all' | 'for-you';
 }) {
+  const detailParams = new URLSearchParams(
+    filters
+      ? filterLocationHref(view, filters, feedMode).split('?')[1]?.split('#')[0]
+      : '',
+  );
+  detailParams.set('from', view);
+  const detailHref = `/resource/${encodeURIComponent(resource.id)}?${detailParams}`;
   return (
     <article
       className={`resource ${featured ? 'resource-featured' : ''} ${('cover' in resource && resource.cover) || resource.kind === 'Video' ? 'resource-has-art' : ''}`}
       aria-labelledby={`title-${resource.id}`}
     >
       <div className="resource-body">
-        <ResourceArt
-          resource={resource}
-          detailHref={`/resource/${resource.id}?from=${view}`}
-        />
+        <ResourceArt resource={resource} detailHref={detailHref} />
         <div className="resource-source">
           <span>{resource.source}</span>
           <span className="source-dot" aria-hidden="true">
@@ -152,7 +163,7 @@ function ResourceRow({
         </div>
         {reason && <p className="resource-reason">{reason}</p>}
         <h3 id={`title-${resource.id}`}>
-          <a href={`/resource/${resource.id}?from=${view}`}>
+          <a href={detailHref}>
             {resource.title}
             <span className="title-arrow">
               <Icon name="arrow" />
@@ -228,7 +239,12 @@ export default function DiscoverClient({
   profilePage = false,
   accountLibraryPage = false,
   expandedCatalog = false,
+  learningPage = false,
+  learningPreview = false,
+  learningVideoAvailable = false,
+  learningStep,
   initialFeedMode = 'all',
+  initialFilters = { topic: 'All subjects', query: '' },
 }: {
   resource?: WebResource;
   resourceState?: ResourceState;
@@ -237,17 +253,25 @@ export default function DiscoverClient({
   profilePage?: boolean;
   accountLibraryPage?: boolean;
   expandedCatalog?: boolean;
+  learningPage?: boolean;
+  learningPreview?: boolean;
+  learningVideoAvailable?: boolean;
+  learningStep?: string;
   initialFeedMode?: 'all' | 'for-you';
+  initialFilters?: CollectionFilters;
 }) {
   const isResourcePage = Boolean(resource || resourceState);
-  const isStandalonePage = isResourcePage || profilePage || accountLibraryPage;
-  const pageTitle = accountLibraryPage
-    ? 'Library'
-    : profilePage
-      ? 'Profile'
-      : resourceState
-        ? resourceStateTitles[resourceState.status]
-        : resource?.title;
+  const isStandalonePage =
+    isResourcePage || profilePage || accountLibraryPage || learningPage;
+  const pageTitle = learningPage
+    ? 'Learn'
+    : accountLibraryPage
+      ? 'Library'
+      : profilePage
+        ? 'Profile'
+        : resourceState
+          ? resourceStateTitles[resourceState.status]
+          : resource?.title;
   const [view, setView] = useState<View>(
     returnTo === 'library' ? 'library' : 'discover',
   );
@@ -265,17 +289,12 @@ export default function DiscoverClient({
     else url.searchParams.delete('feed');
     window.history.replaceState(window.history.state, '', url);
   }
-  const [context, setContext] = useState(emptyCollectionContext);
+  const [context, setContext] = useState(() => ({
+    ...emptyCollectionContext(),
+    discover: initialFilters,
+  }));
   const [contextLoaded, setContextLoaded] = useState(false);
-  const { topic, query } = context[view];
-  function changeFilters(filters: Partial<CollectionFilters>) {
-    setContext((current) => ({
-      ...current,
-      [view]: { ...current[view], ...filters },
-    }));
-  }
-  const setTopic = (topic: Topic) => changeFilters({ topic });
-  const setQuery = (query: string) => changeFilters({ query });
+  const { topic, query, kind } = context[view];
   const [saved, setSaved] = useState<string[]>([]);
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [undo, setUndo] = useState<string | null>(null);
@@ -298,6 +317,8 @@ export default function DiscoverClient({
       !personalized,
     topic,
     query,
+    kind,
+    initialFilters,
   );
   const device = useDeviceResources(
     saved,
@@ -338,7 +359,16 @@ export default function DiscoverClient({
     loadSaves();
     if (!isStandalonePage) {
       try {
-        setContext(readCollectionContext(window.sessionStorage));
+        const restored = readCollectionContext(window.sessionStorage);
+        const location = collectionLocation(window.location.hash);
+        const explicit = readFilterLocation(
+          new URL(window.location.href).searchParams,
+        );
+        setContext(
+          explicit
+            ? { ...restored, [location?.view ?? 'discover']: explicit }
+            : restored,
+        );
       } catch {
         // Browser policy can block access to the storage property itself.
       }
@@ -370,6 +400,11 @@ export default function DiscoverClient({
         url.hash = 'discover';
         window.history.replaceState(window.history.state, '', url);
       } else {
+        const explicit = readFilterLocation(
+          new URL(window.location.href).searchParams,
+        );
+        if (explicit)
+          setContext((current) => ({ ...current, [location.view]: explicit }));
         setFeedMode(
           new URL(window.location.href).searchParams.get('feed') === 'for-you'
             ? 'for-you'
@@ -382,10 +417,12 @@ export default function DiscoverClient({
     // Read again if another tab changed saves; never overwrite unreadable data.
     const onStorage = () => loadSaves(true);
     window.addEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
     window.addEventListener('storage', onStorage);
     return () => {
       scheme.removeEventListener('change', onScheme);
       window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
       window.removeEventListener('storage', onStorage);
     };
   }, []);
@@ -398,6 +435,14 @@ export default function DiscoverClient({
       // Browsing still works when optional session storage is unavailable.
     }
   }, [context, contextLoaded, isStandalonePage]);
+
+  useEffect(() => {
+    if (!contextLoaded || isStandalonePage) return;
+    const next = filterLocationHref(view, context[view], feedMode);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (current !== next)
+      window.history.replaceState(window.history.state, '', next);
+  }, [context, contextLoaded, isStandalonePage, view, feedMode]);
 
   useEffect(() => {
     document.title = `${pageTitle ?? (view === 'library' ? 'Library' : 'Discover')} — Polymatik AI`;
@@ -481,6 +526,7 @@ export default function DiscoverClient({
       : activeCatalog,
     {
       topic,
+      ...(kind ? { kind } : {}),
       query: expandedCatalog && view !== 'library' ? '' : query,
       savedOnly: view === 'library',
       saved:
@@ -492,14 +538,13 @@ export default function DiscoverClient({
   );
   const collectionPending =
     view !== 'library' && activeCatalog.status !== 'ready';
-  const hasFilters = topic !== 'All subjects' || query.length > 0;
+  const hasFilters = topic !== 'All subjects' || !!kind || query.length > 0;
   const emptyCatalog =
     view !== 'library' &&
     activeCatalog.status === 'ready' &&
     activeCatalog.items.length === 0 &&
     !hasFilters &&
     (!expandedCatalog || pages.page === 1);
-  const queryInvalid = expandedCatalog && query.trim().length > 100;
   function removeUnresolved(id: string | readonly string[]) {
     const ids = typeof id === 'string' ? [id] : id;
     try {
@@ -516,7 +561,11 @@ export default function DiscoverClient({
   }
   const isDark = theme === 'dark' || (theme === 'system' && systemDark);
   const collectionHref = (next: View) =>
-    `${isStandalonePage ? '/' : ''}#${next}`;
+    filterLocationHref(
+      next,
+      context[next],
+      next === 'discover' ? feedMode : 'all',
+    );
   const storageFeedback = (
     <>
       {storageError && (
@@ -564,11 +613,19 @@ export default function DiscoverClient({
           <span className="nav-count">{ready ? saved.length : '—'}</span>
         )}
       </a>
-      <span className="nav-unavailable" aria-disabled="true">
-        <Icon name="learn" />
-        <span>Learn</span>
-        <small>Coming later</small>
-      </span>
+      {learningPreview ? (
+        <a href="/learn" aria-current={learningPage ? 'page' : undefined}>
+          <Icon name="learn" />
+          <span>Learn</span>
+          <small>Preview</small>
+        </a>
+      ) : (
+        <span className="nav-unavailable" aria-disabled="true">
+          <Icon name="learn" />
+          <span>Learn</span>
+          <small>Coming later</small>
+        </span>
+      )}
       <a href="/profile" aria-current={profilePage ? 'page' : undefined}>
         <Icon name="profile" />
         <span>Profile</span>
@@ -629,26 +686,30 @@ export default function DiscoverClient({
             <a
               aria-current="page"
               href={
-                accountLibraryPage
-                  ? '/library'
-                  : profilePage
-                    ? '/profile'
-                    : isResourcePage
-                      ? resourceState
-                        ? '#resource-state-title'
-                        : '#resource-detail-title'
-                      : `/#${view}`
+                learningPage
+                  ? '/learn'
+                  : accountLibraryPage
+                    ? '/library'
+                    : profilePage
+                      ? '/profile'
+                      : isResourcePage
+                        ? resourceState
+                          ? '#resource-state-title'
+                          : '#resource-detail-title'
+                        : `/#${view}`
               }
             >
-              {accountLibraryPage
-                ? 'Library'
-                : profilePage
-                  ? 'Profile'
-                  : isResourcePage
-                    ? 'Resource'
-                    : view === 'library'
-                      ? 'Library'
-                      : 'Discover'}
+              {learningPage
+                ? 'Learn'
+                : accountLibraryPage
+                  ? 'Library'
+                  : profilePage
+                    ? 'Profile'
+                    : isResourcePage
+                      ? 'Resource'
+                      : view === 'library'
+                        ? 'Library'
+                        : 'Discover'}
             </a>
           </nav>
           <div className="topbar-actions">
@@ -671,7 +732,16 @@ export default function DiscoverClient({
             undefined
           }
         >
-          {accountLibraryPage ? (
+          {learningPage ? (
+            <Suspense
+              fallback={<p role="status">Preparing the learning path…</p>}
+            >
+              <LearningJourney
+                catalogLessonAvailable={learningVideoAvailable}
+                {...(learningStep ? { initialStepId: learningStep } : {})}
+              />
+            </Suspense>
+          ) : accountLibraryPage ? (
             <LibraryView
               deviceIds={saved}
               storageReady={ready}
@@ -691,13 +761,34 @@ export default function DiscoverClient({
             </>
           ) : resourceState ? (
             <>
-              <ResourceStateView state={resourceState} returnTo={returnTo} />
+              <ResourceStateView
+                state={resourceState}
+                returnTo={returnTo}
+                returnHref={
+                  returnTo === 'account-library'
+                    ? '/library'
+                    : filterLocationHref(
+                        returnTo,
+                        initialFilters,
+                        initialFeedMode,
+                      )
+                }
+              />
               {storageFeedback}
             </>
           ) : resource ? (
             <ResourceDetailView
               resource={resource}
               returnTo={returnTo}
+              returnHref={
+                returnTo === 'account-library'
+                  ? '/library'
+                  : filterLocationHref(
+                      returnTo,
+                      initialFilters,
+                      initialFeedMode,
+                    )
+              }
               saved={saved.includes(resource.id)}
               ready={ready}
               accountSaving={expandedCatalog}
@@ -794,8 +885,27 @@ export default function DiscoverClient({
                       </button>
                     </div>
                   )}
+                  <CollectionFilterBar
+                    filters={context[view]}
+                    subjects={availableTopics}
+                    onChange={(filters) =>
+                      setContext((current) => ({ ...current, [view]: filters }))
+                    }
+                    onClear={clearFilters}
+                    searchRef={searchRef}
+                    disabled={!expandedCatalog && collectionPending}
+                    maxQuery={expandedCatalog ? 100 : MAX_COLLECTION_QUERY}
+                    scope={
+                      view === 'library'
+                        ? 'browser'
+                        : personalized
+                          ? 'selection'
+                          : 'collection'
+                    }
+                  />
                   {personalized ? (
                     <ForYouFeed
+                      filters={context[view]}
                       onExploreAll={() => switchFeed('all')}
                       feedback={storageFeedback}
                       renderItem={(item, index, controls) => (
@@ -811,6 +921,8 @@ export default function DiscoverClient({
                           ready={ready}
                           featured={index === 0}
                           view="discover"
+                          filters={context.discover}
+                          feedMode="for-you"
                           onSave={() =>
                             applySave({
                               id: item.resource.id,
@@ -826,71 +938,6 @@ export default function DiscoverClient({
                     />
                   ) : (
                     <>
-                      <form
-                        className="search-form"
-                        role="search"
-                        onSubmit={(e) => e.preventDefault()}
-                      >
-                        <Icon name="search" />
-                        <label className="sr-only" htmlFor="resource-search">
-                          {view === 'library'
-                            ? 'Search your device Library'
-                            : 'Search the collection'}
-                        </label>
-                        <input
-                          id="resource-search"
-                          ref={searchRef}
-                          type="search"
-                          name="query"
-                          autoComplete="off"
-                          maxLength={
-                            expandedCatalog ? 100 : MAX_COLLECTION_QUERY
-                          }
-                          disabled={!expandedCatalog && collectionPending}
-                          placeholder={
-                            view === 'library'
-                              ? 'Search saved resources…'
-                              : 'Search ideas, subjects, sources…'
-                          }
-                          value={query}
-                          onChange={(e) => setQuery(e.target.value)}
-                        />
-                        {query && (
-                          <button
-                            type="button"
-                            className="clear-search"
-                            onClick={() => {
-                              setQuery('');
-                              searchRef.current?.focus();
-                            }}
-                            aria-label="Clear search"
-                          >
-                            <Icon name="close" />
-                          </button>
-                        )}
-                      </form>
-                      {queryInvalid && (
-                        <p className="catalog-help" role="alert">
-                          Use 100 characters or fewer to search this collection.
-                        </p>
-                      )}
-                      <div
-                        className="topic-filters"
-                        role="group"
-                        aria-label="Filter by subject"
-                      >
-                        {availableTopics.map((value) => (
-                          <button
-                            key={value}
-                            type="button"
-                            aria-pressed={topic === value}
-                            disabled={!expandedCatalog && collectionPending}
-                            onClick={() => setTopic(value)}
-                          >
-                            {value}
-                          </button>
-                        ))}
-                      </div>
                       <div className="collection-summary">
                         <p
                           className="results-count"
@@ -910,11 +957,6 @@ export default function DiscoverClient({
                             aria-label="Collection controls"
                             role="group"
                           >
-                            {hasFilters && (
-                              <button type="button" onClick={clearFilters}>
-                                Clear filters
-                              </button>
-                            )}
                             {view !== 'library' && dismissed.length > 0 && (
                               <button type="button" onClick={restoreDismissed}>
                                 Show {dismissed.length} set aside
@@ -1021,6 +1063,7 @@ export default function DiscoverClient({
                             key={resource.id}
                             resource={resource}
                             view={view}
+                            filters={context[view]}
                             saved={
                               view === 'library' || saved.includes(resource.id)
                             }
@@ -1237,8 +1280,14 @@ export default function DiscoverClient({
                         disabled={!expandedCatalog && collectionPending}
                         onClick={() => {
                           switchFeed('all');
-                          setTopic(value);
-                          setQuery('');
+                          setContext((current) => ({
+                            ...current,
+                            [view]: {
+                              ...current[view],
+                              topic: value,
+                              query: '',
+                            },
+                          }));
                           headingRef.current?.focus();
                         }}
                       >

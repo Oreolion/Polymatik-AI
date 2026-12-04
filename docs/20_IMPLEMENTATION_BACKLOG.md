@@ -4,6 +4,63 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**4 December — discovery/video push checkpoint:** bundle the accepted catalog
+operator, format discovery, browser study workspace and locally gated Learn
+draft. The preview build now tests its actual isolated web artifact against a
+synthetic local API before deployment. Nine bounded smoke reads verify formats,
+video study SSR, unsigned denial and closed hosted Learn; terminal-page format
+validation has a regression fix. No new SQL, dependency, workflow or deployment.
+Results, remaining browser/editorial gates and copyable push commands: docs63.
+
+**4 December — M3-02a first path editorial preview:** owner continues docs60 and
+requests smaller clicked-resource banners. A five-step Mathematics-to-Physics
+draft has shared versioned contracts, linked primary readings, original practice
+checks, deterministic secant illustration, reversible states and optional browser
+progress. Server-only exact preview flag enables `/learn`/navigation; public
+default remains404/no curriculum publication. Only the ignored local flag changes.
+Detail-art alone is capped560×280. No API/SQL/provider/ranking change. Coverage,
+human-review packet, commands and acceptance: docs24/62. Human editorial review,
+rendered workflow and future private account persistence are not closed by tests.
+
+**3 December — ordered candidate rollout and learning experience plan:** owner
+authorizes persistent empty 0007/0008 before 0009/publication, isolated child
+before shared development. The new explicit operator passes 359 root tests,
+root types, ESLint and affected formatting. Agent child attempt fails before
+database access at NEON_CLI_NOT_CACHED; no committed migration/import. Owner
+normal-terminal child receipt now succeeds with committed 0007/0008/0009,
+95 inserted, public149, restricted login and private preservation verified,
+ten aliases/three held overlaps and empty evidence. Child gate is closed; do not
+repeat it or the old rollback-only probe. Owner shared-development receipt now
+also succeeds on br-noisy-poetry-zaka8dav with the same plan/public149/private
+preservation and restricted-login proof. Both ordered SQL gates close; no repeat.
+
+**M1-05a — complete content-format discovery flow:** owner directs implementation
+of docs60. Local selectors/search combine before public and private pagination,
+with explicit For you scope, old-session compatibility, validated share/return
+URLs and optional bounded public page restoration. Browser saves filter only
+their resolved saved resources. Six focused and root365 tests pass; root/web
+types, lint/format and final web build pass; actual API/built-web workerd26/26
+pass. First compatibility failures are corrected without weakening assertions.
+No DB,
+classification, account-Library API or ranker change. Browser host unavailable;
+rendered mobile/keyboard/themes and live signed-in walkthrough remain open.
+
+**M1-05b — video study workspace:** local notebook and ordered Watch later use
+the existing provider/catalog. Browser storage is explicit and separate from
+accounts; manual timestamps and independent Watched/Practiced flags do not claim
+automatic playback or mastery. Bounded validation, stale-revision refusal,
+download/retry/deletion and source fallback are implemented. Tests and open
+rendered gates are recorded in docs24; account schema design is in
+[docs61](61_VIDEO_LEARNING_WORKSPACE.md), with no migration authority implied.
+
+Owner additionally requests excellent UI/UX, beginner polymathic learning,
+seamless videos, format filters, adaptive progression, a personal idea graph and
+adaptive diagrams. The inspected, source-linked [experience plan](60_POLYMATH_LEARNING_AND_EXPERIENCE_PLAN.md)
+orders coherent deliverables under M1/M2/M3: complete filter UX, video workspace,
+one reviewed beginner path, explicit adaptation, then sourced graph/diagrams.
+These are planned and do not close unfinished live SQL, playback or research gates.
+Continue one acceptance-testable ticket at a time within those checkpoints.
+
 **1 December — M2-01f isolated Python writer accepted by owner:** corrected
 fixed-child editor rehearsal succeeds with 0007/0008, editor_verified=true,
 rollback and source/private preservation confirmed. No committed migration,
@@ -614,7 +671,10 @@ are updated together. Root 349/349, built API/web 26/26, affected types, ESLint 
 web build pass. No DB migration or deployment; rendered acceptance remains open.
 Evidence and final supplementary-check limitation: docs24/58.
 
-Next: resolve the persistent 0007/0008 dependency decision in
-[docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md), then prepare/test the guarded
-ordered development operator. Current child catalog rehearsal is accepted;
-restricted product login, reader LOGIN/pilot and rendered/hosted gates remain open.
+Both ordered development rollouts in
+[docs59](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md) are now owner-verified;
+do not repeat them. The permanent operator is locally prepared/tested and
+owner-verified through actual restricted logins on both targets;
+the old rollback-only child catalog rehearsal is accepted;
+restricted product-login verification is accepted on both development targets.
+Reader LOGIN/pilot and rendered/hosted gates remain open.

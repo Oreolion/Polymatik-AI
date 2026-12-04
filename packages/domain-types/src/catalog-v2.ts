@@ -305,6 +305,8 @@ export function isCatalogPageForQuery(
   query: CatalogQuery,
 ): value is CatalogPage {
   if (!isCatalogPage(value) || value.items.length > query.limit) return false;
+  if (query.kind && value.items.some((item) => item.kind !== query.kind))
+    return false;
   if (value.next_cursor === null) return true;
   const token = decode(value.next_cursor);
   return (

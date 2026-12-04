@@ -183,12 +183,20 @@ then reload `http://127.0.0.1:5192/`. The running server's old bundle is not reb
 by changing the harness source. No app, provider, database or dependency changes
 are needed for this correction.
 
-Next: review the [ordered persistent-schema scope](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).
-The child catalog rehearsal is now accepted from the owner's receipt. After the
-dependency decision,
-prepare an atomic/idempotent development publication with actual restricted-login
-catalog/Library/interests verification. Preserve the 54 public resources and all
-private data until that operation is explicitly ready. No destructive rollback:
+Next: complete the [ordered development rollout](59_CATALOG_DEVELOPMENT_ROLLOUT_REVIEW.md).
+The old rollback-only catalog rehearsal is accepted. The owner subsequently
+authorizes persistent empty 0007/0008 followed by 0009 and candidate publication
+on the fixed child, then shared development. The new atomic/idempotent operator
+passes local checks. The agent attempt stopped at CLI discovery, but the owner
+now reports a successful permanent child operation: 95 inserted, 149 public,
+actual restricted login and private preservation verified; ten aliases/three
+held overlaps preserved, evidence empty, no reader LOGIN or deployment.
+Owner shared-development execution now also passes with the exact same plan,
+95 inserted/public149, restricted login and private preservation, ten aliases/
+three held overlaps, evidence empty and no reader LOGIN/deployment. Both ordered
+SQL gates are closed; do not repeat either rollout. Rendered/hosted acceptance
+remains separate. The [experience plan](60_POLYMATH_LEARNING_AND_EXPERIENCE_PLAN.md)
+sets out the subsequent format/video/learning progression. No destructive rollback:
 hide only newly published candidate IDs if a later accepted rollout needs reversal;
 never delete saves, aliases or historical content or shrink validated taxonomy.
 

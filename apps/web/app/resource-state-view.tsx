@@ -18,9 +18,11 @@ export const resourceStateTitles = {
 export default function ResourceStateView({
   state,
   returnTo,
+  returnHref,
 }: {
   state: ResourceState;
   returnTo: CollectionView;
+  returnHref?: string;
 }) {
   const destination =
     returnTo === 'account-library'
@@ -64,7 +66,10 @@ export default function ResourceStateView({
             Try again
           </button>
         )}
-        <a className="detail-save" href={resourceReturnHref(returnTo)}>
+        <a
+          className="detail-save"
+          href={returnHref ?? resourceReturnHref(returnTo)}
+        >
           Back to {destination}
         </a>
       </nav>

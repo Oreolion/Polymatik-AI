@@ -541,6 +541,75 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
   }
 });
 
+test('Learn stays unpublished by default and a server-enabled draft renders source-backed activities without account data', async () => {
+  assert.equal(
+    (await fetch(new URL('/learn?LEARNING_PATH_PREVIEW=draft-v1', base)))
+      .status,
+    404,
+  );
+  const api = await startExpandedCatalog();
+  const video = api.items[4];
+  assert.ok(video);
+  video.id = 'math-calculus';
+  video.cover = null;
+  api.setAvailable(false);
+  let preview;
+  try {
+    preview = await startWebWorker(api.origin, {
+      LEARNING_PATH_PREVIEW: 'draft-v1',
+      PRODUCT_CATALOG_VERSION: 'v2',
+    });
+    const response = await fetch(`${preview.origin}/learn`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    for (const label of [
+      'From a rule to a moving world',
+      'human curriculum review pending',
+      'Follow the source',
+      'A small check, not a score',
+      'Keep progress in this browser',
+      'Mathematics',
+      'Physics',
+    ])
+      assert.ok(html.includes(label), label);
+    assert.match(html, /name="robots"[^>]*content="[^"]*noindex/);
+    assert.ok(
+      html.includes(
+        'openstax.org/books/precalculus-2e/pages/1-1-functions-and-function-notation',
+      ),
+    );
+    assert.ok(!html.includes('<iframe'));
+    assert.ok(!html.includes('alice@example.test'));
+    const unavailable = await (
+      await fetch(`${preview.origin}/learn?step=accumulation`)
+    ).text();
+    assert.ok(unavailable.includes('catalog video is unavailable'));
+    api.setAvailable(true);
+    const source = await fetch(`${api.origin}/v2/resources/math-calculus`);
+    assert.equal(
+      source.status,
+      200,
+      'the synthetic catalog lesson is independently valid',
+    );
+    const available = await (
+      await fetch(`${preview.origin}/learn?step=accumulation`)
+    ).text();
+    assert.ok(
+      available.includes('href="/resource/math-calculus?from=discover"'),
+    );
+    const home = await (await fetch(`${preview.origin}/`)).text();
+    assert.ok(home.includes('href="/learn"'));
+    const diagram = await (
+      await fetch(`${preview.origin}/learn?step=smaller-windows`)
+    ).text();
+    assert.ok(diagram.includes('Same curve, smaller window'));
+    assert.ok(diagram.includes('Limiting rate'));
+  } finally {
+    await preview?.stop();
+    await api.stop();
+  }
+});
+
 test('expanded web SSR and same-origin pages use the browse taxonomy, canonical detail and bounded independent reads', async () => {
   const api = await startExpandedCatalog();
   /** @type {{port:number;stop:()=>Promise<void>}|undefined} */
@@ -589,6 +658,35 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
       assert.ok(html.includes(text), text);
     assert.ok(html.includes('Fixture learning resource 9'));
     assert.ok(!html.includes('Fixture learning resource 10'));
+    const videoHtml = await (
+      await fetch(`${origin}/?kind=Video`, {
+        signal: AbortSignal.timeout(10000),
+      })
+    ).text();
+    assert.ok(videoHtml.includes('Fixture learning resource 4'));
+    assert.ok(!videoHtml.includes('Fixture learning resource 0'));
+    assert.match(videoHtml, /value="Video" selected/);
+    assert.ok(videoHtml.includes('Filter by content type'));
+    const intersectionHtml = await (
+      await fetch(`${origin}/?subject=Computing&kind=Article`)
+    ).text();
+    assert.ok(intersectionHtml.includes('Fixture learning resource 2'));
+    assert.ok(intersectionHtml.includes('Fixture learning resource 9'));
+    assert.ok(!intersectionHtml.includes('Fixture learning resource 4'));
+    const contextualDetail = await (
+      await fetch(
+        `${origin}/resource/fixture-4?from=discover&kind=Video&feed=for-you&q=`,
+      )
+    ).text();
+    const backLinks = [...contextualDetail.matchAll(/href="([^"]+)"/g)].map(
+      (match) => match[1]?.replaceAll('&amp;', '&'),
+    );
+    assert.ok(
+      backLinks.some(
+        (href) => href === '/?kind=Video&q=&feed=for-you#discover',
+      ),
+      'resource back link preserves validated format and selection scope',
+    );
     for (const region of [
       html.match(/aria-label="Filter by subject"[\s\S]*?<\/div>/)?.[0],
       html.match(/class="subject-index"[\s\S]*?<\/div>/)?.[0],
@@ -696,6 +794,23 @@ test('expanded web SSR and same-origin pages use the browse taxonomy, canonical 
       const videoHtml = await video.text();
       assert.ok(videoHtml.replace(/<[^>]*>/g, '').includes(action));
       assert.ok(videoHtml.includes('PAUSE &amp; CONSIDER'));
+      for (const label of [
+        'Your lesson notes',
+        'Keep notes in this browser',
+        'Download notes',
+        'Manual timestamp',
+        'Watch later',
+        'Add this lesson',
+        'I watched this lesson',
+        'I tried an exercise or explanation',
+      ])
+        assert.ok(videoHtml.includes(label), label);
+      assert.ok(videoHtml.includes('Anyone using this browser'));
+      assert.match(videoHtml, /<textarea[^>]*disabled/);
+      assert.ok(
+        !videoHtml.includes('youtube.com/iframe_api'),
+        'no player SDK is loaded at render',
+      );
       assert.ok(
         videoHtml.replace(/<[^>]*>/g, '').includes('Back to browser saves'),
       );

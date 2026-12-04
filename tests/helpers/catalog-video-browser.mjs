@@ -13,6 +13,10 @@ const webRequire = createRequire(
 );
 const { build } = await import(pathToFileURL(webRequire.resolve('vite')).href);
 const tailwind = webRequire('@tailwindcss/postcss');
+const portArgument = process.argv.find((value) => value.startsWith('--port='));
+const port = portArgument ? Number(portArgument.slice(7)) : 5192;
+if (!Number.isInteger(port) || port < 1024 || port > 65535)
+  throw new TypeError('Use --port= followed by an integer from 1024 to 65535.');
 await mkdir('.cache', { recursive: true });
 const directory = await mkdtemp(resolve('.cache/catalog-video-'));
 const videos = (await readCandidatePlan()).new_entries.filter(
@@ -34,7 +38,7 @@ import ResourceArt from ${JSON.stringify(art)};
 import ${JSON.stringify(css)};
 const videos=${JSON.stringify(videos)};
 function Preview(){
- const [id,setId]=useState(videos[0].id),[saved,setSaved]=useState(false);
+ const [id,setId]=useState(videos.find(v=>v.id===globalThis.location?.pathname?.split('/').pop())?.id??videos[0].id),[saved,setSaved]=useState(false);
  const r=videos.find(r=>r.id===id);
  return <main style={{maxWidth:1000,margin:'0 auto',padding:'32px 24px'}}>
   <p className="eyebrow">LOCAL CATALOG / VIDEO PREVIEW · NO DATABASE WRITES</p>
@@ -100,7 +104,26 @@ if (process.argv.includes('--build-only'))
 else
   createServer(async (req, res) => {
     const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
-    if (!['/', '/ui.js', '/style.css'].includes(path)) {
+    const apiId = path.startsWith('/api/catalog/')
+      ? path.slice('/api/catalog/'.length)
+      : null;
+    if (apiId !== null) {
+      const resource = videos.find((video) => video.id === apiId);
+      res.writeHead(resource ? 200 : 404, {
+        'content-type': 'application/json',
+        'cache-control': 'no-store',
+      });
+      res.end(
+        JSON.stringify(
+          resource ? { status: 'ready', resource } : { status: 'not-found' },
+        ),
+      );
+      return;
+    }
+    const detail =
+      path.startsWith('/resource/') &&
+      videos.some((video) => path === `/resource/${video.id}`);
+    if (!['/', '/ui.js', '/style.css'].includes(path) && !detail) {
       res.writeHead(404);
       res.end();
       return;
@@ -108,19 +131,19 @@ else
     res.setHeader('cache-control', 'no-store');
     res.setHeader(
       'content-type',
-      path === '/'
+      path === '/' || detail
         ? 'text/html; charset=utf-8'
         : path === '/ui.js'
           ? 'text/javascript'
           : 'text/css',
     );
     res.end(
-      path === '/'
+      path === '/' || detail
         ? html
         : await readFile(resolve(directory, 'dist', path.slice(1))),
     );
-  }).listen(5192, '127.0.0.1', () =>
+  }).listen(port, '127.0.0.1', () =>
     console.log(
-      'Catalog video preview: http://127.0.0.1:5192/ — local metadata only. Ctrl+C to stop.',
+      `Catalog video preview: http://127.0.0.1:${port}/ — local metadata only. Ctrl+C to stop.`,
     ),
   );

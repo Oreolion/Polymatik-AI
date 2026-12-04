@@ -32,6 +32,7 @@ export default function ResourceDetailView({
   onSave,
   feedback,
   accountSaving = false,
+  returnHref,
 }: {
   resource: WebResource;
   returnTo: CollectionView;
@@ -40,6 +41,7 @@ export default function ResourceDetailView({
   onSave: () => void;
   feedback: ReactNode;
   accountSaving?: boolean;
+  returnHref?: string;
 }) {
   const destination =
     returnTo === 'account-library'
@@ -52,7 +54,10 @@ export default function ResourceDetailView({
       className="resource-detail"
       aria-labelledby="resource-detail-title"
     >
-      <a className="detail-back" href={resourceReturnHref(returnTo)}>
+      <a
+        className="detail-back"
+        href={returnHref ?? resourceReturnHref(returnTo)}
+      >
         <span aria-hidden="true">←</span> Back to {destination}
       </a>
       <header className="detail-header">
@@ -162,7 +167,7 @@ export default function ResourceDetailView({
         </p>
         <p>
           {resource.kind === 'Video'
-            ? 'Video playback stays with its hosting provider. Saves do not record watch history or completion.'
+            ? 'Video playback stays with its hosting provider. Optional lesson notes and check-ins are browser-only; saves do not record playback.'
             : 'This page contains resource metadata, not the original work or a personalized recommendation.'}
         </p>
       </footer>

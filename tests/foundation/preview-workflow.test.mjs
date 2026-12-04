@@ -7,6 +7,8 @@ import { resources } from '../../packages/domain-types/src/discovery-preview.ts'
 import {
   catalogSubjects,
   encodeCatalogCursor,
+  isCatalogPageForQuery,
+  catalogQuery,
 } from '../../packages/domain-types/src/catalog-v2.ts';
 
 const require = createRequire(import.meta.url);
@@ -52,7 +54,7 @@ test('only a checked master push can deploy the isolated Cloudflare development 
     if (step.uses) assert.match(step.uses, /@[a-f0-9]{40}$/);
 });
 
-/** @param {Record<string, () => Response>} [overrides] */
+/** @param {Record<string, (url:URL) => Response>} [overrides] */
 function previewTransport(overrides = {}) {
   /** @type {string[]} */
   const paths = [];
@@ -72,7 +74,13 @@ function previewTransport(overrides = {}) {
     assert.equal(new Headers(options?.headers).get('authorization'), null);
     paths.push(url.pathname);
     const override = overrides[url.pathname];
-    if (override) return override();
+    if (override) return override(url);
+    if (url.pathname === '/learn')
+      return new Response('Not found', { status: 404 });
+    if (url.pathname === '/resource/video-0')
+      return new Response(
+        '<h1>Video &amp; source</h1><h2>Your lesson notes</h2><h3>Watch later</h3>',
+      );
     if (url.pathname === '/v1/health')
       return Response.json({ status: 'ok', service: 'polymatik-api' });
     if (url.pathname === '/v1/resources')
@@ -90,7 +98,7 @@ function previewTransport(overrides = {}) {
   return { paths, transport };
 }
 
-test('preview smoke uses six bounded credential-free reads and includes unsigned denial', async () => {
+test('preview smoke uses bounded credential-free reads, unsigned denial and a closed Learn route', async () => {
   const f = previewTransport();
   await smokePreview(f.transport);
   assert.deepEqual(f.paths, [
@@ -100,10 +108,12 @@ test('preview smoke uses six bounded credential-free reads and includes unsigned
     '/resource/atoms',
     '/v1/me',
     '/api/account/me',
+    '/learn',
   ]);
 });
 
-test('expanded preview smoke requires a real first v2 page and all seven web subjects', async () => {
+/** @param {Record<string,(url:URL)=>Response>} [overrides] */
+function expandedFixture(overrides = {}) {
   const next = encodeCatalogCursor(
     { sort_order: 4, id: 'new-chapter' },
     { subject: null, kind: null, q: null, limit: 5, after: null },
@@ -131,21 +141,99 @@ test('expanded preview smoke requires a real first v2 page and all seven web sub
           }
         : null,
   }));
+  const videoItems = Array.from({ length: 10 }, (_, index) => ({
+    ...resources[0],
+    id: `video-${index}`,
+    title: index === 0 ? 'Video & source' : `Video ${index}`,
+    kind: 'Video',
+    secondary_subjects: [],
+    cover: null,
+  }));
   const f = previewTransport({
-    '/v2/resources': () => Response.json({ items, next_cursor: next }),
+    '/v2/resources': (url) =>
+      Response.json(
+        url.searchParams.get('kind') === 'Video'
+          ? { items: videoItems, next_cursor: null }
+          : { items, next_cursor: next },
+      ),
     '/': () =>
       new Response(
-        `Polymatik AI ${items.map((i) => i.title).join(' ')} ${catalogSubjects.join(' ')}`,
+        `Polymatik AI ${items.map((i) => i.title).join(' ')} ${catalogSubjects.join(' ')} <select aria-label="Filter by content type"><option value="Video">Videos</option></select>`,
       ),
+    ...overrides,
   });
+  return { ...f, items, videoItems, next };
+}
+
+test('expanded preview smoke verifies format discovery, videos, closed Learn and the complete browse taxonomy', async () => {
+  const f = expandedFixture();
   await smokePreview(f.transport, () => {}, 'v2');
   assert.equal(f.paths[1], '/v2/resources');
-  const missingSubjects = previewTransport({
-    '/v2/resources': () => Response.json({ items, next_cursor: next }),
+  assert.deepEqual(f.paths.slice(-3), [
+    '/learn',
+    '/v2/resources',
+    '/resource/video-0',
+  ]);
+  const missingSubjects = expandedFixture({
     '/': () =>
-      new Response(`Polymatik AI ${items.map((i) => i.title).join(' ')}`),
+      new Response(`Polymatik AI ${f.items.map((i) => i.title).join(' ')}`),
   });
   await assert.rejects(smokePreview(missingSubjects.transport, () => {}, 'v2'));
+});
+
+test('a terminal catalog page must still match the requested format without a continuation cursor', () => {
+  const page = expandedFixture();
+  const query = catalogQuery(new URLSearchParams('kind=Video&limit=10'));
+  assert.equal(
+    isCatalogPageForQuery({ items: page.videoItems, next_cursor: null }, query),
+    true,
+  );
+  assert.equal(
+    isCatalogPageForQuery(
+      {
+        items: page.videoItems.map((item) => ({ ...item, kind: 'Article' })),
+        next_cursor: null,
+      },
+      query,
+    ),
+    false,
+  );
+});
+
+test('expanded checkpoint refuses an open draft, wrong-kind video response, missing filters or a mounted pre-intent iframe', async () => {
+  const valid = expandedFixture();
+  for (const overrides of [
+    { '/learn': () => new Response('Editorial preview') },
+    {
+      '/v2/resources': (/** @type {URL} */ url) =>
+        Response.json(
+          url.searchParams.has('kind')
+            ? {
+                items: valid.videoItems.map((item) => ({
+                  ...item,
+                  kind: 'Article',
+                })),
+                next_cursor: null,
+              }
+            : { items: valid.items, next_cursor: valid.next },
+        ),
+    },
+    {
+      '/resource/video-0': () =>
+        new Response(
+          '<h1>Video &amp; source</h1>Your lesson notes Watch later <iframe src="https://unexpected.test"></iframe>',
+        ),
+    },
+    {
+      '/': () =>
+        new Response(
+          `Polymatik AI ${valid.items.map((item) => item.title).join(' ')} ${catalogSubjects.join(' ')}`,
+        ),
+    },
+  ])
+    await assert.rejects(
+      smokePreview(expandedFixture(overrides).transport, () => {}, 'v2'),
+    );
 });
 
 test('preview smoke fails on catalog corruption, redirects, oversized HTML or unsigned access', async () => {
