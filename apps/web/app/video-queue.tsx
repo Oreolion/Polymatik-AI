@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import ActionIcon from './action-icon';
 import type { WebResource } from '../src/catalog';
 import { resolveDeviceResources } from '../src/catalog-browser';
 import {
@@ -180,7 +181,7 @@ export default function VideoQueue({
                         aria-label={`Move ${title} earlier`}
                         onClick={() => change(id, 'up')}
                       >
-                        ↑
+                        <ActionIcon name="up" />
                       </button>
                       <button
                         type="button"
@@ -188,13 +189,14 @@ export default function VideoQueue({
                         aria-label={`Move ${title} later`}
                         onClick={() => change(id, 'down')}
                       >
-                        ↓
+                        <ActionIcon name="down" />
                       </button>
                       <button
                         type="button"
                         aria-label={`Remove ${title} from Watch later`}
                         onClick={() => change(id, 'remove')}
                       >
+                        <ActionIcon name="close" />
                         Remove
                       </button>
                     </div>
@@ -209,6 +211,7 @@ export default function VideoQueue({
               className="detail-save"
               onClick={() => setRevision((v) => v + 1)}
             >
+              <ActionIcon name="retry" />
               Retry titles / storage
             </button>
             {(queue.length > 0 || !ready) && (

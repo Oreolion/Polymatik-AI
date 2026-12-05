@@ -27,6 +27,10 @@ const component = resolve('apps/web/app/resource-video.tsx').replaceAll(
   '/',
 );
 const art = resolve('apps/web/app/resource-art.tsx').replaceAll('\\', '/');
+const google = resolve('apps/web/app/google-sign-in-button.tsx').replaceAll(
+  '\\',
+  '/',
+);
 const css = resolve('apps/web/app/globals.css').replaceAll('\\', '/');
 await writeFile(
   resolve(directory, 'main.tsx'),
@@ -35,17 +39,28 @@ import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ResourceVideo from ${JSON.stringify(component)};
 import ResourceArt from ${JSON.stringify(art)};
+import GoogleSignInButton from ${JSON.stringify(google)};
 import ${JSON.stringify(css)};
 const videos=${JSON.stringify(videos)};
 function Preview(){
- const [id,setId]=useState(videos.find(v=>v.id===globalThis.location?.pathname?.split('/').pop())?.id??videos[0].id),[saved,setSaved]=useState(false);
+ const [id,setId]=useState(videos.find(v=>v.id===globalThis.location?.pathname?.split('/').pop())?.id??videos[0].id),[saved,setSaved]=useState(false),[notice,setNotice]=useState('');
  const r=videos.find(r=>r.id===id);
  return <main style={{maxWidth:1000,margin:'0 auto',padding:'32px 24px'}}>
   <p className="eyebrow">LOCAL CATALOG / VIDEO PREVIEW · NO DATABASE WRITES</p>
   <nav style={{display:'flex',gap:16,flexWrap:'wrap',margin:'24px 0'}}>
-   <button onClick={()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'}>Switch light / dark</button>
+   <button className="detail-save" onClick={()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'}>Switch light / dark</button>
    <label>Lesson <select value={id} onChange={e=>{setId(e.target.value);setSaved(false);}}>{videos.map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label>
   </nav>
+  <section className="profile-section" aria-label="Local action review">
+   <h2>Comfortable controls, everywhere.</h2>
+   <p>No account or sign-in requests run in this fixture. Check focus, wrapping and light/dark at narrow widths.</p>
+   <div className="detail-actions">
+    <GoogleSignInButton onClick={()=>setNotice('Preview only. No Google request was made.')} />
+    <button className="detail-primary" onClick={()=>setNotice('Preview action confirmed.')}>Save choices</button>
+    <button className="detail-save" disabled>Unavailable action</button>
+   </div>
+   <p role="status">{notice}</p>
+  </section>
   <p className="eyebrow">{r.topic} / VIDEO</p>
   <h1 style={{fontFamily:'var(--serif)',fontSize:'clamp(2rem,5vw,3.5rem)',margin:'16px 0'}}>{r.title}</h1>
   <p style={{color:'var(--muted)',lineHeight:1.7}}>{r.description}</p>
@@ -104,6 +119,22 @@ if (process.argv.includes('--build-only'))
 else
   createServer(async (req, res) => {
     const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
+    if (path === '/brand/google-g.png') {
+      try {
+        const bytes = await readFile(
+          resolve('apps/web/public/brand/google-g.png'),
+        );
+        res.writeHead(200, {
+          'content-type': 'image/png',
+          'cache-control': 'no-store',
+        });
+        res.end(bytes);
+      } catch {
+        res.writeHead(404);
+        res.end();
+      }
+      return;
+    }
     const apiId = path.startsWith('/api/catalog/')
       ? path.slice('/api/catalog/'.length)
       : null;

@@ -84,6 +84,12 @@ enabled for review. Human curriculum review and rendered acceptance remain open.
 Resource detail illustrations are now capped at 560px wide / 280px high; feed
 thumbnail and video-player sizing are unchanged.
 
+The [web control refinement](docs/64_CONTROL_AND_ICON_REFINEMENT.md) gives shared
+actions consistent padding and wrapping on every screen, local action glyphs,
+and the current Google sign-in mark on both account entry points. Touch targets
+remain at least 44px; the primary action style uses 48px. These updates are local;
+rendered desktop/mobile and hosted acceptance remain open.
+
 For you prioritizes explicitly selected interests and offers a varied start when
 choices are skipped or unmatched. It ranks at most 100 reviewed candidates;
 **Explore all** remains the complete catalog, with visit-only dismissal controls.

@@ -4,6 +4,14 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**4 December — web control finish:** owner requests consistent padding, better
+button design and appropriate icons across the app. Shared actions now work
+outside a parent wrapper, compact controls have comfortable targets/wrapping,
+and local SVGs plus the current owner-downloaded Google mark identify actions.
+This is a presentation refinement of existing web journeys; native remains
+parked. No auth handler/API/SQL change. Regression/build evidence and open visual
+review: docs24/64. It does not accept prior curriculum or playback gates.
+
 **4 December — discovery/video push checkpoint:** bundle the accepted catalog
 operator, format discovery, browser study workspace and locally gated Learn
 draft. The preview build now tests its actual isolated web artifact against a

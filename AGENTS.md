@@ -53,6 +53,18 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 4 December 2026
+- **Web controls and icon finish:** baseline52f813d; owner prompt preserved. Fix
+  standalone primary/secondary geometry, quiet controls, responsive action rows,
+  disabled/busy states and decorative action glyphs. Sign-in/Profile share a
+  Google control using the owner-downloaded official gradient mark, verified
+  locally and served without third-party image requests. Root381/381 serial,
+  built API/web28/28, root/web types, final web build, fixture preflight and
+  repository lint/format pass; final focused UI9/9.
+  Default-parallel test run stalled and was stopped; cause unconfirmed, unchanged
+  assertions/deadlines pass serially. Computer Use helpers fail with Windows3;
+  rendered/theme/keyboard/real sign-in review remains open. No SQL/provider,
+  dependency, ranking, deployment or Git write. Docs24/64 contain exact evidence,
+  asset provenance and local review command; exclude owner prompt from staging.
 - **Preview CI smoke follow-up:** checkpoint is committed as f426b96. Owner CI
   reports homepage200/INVALID_RESPONSE; normal-terminal rerun then passes all nine
   hosted checks without app/config changes. Cause is unconfirmed, not a proven

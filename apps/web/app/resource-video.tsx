@@ -4,6 +4,7 @@ import type { WebResource } from '../src/catalog';
 import { videoEmbed } from '../src/video';
 import VideoNotebook from './video-notebook';
 import VideoQueue from './video-queue';
+import ActionIcon from './action-icon';
 
 export default function ResourceVideo({ resource }: { resource: WebResource }) {
   const [opened, setOpened] = useState(false);
@@ -56,6 +57,7 @@ export default function ResourceVideo({ resource }: { resource: WebResource }) {
                     className="detail-primary"
                     onClick={() => setOpened(true)}
                   >
+                    <ActionIcon name="play" />
                     Load YouTube player
                   </button>
                 ) : (

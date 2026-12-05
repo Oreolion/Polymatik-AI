@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { beginGoogleSignIn } from '../../src/auth-entry';
 import { useManagedClient, type AuthClient } from '../use-managed-client';
+import GoogleSignInButton from '../google-sign-in-button';
 
 export default function SignInView() {
   const { client, loadFailed } = useManagedClient();
@@ -95,14 +96,7 @@ function ConnectedSignIn({ client }: { client: AuthClient }) {
           We couldn’t confirm an existing session. You can try signing in again.
         </p>
       )}
-      <button
-        className="detail-primary"
-        type="button"
-        onClick={signIn}
-        disabled={busy}
-      >
-        {busy ? 'Opening Google…' : 'Continue with Google'}
-      </button>
+      <GoogleSignInButton onClick={signIn} busy={busy} />
       {busy && <p role="status">Connecting to Google…</p>}
       {error && (
         <p className="profile-error" role="alert">

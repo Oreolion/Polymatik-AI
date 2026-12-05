@@ -6,6 +6,7 @@ import ResourceArt from './resource-art';
 import ResourceVideo from './resource-video';
 import ResourceAccountSave from './resource-account-save';
 import ResourceResearch from './resource-research';
+import ActionIcon from './action-icon';
 import type { CollectionView } from '../src/resource-navigation';
 import { resourceReturnHref } from '../src/resource-navigation';
 
@@ -75,7 +76,7 @@ export default function ResourceDetailView({
         <div className="detail-actions">
           {resource.kind === 'Video' && (
             <a className="detail-primary" href="#resource-video">
-              Watch this lesson <span aria-hidden="true">↓</span>
+              <ActionIcon name="play" /> Watch this lesson
             </a>
           )}
           <a
@@ -84,7 +85,7 @@ export default function ResourceDetailView({
             }
             href={resource.url}
           >
-            Open source <span aria-hidden="true">↗</span>
+            Open source <ActionIcon name="external" />
           </a>
           <button
             type="button"
@@ -94,6 +95,7 @@ export default function ResourceDetailView({
             onClick={onSave}
             aria-label={`${saved ? 'Remove' : 'Save'} ${resource.title}${saved ? ' from device Library' : ' to device Library'}`}
           >
+            <ActionIcon name={saved ? 'check' : 'save'} />
             {saved ? 'Saved in this browser' : 'Save in this browser'}
           </button>
         </div>

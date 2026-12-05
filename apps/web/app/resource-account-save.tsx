@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import { AccountLibraryError } from '../src/account-library';
 import { saveResourceToAccount } from '../src/resource-account-save';
+import ActionIcon from './action-icon';
 
 export default function ResourceAccountSave({ id }: { id: string }) {
   const { client, loadFailed } = useManagedClient();
@@ -83,6 +84,11 @@ function SaveControl({ id, accountId }: { id: string; accountId: string }) {
         disabled={['saving', 'saved', 'account'].includes(status)}
         onClick={() => void save()}
       >
+        <ActionIcon
+          name={
+            status === 'saved' ? 'check' : status === 'error' ? 'retry' : 'save'
+          }
+        />
         {status === 'saving'
           ? 'Saving to account…'
           : status === 'saved'

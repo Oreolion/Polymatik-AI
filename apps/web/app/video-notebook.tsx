@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import ActionIcon from './action-icon';
 import {
   manualTimestamp,
   readStudy,
@@ -259,6 +260,7 @@ export default function VideoNotebook({ resource }: { resource: WebResource }) {
           disabled={!ready}
           onClick={download}
         >
+          <ActionIcon name="download" />
           Download notes
         </button>
         {conflict && (

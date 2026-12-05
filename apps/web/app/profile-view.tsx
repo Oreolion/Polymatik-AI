@@ -6,6 +6,8 @@ import { beginGoogleSignIn } from '../src/auth-entry';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
 import AccountInterests from './account-interests';
+import GoogleSignInButton from './google-sign-in-button';
+import ActionIcon from './action-icon';
 
 type Appearance = 'system' | 'light' | 'dark';
 
@@ -195,6 +197,7 @@ function ProfileContent({
                     type="submit"
                     disabled={Boolean(busy)}
                   >
+                    <ActionIcon name="save" />
                     {busy === 'save' ? 'Saving…' : 'Save name'}
                   </button>
                 </form>
@@ -204,6 +207,7 @@ function ProfileContent({
                   onClick={signOut}
                   disabled={Boolean(busy)}
                 >
+                  <ActionIcon name="signout" />
                   {busy === 'signout' ? 'Signing out…' : 'Sign out'}
                 </button>
               </>
@@ -215,16 +219,11 @@ function ProfileContent({
                     : 'Sign in with Google to manage your account. Your current Library stays on this device.'}
                 </p>
                 <div className="detail-actions">
-                  <button
-                    className="detail-primary"
-                    type="button"
+                  <GoogleSignInButton
                     onClick={signIn}
+                    busy={busy === 'signin'}
                     disabled={Boolean(busy)}
-                  >
-                    {busy === 'signin'
-                      ? 'Opening Google…'
-                      : 'Continue with Google'}
-                  </button>
+                  />
                   {sessionError && (
                     <button
                       className="detail-save"

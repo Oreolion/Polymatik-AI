@@ -70,6 +70,21 @@ after(async () => {
   }
 });
 
+test('Google sign-in mark is delivered as a bounded local image asset', async () => {
+  const response = await fetch(new URL('/brand/google-g.png', base), {
+    signal: AbortSignal.timeout(10000),
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') ?? '', /^image\/png/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.ok(bytes.length > 100 && bytes.length <= 65536);
+  assert.deepEqual(
+    [...bytes.subarray(0, 8)],
+    [137, 80, 78, 71, 13, 10, 26, 10],
+  );
+  assert.ok(bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0);
+});
+
 test('public landing provides a sign-in entry and dedicated registration page without catalog or private data', async () => {
   const home = await (await fetch(new URL('/', base))).text();
   assert.match(home, /href="\/sign-in"/);

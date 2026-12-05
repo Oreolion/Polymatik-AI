@@ -1,5 +1,19 @@
 # Living Atlas - design audit and foundation proposal
 
+**4 December — consistent web actions and identity assets:** code inspection
+found action geometry scoped to `.detail-actions`, leaving standalone primary/
+secondary controls without padding. Those classes now own their 48px geometry;
+quiet feed/Library/recovery controls use 44px targets, wrapping labels and shared
+spacing. Queue actions retain their accessible names with local stroke SVGs;
+resource/video/notebook/Profile actions gain consistent decorative icons.
+Sign-in and Profile share the same Google button, current supplied gradient mark,
+white surface and explicit busy/disabled states. The owner downloaded the asset;
+source/hash are recorded with it. No new font service or icon library. Existing
+tokens/focus/reduced-motion behavior are retained; disabled controls do not get
+enabled hover styling. Screenshots/visual acceptance remain open because both
+Computer Use entry points fail to start (Windows error3). Full scope, review
+fixture and recovery: docs64; actual checks and limits: docs24.
+
 **30 November — subject navigation progression:** order the existing flat filter
 chips and collection index from Mathematics through Physics, Computing,
 Engineering, Chemistry and Biology, then mind/society/humanities (docs/48).

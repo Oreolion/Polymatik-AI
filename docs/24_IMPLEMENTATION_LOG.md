@@ -1,5 +1,77 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-04 — web controls, action icons and Google mark
+
+Owner reports cramped buttons and requests a consistent finish across the web
+app, including a Google sign-in icon. Inspect HEAD52f813d and preserve the only
+preexisting owner edit, docs/prompt.md. The key defect is parent-dependent action
+geometry: detail-primary/detail-save had colors but only received padding/layout
+inside detail-actions. Make those classes self-contained, then align quiet
+controls, wrapping action rows, disabled/busy feedback and decorative local SVGs.
+Keep existing handlers, accessible action names and data stores. Reuse one
+Google button on sign-in and Profile. File groups, alternatives, asset provenance,
+privacy/performance limits, rollback and manual review checklist: docs64.
+
+Agent asset networking fails; owner downloads the official Google gradient G
+and reports completion. Agent inspects its pixels and PNG metadata: 200x204,
+33,661bytes, SHA256
+d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a.
+Serve locally at /brand/google-g.png; preserve proportions with contain. No image
+request, font service or new SDK is added. Branding source:
+https://developers.google.com/identity/branding-guidelines.
+
+Agent-run Windows Node24.22.1 checks, existing installed dependencies:
+
+- Full deterministic package test list, serial: **381/381**, zero failures,
+  cancellations/skips, 144964ms; .cache/controls-tests-serial.txt. Exact entry:
+  `node --test --test-concurrency=1` followed by the unchanged package.json test
+  file arguments. Initial default-parallel run stalled with no reported failing
+  assertion and was stopped through its own tool session. Contention is possible
+  but unproven; serial success keeps every assertion and deadline unchanged.
+- Rebuilt API/web Miniflare/workerd contracts **28/28**, zero failures/skips,
+  29554ms; .cache/controls-runtime.txt. Command:
+  `POLYMATIK_RUNTIME=miniflare node --test --test-concurrency=1 tests/contracts/api-runtime.test.mjs tests/contracts/web-runtime.test.mjs`.
+  This includes actual static PNG delivery, configured synthetic identity/storage
+  and existing unsigned/security/catalog/closed-Learn checks. No live provider.
+- Root TypeScript exit0, .cache/controls-root-types-final.txt; web's installed
+  TypeScript7 compiler exit0, .cache/controls-web-types-final.txt. Commands:
+  `node node_modules/typescript/bin/tsc -p tsconfig.json` and
+  `node apps/web/node_modules/typescript/bin/tsc -p apps/web/tsconfig.json`.
+  Initial new test literal React imports failed root checkJs resolution; using
+  the test's web-relative require resolver fixes that without dependency edits.
+- Final `pnpm --filter web build` exit0/Build complete, including the verified
+  image in dist/client/brand; .cache/controls-build-final.txt.
+- `node tests/helpers/catalog-video-browser.mjs --build-only` exit0: bundle and
+  browser-startup preflight pass; .cache/controls-fixture-build.txt. Library-mode
+  use-client warnings do not establish actual browser rendering.
+- Regression test first fails against the old parent-dependent geometry, then
+  passes. New guards exercise geometry declarations, actual Google control SSR
+  (idle/busy), asset signature/size and built Worker delivery. They do not prove
+  computed layout, accessibility conformance or Google branding certification.
+
+Both Computer Use helper entry points fail to start with Windows error3/path not
+found. No screenshot, rendered/mobile-width/theme/keyboard, real Google callback
+or hosted delivery acceptance is claimed. Owner review command:
+`bash scripts/node24.sh node tests/helpers/catalog-video-browser.mjs --port=5194`.
+The fixture uses actual UI components with local metadata and no account calls.
+
+No SQL, migration, API/domain contract, ranking/agent, provider, dependency,
+workflow, deployment or Git write runs. No evaluation delta applies. Native
+mobile remains parked. Rollback is a normal code/asset revert and rebuild with
+learner data retained. Next specific gate is rendered control review, then an
+owner checkpoint push/development-preview verification; Git metadata is read-only
+in this session.
+
+Final repository ESLint exit0 and Prettier all matched files pass:
+.cache/controls-lint-final.txt and .cache/controls-format-final.txt. Final focused
+UI tests **9/9**, zero failures/skips, 1601ms: .cache/controls-ui-final.txt.
+Commands are `pnpm lint`'s unchanged ESLint/Prettier arguments and
+`node --test tests/contracts/ui-tokens.test.mjs`. Final diff whitespace and
+read-only staging inventory/pattern/ignore checks are recorded in
+.cache/controls-file-review.txt. The local staging manifest excludes the owner's
+docs/prompt.md and generated/secret paths. These scans are limited pattern checks,
+not a claim to have exhaustively ruled out every possible secret.
+
 ### 2026-12-04 — hosted homepage smoke diagnosis after checkpoint push
 
 Working tree inspection confirms owner checkpoint commit `f426b96`, with only
