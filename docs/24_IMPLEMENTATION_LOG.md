@@ -1,5 +1,158 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-07 — approved 0010 rollback rehearsal, offline CLI cache blocker
+
+Owner's continuation approves the concrete child-only rollback scope previously
+presented in docs65. Reinspect tracked/untracked work and preserve the owner
+prompt; no commit or external rollout is inferred. Fixed plan still binds
+br-muddy-bar-zayn69jl, source br-noisy-poetry-zaka8dav, migration0010 checksum
+27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e.
+
+Agent first approved attempt fails at branch-inventory with rollback not_started
+and SQLSTATE null: .cache/study-approved-rehearsal.txt. No database connection,
+DDL/grants or fixture transaction is reached. Its original underlying CLI reason
+is unavailable because the wrapper discarded it. Correct only that observability
+gap: propagate a finite source-defined set of CLI codes; never raw stderr,
+provider errors, URLs, credentials or unknown codes. Regression tests include
+credential-like error content and ensure it cannot escape. Same approved scope
+retry reports NEON_CLI_NOT_CACHED at branch-inventory with rollback not_started,
+SQLSTATE null: .cache/study-approved-retry.txt. This establishes the current
+offline-cache blocker, not a database permission, login or schema diagnosis.
+
+Agent Windows Node24.22.1 checks:
+
+- `node scripts/study-storage-rehearsal.mjs --plan` passes, file-only:
+  .cache/study-approved-plan.txt. No network/SQL inspection claimed.
+- Initial operator guard3/3 pass: .cache/study-approved-guards.txt.
+- Diagnostic/operator regression **4/4**, zero failures/skips,1554ms:
+  .cache/study-reason-tests.txt, `node --test tests/spikes/study-storage.test.mjs`.
+- Affected ESLint exit0 and Prettier pass:
+  .cache/study-reason-lint.txt, study-reason-check.txt. App/SQL/contracts/0010 bytes
+  are unchanged, so prior395/17/28/build/type results are not relabelled as new
+  runs. No ranking/model/evaluation delta applies.
+
+No dependency installation, credential/config edit, SQL/role operation, migration
+commit, deployment or Git write runs. No safety exception or alternative profile
+is used. Same-scope normal-terminal execution is already authorized:
+
+```bash
+bash scripts/node24.sh node scripts/study-storage-rehearsal.mjs --rehearse
+```
+
+If the owner's terminal also reports NEON_CLI_NOT_CACHED, first warm only the
+exact CLI package with the non-database command below, then repeat the same
+rehearsal. The rehearsal itself remains offline for package lookup.
+
+```bash
+bash scripts/node24.sh npx.cmd --yes neon@8.23.1 --version
+```
+
+No repeated approval is needed for that unchanged child rollback scope. Actual
+SQL/rollback/private/source preservation acceptance remains open. A future child
+commit, real restricted-login/concurrency proof and shared-development rollout
+remain separate review gates. Do not run older accepted catalog/subject probes.
+
+### 2026-12-05 — M1-05c account video study, local implementation
+
+Owner authorizes the next substantial account-study checkpoint after UI commit
+2233058. Inspect the current catalog, browser notebook/queue, Library API/BFF,
+managed session boundary, immutable migration registry and docs60/61. Preserve
+the existing owner prompt edit. Reuse existing Workers/Hyperdrive/pg/Neon Auth;
+no new dependency/provider or automatic player tracking. Reviewable file groups,
+wire/storage design, consent/conflict/deletion behavior, alternatives, limits,
+rollback and separately proposed privileged rehearsal: docs65.
+
+Implemented shared/OpenAPI/generated study contracts; bounded product/browser
+clients; independently authenticated API and same-origin BFF; transaction-local
+RLS repository with advisory serialization, UUID revisions, deletion tombstones,
+200 active note slots and atomic 20-lesson queues. Explicit account panel loads
+only on intent; hiding it retains editor state. Browser draft copying fills the
+editor for review before Save. Conflicts retain local work and show the last
+loaded account version. Account queue copying confirms scope/count. Notes can
+be downloaded and account copies removed without deleting browser data. No
+learning/mastery claim or ranking signal follows from check-ins.
+
+Prepared 0010 is additive; old 0001–0009 SQL stays byte-identical. Registering it
+exposes old inventory expectations and candidate rollout's implicit full-registry
+dependency. Freeze the accepted candidate plan explicitly to 0001–0009, retaining
+its digest and refusal of other history; it never runs study DDL. Extend inventory
+tests without relaxing historical hashes. SDK's new lazy import splits the
+synthetic video bundle; keep that fixture's actual startup preflight by producing
+one inlined bundle, rather than removing its Node-global assertion. Regenerate
+OpenAPI after formatting its source so the hash guard remains exact. Native Node
+strip-only tests require ordinary typed fields rather than constructor parameter
+properties. Use the domain package's self-export for bounded-body so its own
+TypeScript configuration accepts the import. Fix Windows encoding damage in the
+new editor before final build. The operator tests live with existing migration
+spikes; all run in pnpm test/test:study with unchanged assertions.
+
+Agent-run Windows Node24.22.1 evidence:
+
+- Initial new contract test fails for the absent implementation, then passes.
+  Initial broad run has six failures (generation hash, fixture splitting, an
+  in-flight renamed operator test and registry expectations); all are corrected.
+- Full deterministic suite **395/395**, zero failures/skips/cancellations,
+  66505ms: .cache/study-full-final.txt. The unchanged package test file list plus
+  new study contracts/operator spike runs via `node --test --test-concurrency=1`.
+- Focused final study/operator/video startup tests **16/16**, zero failures,
+  5752ms: .cache/study-focused-final.txt. Earlier affected migration/catalog
+  regressions **43/43**, 14351ms: .cache/study-regression.txt.
+- Root/domain-types/api-client/API/web TypeScript exit0:
+  .cache/study-types-all.txt. Each project's installed compiler runs its normal
+  tsconfig; web final repeat: .cache/study-web-types-final.txt.
+- Repository ESLint exit0 and Prettier all matched files pass:
+  .cache/study-lint-final.txt, .cache/study-prettier-final.txt. Generated API check
+  passes: .cache/study-generation-check.txt.
+- Final web build exit0/Build complete: .cache/study-build-delivery.txt. It retains
+  hosted Learn closure and existing auth/content behavior. Initial built API/web
+  Miniflare/workerd contracts **28/28**, 30519ms: .cache/study-runtime.txt. The
+  configured test now additionally covers actual new BFF routes, two-user reads,
+  stale create/delete, account mismatch, queue writes and no private text in SSR,
+  with deterministic Neon/storage doubles. Final rebuilt repeat is captured in
+  .cache/study-runtime-final.txt; see the closing receipt below.
+- File-only `node scripts/study-storage-rehearsal.mjs --plan` passes:
+  .cache/study-plan.txt, checksum
+  27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e.
+  This reads files, not a database or credentials.
+- Standard API packaging dry run fails at the known sandbox ancestor-directory
+  ACL: cannot read ../../../../../.. / resolve worker.ts; no publish occurs.
+  .cache/study-api-package.txt. Owner normal-terminal command:
+  `bash scripts/node24.sh npx.cmd --yes pnpm@10.34.2 build:api:check`.
+- Computer Use initialization fails with Windows error3/path not found. No
+  screenshot, computed layout, keyboard/playback/Google or hosted acceptance.
+
+No live SQL, roles, ledger, catalog, credentials, dependency install, Git write,
+push or deployment changes. No model/agent/ranker change; no evaluation delta.
+Account storage remains unavailable until reviewed schema rollout. The prepared
+fixed-child rollback-only DDL/grant/SET ROLE probe is a new privileged action,
+not authorized merely by this implementation instruction; request the separate
+decision required by AGENTS. No apply mode is provided. Real restricted LOGIN,
+multi-connection concurrency, persistent child/shared rollout and signed-in
+browser/preview acceptance remain open. Do not repeat accepted older probes.
+
+Closing receipts: rebuilt Worker suite **28/28**, zero failures/skips, 56439ms,
+.cache/study-runtime-accepted.txt. A final body-parser guard accepts only the JSON
+media type and uses its combined deadline for408 cancellation; focused tests now
+**17/17**, 4590ms, .cache/study-last-focused.txt. The prior full395 run remains
+distinct from this additional focused check. Accepted web build, root/web types,
+repository lint/format and generation pass in .cache/study-build-accepted.txt,
+study-root-types-accepted.txt, study-web-types-accepted.txt,
+study-lint-accepted.txt and study-format-accepted.txt. Final UI review additionally
+preserves dirty editors during a cached user's background session check, pausing
+account actions until ready; no-user/account-switch still clears the old keyed
+editor. Closing UI build/type/lint receipts use study-build-ui.txt,
+study-ui-types.txt and study-ui-lint.txt; the final built runtime repeat is
+study-runtime-ui.txt. These are implementation checks, not rendered session-refresh
+acceptance. Read-only file/pattern/ignore review inventories35 files, excluding
+owner prompt/generated secrets; .cache/study-file-review.txt. Pattern scans are
+limited, not exhaustive secret assurance. Git metadata remains read-only.
+
+Final UI receipt closed: web types/lint/build exit0; actual rebuilt API/web
+runtime **28/28**, 29741ms, .cache/study-runtime-ui.txt; focused study/operator/
+video startup **17/17**, 8053ms, .cache/study-ui-focused.txt. Zero failures/skips.
+No live/rendered/deployment gate is inferred from these passes. Read-only staging
+manifest is regenerated after these notes; no Git index or remote write runs.
+
 ### 2026-12-04 — web controls, action icons and Google mark
 
 Owner reports cramped buttons and requests a consistent finish across the web

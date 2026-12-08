@@ -7,6 +7,7 @@ import {
 } from '../../packages/domain-types/src/catalog-v2.ts';
 import { encodeLibraryCursor } from '../../packages/domain-types/src/account-v2.ts';
 import { feedBatchFixture } from './feed-batches.mjs';
+import { StudyError } from '../../apps/api/src/study.ts';
 
 /** Deterministic account/catalog doubles, never provider access or a production auth bypass. */
 export function expandedAccountFixture(origin = 'https://app.test') {
@@ -50,6 +51,10 @@ export function expandedAccountFixture(origin = 'https://app.test') {
   ]);
   /** @type {Map<string,import('../../packages/domain-types/src/account-v2.ts').InterestsV2>} */
   const interests = new Map();
+  /** @type {Map<string,import('../../packages/domain-types/src/study.ts').StudySnapshot>} */
+  const studyNotes = new Map();
+  /** @type {Map<string,import('../../packages/domain-types/src/study.ts').QueueSnapshot>} */
+  const studyQueues = new Map();
   const feedBatches = feedBatchFixture((id) => get(id));
   let calls = 0;
   /** @param {Headers} headers */
@@ -69,6 +74,35 @@ export function expandedAccountFixture(origin = 'https://app.test') {
     );
   const api = createApi({
     allowedOrigins: [origin],
+    study: {
+      async note(subject, id, update) {
+        const key = `${subject}:${id}`,
+          prior = studyNotes.get(key) ?? { revision: null, note: null };
+        if (!update) return prior;
+        if (prior.revision !== update.expected_revision)
+          throw new StudyError('study_conflict');
+        if (update.note && get(id)?.kind !== 'Video')
+          throw new StudyError('not_found');
+        const value = { revision: crypto.randomUUID(), note: update.note };
+        studyNotes.set(key, value);
+        return value;
+      },
+      async queue(subject, update) {
+        const prior = studyQueues.get(subject) ?? { revision: null, ids: [] };
+        if (!update) return prior;
+        if (prior.revision !== update.expected_revision)
+          throw new StudyError('study_conflict');
+        if (
+          update.ids.some(
+            (id) => !prior.ids.includes(id) && get(id)?.kind !== 'Video',
+          )
+        )
+          throw new StudyError('not_found');
+        const value = { revision: crypto.randomUUID(), ids: update.ids };
+        studyQueues.set(subject, value);
+        return value;
+      },
+    },
     log: () => {},
     verifySession: async (headers) => {
       const id = identity(headers);

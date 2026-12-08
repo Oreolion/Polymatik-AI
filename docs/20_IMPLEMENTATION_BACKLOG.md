@@ -4,6 +4,22 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**7 December — 0010 isolated rehearsal authorized:** owner approves the concrete
+child-only rollback scope in docs65. Agent first attempt stops at branch inventory,
+before database/DDL; no migration or fixtures start. Retain a source-defined CLI
+reason in the wrapper, with credential-free regression tests. The same approved
+scope needs no repeat permission. No shared apply or production authority follows
+from it; real SQL acceptance remains open. Exact follow-up receipt: docs24/65.
+
+**5 December — M1-05c private video study:** local shared/OpenAPI contracts,
+revisioned notes/queue repository, authenticated API/BFF and opt-in account editor
+are prepared. Browser copies require explicit review and Save; conflicts retain
+drafts and deletion tombstones prevent stale resurrection. Additive 0010 and the
+fixed-child rollback-only rehearsal are prepared, not run. New table grants and
+temporary role membership require a separate decision under AGENTS; no apply mode,
+live SQL or deployment. Docs24/65 bind checks and remaining restricted-login,
+concurrency, rendered/Google and hosted gates. Do not repeat accepted 0001–0009.
+
 **4 December — web control finish:** owner requests consistent padding, better
 button design and appropriate icons across the app. Shared actions now work
 outside a parent wrapper, compact controls have comfortable targets/wrapping,

@@ -7,6 +7,7 @@ import { workerLibraryV2 } from './library-v2';
 import { workerInterests } from './interests';
 import { workerFeedStorage } from './feed-storage';
 import { evidenceGateway } from './evidence-gateway';
+import { workerStudy } from './study';
 
 const unavailable = () =>
   Response.json(
@@ -37,6 +38,7 @@ export default {
     const libraryV2 = workerLibraryV2(env, ctx);
     const interestsV2 = workerInterests(env, ctx, true);
     const feedStorage = workerFeedStorage(env, ctx);
+    const study = workerStudy(env, ctx);
     // Misconfigured optional research must not take down the catalog or accounts.
     let evidence;
     try {
@@ -55,6 +57,7 @@ export default {
       ...(libraryV2 ? { libraryV2 } : {}),
       ...(interestsV2 ? { interestsV2 } : {}),
       ...(feedStorage ? { feedStorage } : {}),
+      ...(study ? { study } : {}),
       ...(feedStorage ? { feedDismissals: feedStorage } : {}),
       ...(catalogV2Query
         ? { feedCandidates: postgresFeedCandidates(catalogV2Query) }

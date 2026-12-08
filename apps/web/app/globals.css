@@ -3181,6 +3181,45 @@ h1,
 }
 
 /* Action finish: shared geometry is independent of any page or form wrapper. */
+.account-study {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.account-study-editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.account-study-editor h4 {
+  font-size: 20px;
+  margin: 16px 0 0;
+}
+.account-study-editor input:not([type='checkbox']),
+.account-study-editor textarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--controlBorder);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.account-study-latest {
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.account-study-latest pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  max-height: 240px;
+  overflow: auto;
+}
+.account-study .video-note-actions {
+  flex-wrap: wrap;
+}
 .action-icon {
   display: block;
   flex: 0 0 18px;

@@ -63,6 +63,12 @@ lesson notes with manual timestamps, download/recovery controls and separate
 Watched/Practiced check-ins. Notes persist only after the user chooses browser
 storage; they are visible to anyone using that browser and are not account-sync
 or automatic watch tracking. See the [video workspace](docs/61_VIDEO_LEARNING_WORKSPACE.md).
+
+The next local [account study checkpoint](docs/65_ACCOUNT_VIDEO_STUDY.md) adds
+explicit private notes/Watch later, browser-to-account copying, revision conflicts
+and per-lesson download/removal. Its new 0010 schema is prepared but has not run;
+live account study storage remains unavailable until the isolated SQL gate and
+separately reviewed rollout. Browser notes remain independent.
 The owner verified the isolated
 rollback-only rehearsal and subsequent permanent child rollout, including the
 restricted login and private preservation on both targets. Rendered and hosted

@@ -13,6 +13,14 @@ import type {
 } from '@polymatik/domain-types';
 import { resources } from '@polymatik/domain-types/discovery-preview';
 import {
+  studyInput,
+  studyId,
+  isNoteResult,
+  isQueueResult,
+  type NoteUpdate,
+  type QueueUpdate,
+} from '@polymatik/domain-types/study';
+import {
   feedInput,
   isFeedPageForRequest,
   type FeedPage,
@@ -132,12 +140,19 @@ export function createApiClient(options: ApiClientOptions) {
       | `/v2/library?${string}`
       | `/v2/feed/dismissals?${string}`
       | `/v2/feed/dismissals/${string}`
-      | `/v2/library/${string}`,
+      | `/v2/library/${string}`
+      | `/v2/study/notes/${string}`,
     validate: (value: unknown) => value is T,
     signal?: AbortSignal,
     token?: string,
     method: 'GET' | 'PUT' | 'DELETE' | 'POST' = 'GET',
-    body?: InterestUpdate | InterestUpdateV2 | FeedRequest | EvidenceInput,
+    body?:
+      | InterestUpdate
+      | InterestUpdateV2
+      | FeedRequest
+      | EvidenceInput
+      | NoteUpdate
+      | QueueUpdate,
   ): Promise<Result<T>> {
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -199,6 +214,33 @@ export function createApiClient(options: ApiClientOptions) {
     );
   }
   return {
+    studyNote: (
+      id: string,
+      update?: NoteUpdate,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!studyId(id)) throw new TypeError('Invalid lesson identity.');
+      return get(
+        `/v2/study/notes/${id}`,
+        (v): v is import('@polymatik/domain-types/study').StudySnapshot =>
+          isNoteResult(v, update),
+        signal,
+        token,
+        update ? 'PUT' : 'GET',
+        update ? studyInput(update, 'note') : undefined,
+      );
+    },
+    studyQueue: (update?: QueueUpdate, token?: string, signal?: AbortSignal) =>
+      get(
+        '/v2/study/queue',
+        (v): v is import('@polymatik/domain-types/study').QueueSnapshot =>
+          isQueueResult(v, update),
+        signal,
+        token,
+        update ? 'PUT' : 'GET',
+        update ? studyInput(update, 'queue') : undefined,
+      ),
     feedDismissals: (cursor?: string, token?: string, signal?: AbortSignal) => {
       const params = new URLSearchParams(
         cursor !== undefined ? { cursor } : {},

@@ -53,7 +53,7 @@ function Preview(){
   </nav>
   <section className="profile-section" aria-label="Local action review">
    <h2>Comfortable controls, everywhere.</h2>
-   <p>No account or sign-in requests run in this fixture. Check focus, wrapping and light/dark at narrow widths.</p>
+   <p>No real account writes run in this fixture. Account study requests are unavailable here. Check focus, wrapping and light/dark at narrow widths.</p>
    <div className="detail-actions">
     <GoogleSignInButton onClick={()=>setNotice('Preview only. No Google request was made.')} />
     <button className="detail-primary" onClick={()=>setNotice('Preview action confirmed.')}>Save choices</button>
@@ -96,6 +96,9 @@ await build({
   },
   build: {
     outDir: resolve(directory, 'dist'),
+    // The fixture and its startup VM consume one file; the optional Auth import
+    // must not turn that file into an unresolved module graph.
+    rolldownOptions: { output: { inlineDynamicImports: true } },
     lib: {
       entry: resolve(directory, 'main.tsx'),
       formats: ['es'],

@@ -250,6 +250,66 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
         signal: AbortSignal.timeout(10000),
       });
     const auth = await call('/api/auth/get-session');
+    const studyVideo = fixture.api.resources.find(
+      (r) => r.kind === 'Video' && r.id !== 'fixture-6',
+    );
+    assert.ok(studyVideo);
+    const studyPath = `/api/account/v2/study/notes/${studyVideo.id}`;
+    const studyNote = {
+      text: 'Private built-Worker study note.',
+      seconds: 95,
+      watched: true,
+      practiced: false,
+    };
+    const createdStudy = await call(studyPath, 'PUT', {
+      expected_revision: null,
+      note: studyNote,
+    });
+    assert.equal(createdStudy.status, 200);
+    const savedStudy = await createdStudy.json();
+    assert.deepEqual(savedStudy.note, studyNote);
+    assert.equal(
+      (
+        await call(studyPath, 'PUT', {
+          expected_revision: null,
+          note: studyNote,
+        })
+      ).status,
+      409,
+    );
+    assert.deepEqual(
+      await (await call(studyPath, 'GET', undefined, 'bob')).json(),
+      { revision: null, note: null },
+    );
+    assert.equal(
+      (await call(studyPath, 'GET', undefined, 'alice', 'bob')).status,
+      409,
+    );
+    const removedStudy = await call(studyPath, 'PUT', {
+      expected_revision: savedStudy.revision,
+      note: null,
+    });
+    assert.equal(removedStudy.status, 200);
+    assert.equal(
+      (
+        await call(studyPath, 'PUT', {
+          expected_revision: savedStudy.revision,
+          note: studyNote,
+        })
+      ).status,
+      409,
+    );
+    const storedQueue = await call('/api/account/v2/study/queue', 'PUT', {
+      expected_revision: null,
+      ids: [studyVideo.id],
+    });
+    assert.equal(storedQueue.status, 200);
+    assert.deepEqual((await storedQueue.json()).ids, [studyVideo.id]);
+    const videoStudyHtml = await (
+      await fetch(`${fixture.origin}/resource/${studyVideo.id}`)
+    ).text();
+    assert.ok(videoStudyHtml.includes('Private account study'));
+    assert.ok(!videoStudyHtml.includes(studyNote.text));
     assert.equal(auth.status, 200);
     assert.equal((await auth.json()).user.id, 'alice');
     const me = await call('/api/account/me');

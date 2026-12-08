@@ -25,6 +25,17 @@ import {
 import type { LibraryRepository } from './library';
 import type { InterestsRepository, InterestsV2Repository } from './interests';
 import type { LibraryV2Repository } from './library-v2';
+import { StudyError, type StudyRepository } from './study.ts';
+import {
+  studyTarget,
+  studyBody,
+  isStudySnapshot,
+  isQueueSnapshot,
+  type StudySnapshot,
+  type QueueSnapshot,
+  type NoteUpdate,
+  type QueueUpdate,
+} from '@polymatik/domain-types/study';
 import {
   feedRequestBody,
   isFeedPage,
@@ -85,6 +96,7 @@ type Options = {
   catalogV2?: CatalogV2Repository;
   library?: LibraryRepository;
   libraryV2?: LibraryV2Repository;
+  study?: StudyRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
   feedCandidates?: (
@@ -115,6 +127,8 @@ export function createApi(options: Options = {}) {
         : libraryTarget(url.pathname, '/v1/library');
       const libraryRoute = library.kind !== 'missing';
       const interestsV2Route = url.pathname === '/v2/interests';
+      const study = studyTarget(url.pathname, '/v2/study');
+      const studyRoute = study.kind !== 'missing';
       const feedRoute = url.pathname === '/v2/feed';
       const evidenceRoute = url.pathname === '/v2/evidence/search';
       const dismissal = libraryTarget(url.pathname, '/v2/feed/dismissals');
@@ -122,13 +136,15 @@ export function createApi(options: Options = {}) {
       const interestsRoute =
         url.pathname === '/v1/interests' || interestsV2Route;
       const privateRoute =
+        studyRoute ||
         libraryRoute ||
         interestsRoute ||
         feedRoute ||
         dismissalRoute ||
         evidenceRoute;
-      const methods =
-        feedRoute || evidenceRoute
+      const methods = studyRoute
+        ? ['GET', 'PUT']
+        : feedRoute || evidenceRoute
           ? ['POST']
           : dismissalRoute
             ? dismissal.kind === 'list'
@@ -173,6 +189,8 @@ export function createApi(options: Options = {}) {
           | FeedDismissalPage
           | FeedDismissalChange
           | EvidenceResponse
+          | StudySnapshot
+          | QueueSnapshot
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -266,7 +284,7 @@ export function createApi(options: Options = {}) {
                   ? request.method === 'GET'
                     ? 'interests:read'
                     : 'interests:write'
-                  : !libraryRoute
+                  : !libraryRoute && !studyRoute
                     ? 'profile:read'
                     : request.method === 'GET'
                       ? 'library:read'
@@ -284,6 +302,72 @@ export function createApi(options: Options = {}) {
               'account_changed',
               'The signed-in account changed. Reload before continuing.',
             );
+        }
+        if (studyRoute && principal) {
+          if (study.kind === 'invalid' || url.searchParams.size)
+            return error(
+              422,
+              'validation_error',
+              'Use a supported study route without query parameters.',
+            );
+          const parsed =
+            request.method === 'PUT'
+              ? await studyBody(request, study.kind)
+              : { error: await libraryBodyError(request) };
+          if (parsed.error)
+            return error(
+              parsed.error,
+              'validation_error',
+              'Use the supported bounded study format.',
+            );
+          if (!options.study)
+            return error(
+              503,
+              'study_unavailable',
+              'Account study storage is not configured yet.',
+              true,
+            );
+          try {
+            const result =
+              study.kind === 'queue'
+                ? await options.study.queue(
+                    principal.userId,
+                    'value' in parsed
+                      ? (parsed.value as QueueUpdate)
+                      : undefined,
+                  )
+                : await options.study.note(
+                    principal.userId,
+                    study.id,
+                    'value' in parsed
+                      ? (parsed.value as NoteUpdate)
+                      : undefined,
+                  );
+            if (
+              !(study.kind === 'queue'
+                ? isQueueSnapshot(result)
+                : isStudySnapshot(result))
+            )
+              throw new TypeError();
+            return json(result);
+          } catch (failure) {
+            if (failure instanceof StudyError)
+              return error(
+                failure.code === 'not_found' ? 404 : 409,
+                failure.code,
+                failure.code === 'study_conflict'
+                  ? 'Study data changed. Your draft should be retained; reload the account copy before trying again.'
+                  : failure.code === 'study_limit'
+                    ? 'Account notes support up to 200 lesson records.'
+                    : 'Use a current public video lesson.',
+              );
+            return error(
+              503,
+              'study_unavailable',
+              'Account study access could not be completed.',
+              true,
+            );
+          }
         }
         if (evidenceRoute && principal) {
           const input = await evidenceBody(request);
@@ -716,21 +800,25 @@ export function createApi(options: Options = {}) {
       }
       const entry: RequestLog = {
         request_id: requestId,
-        route: libraryRoute
-          ? library.kind === 'list'
-            ? libraryV2Route
-              ? '/v2/library'
-              : '/v1/library'
-            : libraryV2Route
-              ? '/v2/library/{id}'
-              : '/v1/library/{id}'
-          : resourceV2Match
-            ? '/v2/resources/{id}'
-            : resourceMatch
-              ? '/v1/resources/{id}'
-              : knownRoute
-                ? url.pathname
-                : 'unmatched',
+        route: studyRoute
+          ? study.kind === 'queue'
+            ? '/v2/study/queue'
+            : '/v2/study/notes/{id}'
+          : libraryRoute
+            ? library.kind === 'list'
+              ? libraryV2Route
+                ? '/v2/library'
+                : '/v1/library'
+              : libraryV2Route
+                ? '/v2/library/{id}'
+                : '/v1/library/{id}'
+            : resourceV2Match
+              ? '/v2/resources/{id}'
+              : resourceMatch
+                ? '/v1/resources/{id}'
+                : knownRoute
+                  ? url.pathname
+                  : 'unmatched',
         status: response.status,
         duration_ms: Date.now() - started,
       };

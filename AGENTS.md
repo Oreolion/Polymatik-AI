@@ -52,7 +52,32 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 4 December 2026
+## Current checkpoint — 7 December 2026
+- **0010 child rollback scope approved, CLI cache blocked:** owner authorizes
+  docs65's exact child-only rollback rehearsal. File-only checksum unchanged;
+  initial guard3/3 pass. First attempt stops at branch-inventory with rollback
+  not_started; safe reason was discarded. Preserve only allowlisted CLI reasons;
+  tests4/4 and affected lint/format pass. Same-scope retry confirms
+  NEON_CLI_NOT_CACHED at branch-inventory, before any DB connection/SQL. No grants,
+  DDL, migration commit, shared change, install, Git write or deployment. Do not
+  infer a database/credential fault or request approval again for this scope.
+  Owner normal-terminal command and optional pinned cache warm-up: docs24/65.
+  Await actual rollback/preservation receipt before accepting SQL or preparing
+  separately reviewed persistent rollout/real-login/concurrency. Prior app gates
+  remain recorded; no unchanged full-suite/build rerun for this diagnostic edit.
+- **M1-05c account video study prepared:** owner continues from2233058; preserve
+  owner prompt. Shared/OpenAPI/client, authenticated API/BFF, revisioned private
+  SQL adapter and opt-in notes/queue UI are local. Explicit copying/saves,
+  conflict recovery, tombstone deletion, 200 active notes/20 queue slots; no
+  automatic upload or tracking. Additive0010/rollback-only fixed-child probe
+  prepared, not run; new grants/temporary role membership require a separate
+  owner decision. No apply mode. Old SQL bytes and accepted candidate plan digest
+  remain; candidate operator freezes its original nine-migration scope. Root395,
+  final focused17/affected43, types/lint/format/generation/web build and built
+  API/web28 pass; closing UI verification in docs24. API dry run hits ancestor ACL;
+  browser helper Windows3, no rendered/live/hosted claim. No SQL/provider/install,
+  Git write/push/deploy. Next: approved child rollback proof, then restricted
+  LOGIN/concurrency and separately reviewed persistent rollout. Docs24/65.
 - **Web controls and icon finish:** baseline52f813d; owner prompt preserved. Fix
   standalone primary/secondary geometry, quiet controls, responsive action rows,
   disabled/busy states and decorative action glyphs. Sign-in/Profile share a

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import ActionIcon from './action-icon';
+import AccountStudy from './account-study';
 import {
   manualTimestamp,
   readStudy,
@@ -318,6 +319,11 @@ export default function VideoNotebook({ resource }: { resource: WebResource }) {
           browser data can be cleared.
         </p>
       )}
+      <AccountStudy
+        key={resource.id}
+        resource={resource}
+        browserDraft={draft}
+      />
     </aside>
   );
 }

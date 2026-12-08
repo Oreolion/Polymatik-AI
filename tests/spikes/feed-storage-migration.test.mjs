@@ -61,7 +61,18 @@ function connection(options = {}) {
 test('feed migration appends 0005 without editing any accepted SQL', () => {
   assert.deepEqual(
     registry.map((x) => x.version),
-    ['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009'],
+    [
+      '0001',
+      '0002',
+      '0003',
+      '0004',
+      '0005',
+      '0006',
+      '0007',
+      '0008',
+      '0009',
+      '0010',
+    ],
   );
   assert.equal(
     registry[3]?.checksum,

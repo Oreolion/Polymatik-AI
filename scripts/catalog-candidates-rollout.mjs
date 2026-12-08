@@ -102,7 +102,8 @@ export async function readCandidateRolloutPlan() {
   const [candidate, prior, registry] = await Promise.all([
     readCandidatePlan(),
     readActivationPlan(),
-    loadProductMigrations(),
+    // This accepted operation is bound to 0001-0009, not future study DDL.
+    loadProductMigrations().then((registry) => registry.slice(0, 9)),
   ]);
   const body = {
     package_sha256: candidate.package_sha256,
