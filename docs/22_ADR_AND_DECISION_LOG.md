@@ -1,5 +1,113 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-12-14 — account study retained child scope approved
+
+Owner explicitly approves docs68's fixed-child operation: retain only migration
+0010 on `dev-catalog-expansion` (`br-muddy-bar-zayn69jl`), test existing restricted
+LOGIN connections and overlapping committed writers, then remove only two new
+synthetic subjects and their study fixtures. Shared development is a read-only
+preservation comparison; production, Auth users, new roles/passwords, imports and
+deployment are excluded. This replaces neither the already accepted rollback
+proof nor a future shared-development decision. The agent attempt stops at CLI
+inventory, before connections/SQL; read-only diagnosis is `NEON_CLI_NOT_CACHED`.
+Approval persists for the same exact operation; no successful SQL claim follows.
+
+Use an explicit operator with fixed inventory/URI/checksum guards rather than
+startup/CI migration hooks. Require true LOGIN identity and a `pg_locks`-observed
+waiter; owner SET ROLE or Promise.all alone cannot establish these gates. Report
+ambiguous COMMIT as unknown, retain committed schema after verification failure,
+and recheck source/private data even on failure. Implementation, evidence and
+recovery: docs24/68. No new provider, dependency or architecture reversal.
+
+### 2026-12-08 — CD-03a SSRF-safe HTTP inspection guardrails and fail-closed pilot gate
+
+Before authorizing any live search provider or external HTTP fetch (`CD-03b`),
+implement deterministic inspection and budget guardrails in
+`services/agent/src/polymatik_agent/discovery/http_guard.py` alongside the
+provider/terms review packet (`docs/67`). Use a minimal stdlib-only
+`HttpTransport` Protocol and injected `DnsResolver` so zero new runtime
+dependencies or live sockets are introduced in `CD-03a`.
+
+`GuardedHttpInspector` disables automatic redirect following, validates every
+initial URL and redirect hop with `validate_safe_public_url()` and global-IP DNS
+checking (`resolve_and_validate_host`, rejecting loopback, private, link-local,
+and `169.254.169.254` metadata IPs), enforces `15s` timeout, `5` max redirects,
+`512 KiB` decoded byte cap, strict `text/html`/`text/plain`/`application/xhtml+xml`
+allowlist, zero cookies/auth headers, CAPTCHA/paywall refusal without bypass,
+`<script>`/`<style>`/HTML stripping, `rights_summary="unknown"` on public `200`,
+and `ProviderTransientError` only on `429/502/503/504`. `PilotBudgetGate` fails
+closed unless `live_enabled`, `provider_approved`, and a positive `max_usd_cap`
+covering estimated calls are explicitly provided.
+
+Alternatives rejected: calling live search APIs before owner provider/cost
+approval, enabling automatic HTTP redirect following, adding third-party scraping
+SDKs or paywall workarounds, or silently assuming public HTTP 200 grants reuse
+rights. Rollback removes `http_guard.py`, `test_discovery_http_guard.py`, its
+`__init__.py` exports, and `docs/67`. Live `CD-03b` execution remains blocked on
+owner sign-off (`docs/67`); evidence recorded in `docs/24`.
+
+### 2026-12-08 — bounded offline LangGraph discovery graph and dry-run CLI (`CD-02`)
+
+Owner authorizes implementing the offline discovery workflow on top of `CD-01`.
+Keep the 10-stage discovery LangGraph (`discovery-graph-v1`) in
+`services/agent/src/polymatik_agent/discovery/` (`providers.py`, `graph.py`,
+`runner.py`, `cli.py`), completely separate from `polymatik_agent.graph`
+(`m0-05-v1`), `app.py` (no unauthenticated discovery endpoint mounted), and
+`evidence*.py` (rights-cleared quotation boundary). Inject all search, inspection,
+corroboration, and evaluator adapters behind typed Protocols; default CLI execution
+to `--dry-run` with offline `fixture` provider only.
+
+Treat retrieved content and model drafts as untrusted: sanitize HTML/script/secret
+patterns before action persistence and enforce `evaluate_candidate_gates`
+deterministically after evaluation so invalid candidate claims downgrade to
+`needs_review` (`MODEL_OUTPUT_GATE_OVERRIDE`). Enforce wall-clock timeouts,
+cancellation between bounded steps, linked transient retries (`429`) without
+retrying permanent blocks (`403`), budget caps with honest subject shortfalls,
+action-logging compromise refusal, and `tracing_context(enabled=False)` with opt-in
+sanitized `TraceSink` metadata only. Start without a Postgres checkpointer in CD-02
+(deferred to a pinned-version spike in CD-04/06).
+
+Alternatives rejected: modifying `graph.py` to handle both user Q&A and discovery,
+adding a multi-agent framework, mounting an unauthenticated FastAPI route, or
+connecting live search/LLM providers before CD-03 terms/budget approval. No SQL,
+provider, dependency, catalog, or deployment changes occur. Rollback removes the
+four CD-02 discovery modules, `test_discovery_graph.py`, `run_discovery_graph.py`,
+and the offline CI step without affecting existing product code or data. Evidence
+and open live/SQL gates: `docs/24` and `docs/66`.
+
+### 2026-12-08 — offline discovery research contract reconciled to v2 catalog (`CD-01`)
+
+Owner authorizes transferring reusable research standards, policies, and evaluation
+fixtures from the read-only Mercor Academy capstone into Polymatik AI, starting with
+CD-00 reconciliation and offline CD-01 before live providers or database staging.
+Reconcile the capstone's seven-subject/four-kind rubric (`02_EDITORIAL_RUBRIC.md`,
+`03_VERIFICATION_PROTOCOL.md`, `04_OUTPUT_CONTRACT.md`, `RUN2_PROMPT.md`, and
+`RUN3_CONTRACT` + Amendment 01) with Polymatik AI's current 15-subject (`Engineering`
+browse-only; 14 persisted account interests) and 7-kind (`Chapter`, `Interactive`,
+`Article`, `Course`, `Video`, `Book`, `Poem`) v2 catalog contracts under
+`discovery-policy-v1` / `discovery-rubric-v1` (`docs/66`).
+
+Keep the six rubric weights (`20/20/20/15/15/10`), `>=80` qualifying threshold plus
+six hard eligibility gates, single-discipline interdisciplinary honesty rule, 180–320
+char description guidance, and Run 2 contemporaneous JSONL action-capture protocol for
+**new automated candidates only**; never retroactively demote or fabricate scores for
+the 149 already-accepted catalog entries. Place the deterministic contract under
+`services/agent/src/polymatik_agent/discovery/`, separate from `graph.py` (user
+baseline) and `evidence*.py` (rights-cleared quotation boundary). Enforce SSRF-safe
+HTTPS URLs preserving meaningful query/fragment locators (stripping only reviewed
+tracking parameters), explicit four-part rights separation (`link_metadata`,
+`cover_display`, `source_ingestion`, `model_embedding`), fail-closed action logging,
+and non-reactivation of the six held canonical IDs.
+
+Alternatives rejected: reimporting Run 1–3 capstone JSONs (risks ID/alias drift and
+held-cover exposure), embedding discovery logic in the Cloudflare web Worker or
+reusing `graph.py`/`evidence*.py` (violates serving/rights boundaries), or claiming
+capstone agent scores as independent human ground truth (`run_02_evaluation.md` and
+`run_comparison.md` remain drafts). No SQL, provider, dependency, or deployment
+changes occur in CD-01. Rollback reverts `docs/66`, `discovery/`, its tests/fixtures,
+and the offline CI step without touching catalog, auth, or database state. Verification
+evidence and remaining live/human gates: `docs/24` and `docs/66`.
+
 ### 2026-12-04 — versioned local path pilot before curriculum publication
 
 Owner requests the next learning-plan implementation. Existing catalog resources

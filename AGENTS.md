@@ -52,7 +52,83 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 7 December 2026
+## Current checkpoint — 14 December 2026
+- **M1-05d retained child operator prepared and approved; CLI cache blocked:**
+  fixed child/endpoint/0010 bytes, atomic ledger, ambiguous-COMMIT truth,
+  preservation on failures, real existing LOGIN identities, observed blocked
+  writers and scoped fixture cleanup are implemented in study-rollout/verify.
+  Full Node410/410 before final safe diagnostic addition; final focused14/14,
+  root/six workspace types, ESLint and format pass. Owner explicitly approves
+  docs68 retained child-only operation; agent attempt stops at inventory before
+  database connections/SQL. Read-only diagnostic: NEON_CLI_NOT_CACHED. No retained
+  schema or live concurrency acceptance. Same approved normal-terminal command:
+  docs68; do not repeat old rollback proof. Shared development read-only,
+  production excluded; no shared apply mode, provider/install/deploy change.
+  Preserve existing discovery work for the owner-requested GitHub checkpoint.
+- **CD-03a transport closure and owner 0010 acceptance:** bounded stdlib HTTPS
+  transport pins validated numeric addresses, checks peer before HTTP, preserves
+  original TLS/Host identity, refuses credentials/proxies/automatic redirects and
+  closes workers on cancellation/deadline. Inspector binds DNS to transport,
+  rejects missing peer receipts/compression and sanitizes connection/protocol
+  errors. Offline CLI stays fixture-only; no provider enabled. Python166/166,
+  affected Ruff/format and offline graph6/contract24/evidence20/baseline10 pass.
+  Fake socket/TLS tests are not real remote TLS/provider acceptance. Owner now
+  supplies accepted child0010 receipt on br-muddy-bar-zayn69jl: rollback and
+  source/private preservation true; no migration commit/shared change;
+  restricted-role SQL verified. Do not repeat the accepted rehearsal. Actual
+  restricted LOGIN, concurrency and persistent rollout remain separately reviewed;
+  no new approval inferred. Docs24/65/67; no agent SQL/install/Git/deploy.
+- **CD-03a provider review packet and offline SSRF HTTP guardrails complete:**
+  owner directs proceeding with the next safe bounded step while live paid/keyed
+  providers remain unapproved. Added `docs/67` (provider/terms comparison, HTTP
+  inspection policy, M3-04 deferrals, and `CD-03b` sign-off checklist) and
+  stdlib-only `services/agent/src/polymatik_agent/discovery/http_guard.py`
+  (`PilotBudgetGate`, `SafeHttpInspectionPolicy`, `resolve_and_validate_host`,
+  `GuardedHttpInspector`) with 5 TDD tests (`test_discovery_http_guard.py`).
+  Enforces fail-closed monetary/provider gates, hop-by-hop SSRF/DNS-rebinding IP
+  validation, 512 KiB cap, HTML/text allowlist, CAPTCHA/paywall refusal without
+  bypass, cookie/auth stripping, and `429` retry integration with
+  `DiscoveryGraphRunner`. Python 147/147, Ruff lint/format, offline evals (6/6
+  graph, 24/24 contract, 10/10 baseline, 20/20 evidence) and Prettier pass. Zero
+  live APIs, credentials, installs, SQL, Git writes or deploys. Mandatory stop
+  gate: `CD-03b` live pilot requires explicit owner approval of search provider,
+  evaluator model, and hard USD cap (`docs/67`); `0010` child rollback remains
+  pending owner normal-terminal run (`docs24/65`). Docs24/67.
+- **CD-02 offline LangGraph discovery workflow and CLI complete:** owner authorizes
+  continuing from CD-01. Added separate bounded 10-stage LangGraph `StateGraph`
+  (`discovery-graph-v1`) under `services/agent/src/polymatik_agent/discovery/`
+  (`providers.py`, `graph.py`, `runner.py`, `cli.py`) with injected offline doubles,
+  fail-closed scope/provider checks, HTML/secret sanitization, deterministic
+  post-evaluation gate override, linked transient 429 retry vs permanent 403 block,
+  budget caps with honest shortfalls, cancellation/wall-clock timeout, action
+  logging failure refusal, `tracing_context(enabled=False)` with opt-in `TraceSink`,
+  and `--dry-run` default CLI. Added 10 TDD tests (`test_discovery_graph.py`),
+  6-scenario network-blocked graph eval (`run_discovery_graph.py`, 2-run digest
+  match) and CI registration. Existing `graph.py`, `app.py`, `evidence*.py`,
+  catalogs, `0001`–`0010` SQL and `mercor-agent-capstone` untouched. Python
+  142/142, Ruff lint/format, offline evals (6/6 graph, 24/24 contract, 10/10
+  baseline, 20/20 evidence), CLI dry-run smoke, CI/workspace foundation 16/16 and
+  Prettier pass. No live APIs, SQL, install, Git write or deploy. `0010` child
+  rollback remains pending owner normal-terminal run (docs24/65). Next bounded
+  gate: `CD-03` (provider/terms/budget pilot review requiring explicit owner
+  approval before live search). Docs24/66.
+- **CD-00 reconciliation and CD-01 offline discovery contract complete:** owner
+  authorizes transferring reusable Mercor capstone standards/policies/fixtures
+  without modifying the capstone workspace or reimporting catalogs. CD-00 confirms
+  HEAD `3c6e84c`, untracked continuous-discovery spec preserved, and 155 canonical
+  identities (149 public + 6 held covers preserved). CD-01 adds `docs/66`
+  (`discovery-policy-v1` / `discovery-rubric-v1` reconciled to 15 catalog subjects
+  and 7 kinds), `services/agent/src/polymatik_agent/discovery/` (strict Pydantic
+  models, deterministic rubric/eligibility gates, SSRF-safe canonical/held-ID
+  guards, bounded JSONL action recorder with preflight/read-back, file-only review
+  export), 10 TDD tests (`test_discovery_contract.py`), 24 frozen calibration/
+  holdout fixtures (`discovery-fixtures.json`), network-blocked 2-run harness
+  (`run_discovery_contract.py`) and offline CI check. Python 132/132, Ruff
+  lint/format, offline evals (24/24 discovery, 10/10 baseline, 20/20 evidence),
+  CI/workspace foundation 16/16 and Prettier pass. No external APIs, SQL, catalog
+  reimport, install, Git write or deploy. `0010` child rollback remains pending
+  owner normal-terminal run (docs24/65). Next bounded ticket: `CD-02` (offline
+  LangGraph discovery graph with injected doubles). Docs24/66.
 - **0010 child rollback scope approved, CLI cache blocked:** owner authorizes
   docs65's exact child-only rollback rehearsal. File-only checksum unchanged;
   initial guard3/3 pass. First attempt stops at branch-inventory with rollback

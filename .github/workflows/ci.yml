@@ -65,6 +65,10 @@ jobs:
         run: uv run --locked python tests/evaluation/run_baseline.py --output .cache/m0-05-evaluation.json
       - name: Evaluate offline evidence integrity and reference retrieval without keys
         run: uv run --locked python tests/evaluation/run_evidence.py --output .cache/evidence-evaluation.json
+      - name: Evaluate offline discovery research contract without keys
+        run: uv run --locked python tests/evaluation/run_discovery_contract.py --output .cache/discovery-contract-eval.json
+      - name: Evaluate offline LangGraph discovery workflow without keys
+        run: uv run --locked python tests/evaluation/run_discovery_graph.py --output .cache/discovery-graph-eval.json
 
   deploy-preview:
     name: Deploy Cloudflare development preview

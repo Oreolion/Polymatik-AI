@@ -1,5 +1,271 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-14 — M1-05d child rollout tool, approval and blocked live attempt
+
+Owner asks for the next major checkpoint and GitHub push. Inspected working tree,
+README, source of truth, backlog, docs65 and actual study SQL/repository/tests;
+preserved the existing uncommitted discovery implementation. Applied the installed
+Neon PostgreSQL guidance: retain pg/Hyperdrive runtime, direct verified connections
+only for this explicit operator. No dependency, immutable SQL or app/UI edits.
+
+Added `scripts/study-rollout.mjs`, `scripts/study-verify.mjs`, rollout tests and
+docs68. Root/test:study scripts include the new tests. README/docs65 distinguish
+the accepted rollback proof from retained child/shared rollout. The operator pins
+0010 SHA256, ten migrations, branch/endpoint/URI/role, and permits only file-only
+plan or child-only apply. It takes migration/operator locks, preserves old data/
+protections, checks forced own-user RLS and grants, treats lost COMMIT as unknown,
+drains writers and closes connections. Matching retries skip DDL/ledger writes.
+
+Verification uses three independent existing app logins and actual postgresStudy
+SQL, with `pg_locks` observation before releasing the first writer. Four races
+cover first note/queue writes, deletion versus stale resurrection and queue
+replacement. Two-user/cross-user/unsigned checks follow. Cleanup selects only two
+random synthetic subjects confirmed absent beforehand; source/private fingerprints
+are checked after success or failure. No owner SET ROLE concurrency claim.
+Alternatives rejected: repeating accepted rollback proof cannot establish LOGIN;
+startup migrations or shared-development changes exceed this ticket. Docs68
+records exact effects, risks, retained migration recovery and source links.
+
+Agent-run Windows Node24.22.1 evidence (ignored local files):
+
+- TDD red import failure: `.cache/study-rollout-red.txt`.
+- Full root suite, serial, before final diagnostic test: **410/410**,0 skips,
+  167845ms; `.cache/study-rollout-root-tests.txt`.
+- Final focused rollout suite: **14/14**,1377ms;
+  `.cache/study-rollout-focused-final.txt`. Includes scope/URI guards, rollback,
+  ambiguous commit, retries, orchestration, preservation, cleanup/close failure,
+  observed-waiter refusal, true LOGIN refusal and fixed/redacted CLI reasons.
+- Root tsc and six workspace tsc checks pass; final root after diagnostic edit:
+  `.cache/study-rollout-types-final.txt`; workspace logs
+  `.cache/study-rollout-types-{packages-*,apps-*}.txt`.
+- Repository ESLint exits0 (`.cache/study-rollout-lint-final.txt`); final affected
+  ESLint exits0 (`.cache/study-rollout-lint-focused-final.txt`). Repository
+  Prettier passes (`.cache/study-rollout-format.txt`); docs/README/AGENTS are
+  deliberately excluded by the existing planning-package ignore policy.
+- The preceding Python166/166 and offline graph6/contract24/evidence20/baseline10
+  remain applicable; Python and ranking are unchanged by this ticket. No new
+  browser/build proof is claimed for these operator-only changes.
+
+Owner then explicitly approves docs68 child-only retained migration and fixture
+verification. Agent runs `node scripts/study-rollout.mjs --apply-child` directly.
+It fails at inventory with `commit_state=not_committed`, cleanup not_started,
+preservation not_checked, before database connections/SQL. A subsequent bounded
+read-only inventory diagnostic reports **NEON_CLI_NOT_CACHED** in
+`.cache/study-inventory-diagnostic.txt`. Initial receipt discarded the safe CLI
+reason and used ambiguous recovery wording; a tested allowlist now retains only
+fixed CLI reasons and says **any** committed migration is retained. No raw errors,
+credentials or rows printed. Shell inline diagnostic quoting failed before CLI;
+the equivalent ignored file diagnostic then produced the safe result above.
+
+Actual retained SQL, LOGIN/concurrency and application/hosted acceptance remain
+open; no migration/shared/production change occurred. Do not rerun the accepted
+rollback rehearsal or request approval again for this exact child scope. Copyable
+approved command/cache warm-up are in docs68. The next gate is its real child
+receipt before separately reviewed shared rollout. Code rollback removes these
+explicit tools; after a future committed migration, preserve it and user data.
+
+The owner-requested GitHub checkpoint will include these tools plus the already
+verified offline discovery modules/fixtures and CI evaluations; no remote SQL hook
+is introduced. Local .git is read-only; authenticated GitHub publication is
+independent of local metadata. Remote commit/ref outcome is reported separately.
+
+### 2026-12-14 — CD-03a pinned HTTPS transport and cancellation closure
+
+Owner requests the next implementation. Inspected current Git status, README,
+source of truth, backlog, docs66/67 and the actual offline discovery modules.
+Preserved the existing uncommitted CD-01/CD-02/CD-03a work. No provider, evaluator
+or monetary-cap approval exists, so live CD-03b remains disabled.
+
+The prior inspector validated DNS but did not pass the resulting addresses into
+its transport. Added `discovery/http_transport.py` with `PinnedHttpsTransport`:
+numeric-IP-only connections, original hostname for verified TLS and HTTP Host,
+peer check before HTTP, one request without redirect/proxy/cookie handling,
+capped reads, framing-error redaction and socket shutdown on deadline/cancel.
+`http_guard.py` now requires the resolved-address transport contract and matching
+peer receipt, covers DNS/redirects with one deadline, refuses compression and
+non-200 content, and exposes only fixed transport error codes. Re-exported the
+transport in `discovery/__init__.py`; the CLI remains fixture-only and unmodified.
+
+Added `test_discovery_http_transport.py` and extended guard tests. Alternatives:
+DNS validation alone permits a second-lookup race; an additional HTTP dependency
+is unnecessary for this single-request boundary. Tests use the actual standard
+HTTP parser over fake sockets/TLS wrapping, with no external network, and verify
+connection arguments, Host/SNI, byte caps, TLS/peer failures, cancellation and
+protocol-error privacy. They do not establish real TLS handshakes, remote DNS,
+scientific accuracy, provider terms, prices or cost enforcement in a live pilot.
+
+Agent-run Windows Python3.12.6 evidence:
+
+- TDD red: new transport test import fails before implementation;
+  `.cache/discovery-transport-red.txt`.
+- First focused guard/transport checks21/21; full suite first165/166 with one
+  failure caused by globally replacing `socket.socket` while Windows' event loop
+  tests that type. Scoped the fake to the transport's imported Socket symbol;
+  no product assertions/deadlines relaxed. First output:
+  `.cache/discovery-transport-suite.txt`.
+- Final full `python -m pytest --basetemp=.cache/pytest-http-confirm`:
+  **166/166**,29.23s, no skips; `.cache/discovery-transport-suite-final.txt`.
+- Affected Ruff lint: `All checks passed!`; Ruff format:14 files formatted.
+- Offline graph6/6 with two-run digest match; contract24/24 with two-run match;
+  evidence20/20 and original baseline10/10. Reports:
+  `.cache/discovery-transport-{graph,contract,evidence,baseline}-eval.json`.
+  Counts are unchanged from the previous offline baselines; no factual-quality
+  improvement or live-provider acceptance is inferred from them.
+
+No app/UI/TypeScript, dependency, database, provider config, Git metadata or
+deployment change. Per-call direct connections and worker/watchdog lifetimes are
+bounded; no new pool or background discovery scheduler. Code rollback restores
+the prior offline inspector; preserve accepted SQL and owner data. No browser
+review is applicable to this server-only ticket. Next live discovery dependency:
+owner's explicit docs67 provider/evaluator/hard-cap decision.
+
+### 2026-12-14 — owner 0010 child rollback receipt accepted
+
+Owner normal-terminal `node scripts/study-storage-rehearsal.mjs --rehearse`
+reports branch `br-muddy-bar-zayn69jl`, migration0010, verified=true,
+fixtures_rolled_back=true, migration_committed=false, source_unchanged=true,
+private_data_preserved=true, shared_development_changed=false,
+restricted_role_sql_verified=true, restricted_login_tested=false and
+concurrency_tested=false. This closes the isolated rollback-only SQL gate;
+do not repeat it. This is owner-reported evidence, not an agent-run database
+operation. No persistent child/shared migration or live account-study acceptance
+follows. Docs65 now records the accepted receipt and the remaining separately
+reviewed restricted-login/concurrency/persistent-rollout scope.
+
+### 2026-12-08 — CD-03a provider review packet and offline SSRF HTTP inspection guardrails
+
+Owner directs proceeding with the next safe bounded step; per `AGENTS.md`
+mandatory stop conditions, live paid/keyed providers remain disabled until
+explicit owner approval of provider choice, evaluator model, and hard USD cap.
+Implemented offline `CD-03a`:
+- `docs/67_DISCOVERY_PROVIDER_PILOT_REVIEW.md`: search provider comparison
+  (Exa primary candidate vs alternatives; YouTube/Books/Scholarly deferred to
+  separate M3-04 reviews), original-source HTTP inspection policy, fail-closed
+  pilot budget gate, and concrete `CD-03b` owner authorization checklist.
+- `services/agent/src/polymatik_agent/discovery/http_guard.py`: stdlib-only
+  `PilotBudgetGate`, `SafeHttpInspectionPolicy`, `resolve_and_validate_host`,
+  `HttpTransport`/`HttpResponse`, and `GuardedHttpInspector` (`InspectionAdapter`).
+- `services/agent/tests/test_discovery_http_guard.py`: 5 TDD tests (failed
+  `ImportError` before implementation, then passed) covering fail-closed pilot
+  budget gates, DNS rebinding/non-global IP rejection, SSRF redirect & loop
+  blocking, 512 KiB byte cap, content-type allowlist, CAPTCHA/paywall refusal,
+  script stripping, transient `429` retry integration with `DiscoveryGraphRunner`,
+  and zero network sockets.
+
+Agent-run Windows Python `3.12.6` / `uv 0.11.7` checks:
+- TDD Red run: `uv run --locked pytest --basetemp=.cache/pytest-tmp services/agent/tests/test_discovery_http_guard.py`
+  failed with `ImportError: cannot import name 'GuardedHttpInspector'`.
+- Full Python suite: `uv run --locked pytest --basetemp=.cache/pytest-tmp` passes
+  **147/147** (`15.91s`, zero failures/skips: `5` new CD-03a guard tests + `10`
+  CD-02 graph tests + `10` CD-01 contract tests + `122` existing tests).
+- Ruff lint & format: `uv run --locked ruff check .` (`All checks passed!`) and
+  `uv run --locked ruff format --check .` (`47 files already formatted`).
+- Offline Python evaluation harnesses (zero external calls / network blocked):
+  `run_baseline.py` **10/10**, `run_evidence.py` **20/20**, `run_discovery_contract.py`
+  **24/24**, `run_discovery_graph.py` **6/6** (2-run digest match `True`).
+- Prettier check on all touched Markdown/JSON/YAML files passes.
+
+No live network calls, external providers, credentials, dependency installs, SQL,
+Git writes, or deployments occurred. Live `CD-03b` pilot remains strictly blocked
+until owner completes the `docs/67` authorization checklist; `0010` child rollback
+rehearsal remains pending owner normal-terminal execution (`docs/65`).
+
+### 2026-12-08 — CD-02 offline LangGraph discovery workflow and dry-run CLI
+
+Owner authorizes `CD-02` after `CD-01` acceptance. Implemented bounded 10-stage
+LangGraph discovery workflow (`discovery-graph-v1`) under
+`services/agent/src/polymatik_agent/discovery/`:
+- `providers.py`: typed `SearchAdapter`, `InspectionAdapter`, `CorroborationAdapter`,
+  `EvaluatorAdapter` Protocols, strict DTOs (`DiscoveryBudget`, `DiscoveryJobSpec`,
+  `SearchLead`, `InspectionResult`, `CorroborationResult`, `EvaluationDraft`,
+  `ProviderTransientError`), and offline fixture doubles.
+- `graph.py`: 10-stage `StateGraph` (`validate_job` → `plan` → `discover` →
+  `normalize_dedupe` → `inspect` → `verify` → `evaluate` → `enrich` → `stage` →
+  `finalize`) with HTML/secret sanitization, deterministic post-evaluation gate
+  downgrade (`MODEL_OUTPUT_GATE_OVERRIDE`), linked transient retries, non-retried
+  permanent blocks, budget exhaustion with shortfalls, cancellation, and
+  logging-compromise refusal.
+- `runner.py`: `DiscoveryGraphRunner` enforcing `asyncio.timeout`, cancellation,
+  `tracing_context(enabled=False)`, and optional sanitized `TraceSink`.
+- `cli.py`: offline CLI (`python -m polymatik_agent.discovery.cli`) defaulting to
+  `--dry-run` and refusing non-`fixture` providers; fixed `REPO_ROOT` parent depth
+  (`parents[5]`) and removed eager `cli` package re-export after initial smoke test
+  caught `runpy` warning and empty identity-index fallback.
+- `services/agent/tests/test_discovery_graph.py`: 10 TDD tests (failed
+  `ImportError` before implementation, then passed).
+- `tests/evaluation/run_discovery_graph.py` & `.github/workflows/ci.yml`: 6-scenario
+  network-blocked offline graph evaluation harness with 2-run repeatability check.
+
+Agent-run Windows Python `3.12.6` / `uv 0.11.7` / Node checks:
+- TDD Red run: `uv run --locked pytest --basetemp=.cache/pytest-tmp services/agent/tests/test_discovery_graph.py`
+  failed with `ImportError: cannot import name 'DISCOVERY_GRAPH_VERSION'`.
+- Full Python suite: `uv run --locked pytest --basetemp=.cache/pytest-tmp` passes
+  **142/142** (`12.55s`, zero failures/skips: `10` new CD-02 graph tests + `10`
+  CD-01 contract tests + `122` existing tests).
+- Ruff lint & format: `uv run --locked ruff check .` (`All checks passed!`) and
+  `uv run --locked ruff format --check .` (`45 files already formatted`).
+- Offline Python evaluation harnesses (zero external calls / network blocked):
+  - `run_discovery_graph.py --output .cache/discovery-graph-eval.json`: **6/6**
+    scenarios, 2-run digest & artifact hashes identical, `external_model_calls: 0`.
+  - `run_discovery_contract.py --output .cache/discovery-contract-eval.json`: **24/24** cases.
+  - `run_baseline.py --output .cache/m0-05-evaluation.json`: **10/10** cases.
+  - `run_evidence.py --output .cache/evidence-evaluation.json`: **20/20** synthetic cases.
+- Offline CLI dry-run smoke: `uv run --locked python -m polymatik_agent.discovery.cli`
+  exits `0`, `dry_run: true`, `exported: false`, `blocked: 1`, `needs_review: 2`
+  (confirming `fx-held-quantum` held-overlap detection against all 155 canonical IDs),
+  zero warnings.
+- CI/workspace Node guards: `node --test tests/foundation/preview-workflow.test.mjs tests/foundation/workspace.test.mjs`
+  passes **16/16** (`4290ms`, zero failures/skips).
+- Prettier check on all touched Markdown/JSON/YAML files passes.
+
+Existing `graph.py` (`m0-05-v1`), `app.py`, `evidence*.py`, `catalog/`, `assets/`,
+`db/migrations/0001`–`0010`, and `mercor-agent-capstone` are untouched. No live
+provider, SQL, install, Git write, or deployment ran. Offline graph doubles do not
+establish live web retrieval, provider cost, or human factual accuracy. Next bounded
+gate: `CD-03` (owner-reviewed search/inspection provider/terms/budget pilot spike),
+separate from pending `0010` normal-terminal child rollback rehearsal (`docs/65`).
+
+### 2026-12-08 — CD-00 reconciliation and CD-01 offline discovery research contract
+
+Owner authorizes transferring reusable standards, policies, and evaluation fixtures
+from the read-only Mercor capstone workspace (`mercor-agent-capstone`) alongside
+`docs/POLYMATIK_CONTINUOUS_KNOWLEDGE_DISCOVERY_AND_RECOMMENDATION_INTEGRATION.md`,
+starting with CD-00 inspection/reconciliation and then proceeding with CD-01.
+
+CD-00 read-only inspection confirms `HEAD` `3c6e84cc90f1ece827afa08947e30cc7caa0d2f5`,
+untracked owner spec preserved, zero changes to `mercor-agent-capstone`, and `155`
+canonical catalog identities already integrated across `assets/catalog_staging.json`
+(`60`, `54` approved + `6` held) and `catalog/catalog_candidates.json` (`105` Run 3
+entries → `95` new + `10` exact-URL aliases, `3` held overlaps). Capstone standards
+(`01`–`05`), Run 1/2/3 artifacts, `log_action.mjs`, `validate_outputs.py`, and
+evaluations were inspected read-only; `run_02_evaluation.md` and `run_comparison.md`
+remain drafts without independent human accuracy labels, so historical fixtures are
+explicitly tagged `historical_agent_provisional`.
+
+CD-01 implements:
+- `docs/66_DISCOVERY_RESEARCH_STANDARDS.md` (`discovery-policy-v1`, `discovery-rubric-v1`)
+- `services/agent/src/polymatik_agent/discovery/{__init__,models,identity,actions,policy,export}.py`
+- `services/agent/tests/test_discovery_contract.py` (10 TDD tests: failed `ModuleNotFoundError` before implementation, then passed)
+- `tests/evaluation/discovery-fixtures.json` (24 frozen cases: 16 calibration, 8 holdout; historical capstone patterns + synthetic adversarial/SSRF/injection/rights/held-overlap cases)
+- `tests/evaluation/run_discovery_contract.py` (network-blocked offline harness with 2-run repeatability check) and offline CI registration in `.github/workflows/ci.yml`
+
+Agent-run Windows Python `3.12.6` / `uv 0.11.7` / Node checks:
+- TDD Red run: `uv run --locked pytest services/agent/tests/test_discovery_contract.py` fails with `ModuleNotFoundError: No module named 'polymatik_agent.discovery'`.
+- Focused & full Python suite: `uv run --locked pytest --basetemp=.cache/pytest-tmp` passes **132/132**, zero failures/skips (`10/10` new discovery contract tests + `122/122` existing tests; `--basetemp=.cache/pytest-tmp` used because Windows sandbox denies default user Temp pytest scan).
+- Ruff lint and formatting: `uv run --locked ruff check .` (`All checks passed!`) and `uv run --locked ruff format --check .` (`39 files already formatted`).
+- Offline Python evaluation harnesses (zero network/external calls):
+  - `uv run --locked python tests/evaluation/run_discovery_contract.py --output .cache/discovery-contract-eval.json`: **24/24** cases (`calibration 16/16`, `holdout 8/8`), ledger valid, 2-run digest & artifact hashes identical (`8183dd5205c0c93d5a6d5c06a1e71d4917940383f99c04bcde54d47c436a8531`), `external_model_calls: 0`.
+  - `uv run --locked python tests/evaluation/run_baseline.py --output .cache/m0-05-evaluation.json`: **10/10** cases.
+  - `uv run --locked python tests/evaluation/run_evidence.py --output .cache/evidence-evaluation.json`: **20/20** synthetic cases.
+- CI/workspace Node guards: `node --test tests/foundation/preview-workflow.test.mjs tests/foundation/workspace.test.mjs` passes **16/16**, zero failures/skips.
+- Prettier check on touched Markdown/JSON/YAML files passes (verified after doc updates).
+
+No SQL, migration, role grant, provider integration, dependency install, catalog
+reimport, Git write, or deployment ran. The already-approved `0010` child rollback
+rehearsal remains pending owner normal-terminal execution (`docs/65`). Offline fixture
+passes do not claim independent human factual accuracy, live web search, or hosted
+runtime readiness. Next smallest ticket: `CD-02` (offline LangGraph discovery graph).
+
 ### 2026-12-07 — approved 0010 rollback rehearsal, offline CLI cache blocker
 
 Owner's continuation approves the concrete child-only rollback scope previously

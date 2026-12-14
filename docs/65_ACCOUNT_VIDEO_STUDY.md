@@ -76,6 +76,23 @@ connector; migrations/rehearsals use separately verified direct development targ
 
 ## Verification and approval boundary
 
+**14 December — owner SQL receipt accepted.** The owner ran the approved
+`--rehearse` command and reports child `br-muddy-bar-zayn69jl`, migration `0010`,
+`verified=true`, `fixtures_rolled_back=true`, `migration_committed=false`,
+`source_unchanged=true`, `private_data_preserved=true`,
+`shared_development_changed=false`, and `restricted_role_sql_verified=true`.
+The isolated rollback gate is closed; do not repeat this accepted probe.
+`restricted_login_tested=false` and `concurrency_tested=false` remain explicit.
+No persistent migration, shared rollout or deployed account-study acceptance
+follows from this result. The next SQL scope is a separately reviewed plan for
+restricted-login/concurrent-writer proof and persistent child rollout.
+The new [child rollout review](68_ACCOUNT_STUDY_CHILD_ROLLOUT.md) now provides
+the fixed-target tool, local tests, retained-change scope and recovery plan.
+Its child-only retained scope was explicitly approved on 14 December. The agent
+attempt stopped at CLI inventory before any database connection or SQL; a safe
+read-only diagnostic reports `NEON_CLI_NOT_CACHED`. The persistent SQL/login/
+concurrency gate remains open. No shared-development apply mode is implemented.
+
 Agent checks and exact receipts are in docs24. Deterministic tests use identity
 and SQL doubles; the built Worker checks exercise real BFF routing/serialization
 with synthetic Neon/storage. These cannot prove real PostgreSQL isolation,
@@ -88,7 +105,7 @@ Safe file-only inspection command:
 bash scripts/node24.sh node scripts/study-storage-rehearsal.mjs --plan
 ```
 
-The next **separately approved** privileged operation is a rollback-only rehearsal
+The now owner-accepted privileged operation was a rollback-only rehearsal
 on existing `dev-catalog-expansion` (`br-muddy-bar-zayn69jl`), database `neondb`.
 The source `dev-auth-working` is read-only for preservation checks. It verifies
 both fixed endpoints before credentials, checks the accepted 0001–0009 checksums,
@@ -100,22 +117,21 @@ cross-user INSERT/UPDATE denial and database field/position constraints. No ledg
 insert or COMMIT is permitted. Membership, DDL and fixtures roll back; bounded
 fingerprints recheck source/private data/protections and role memberships.
 
-The owner approved this exact child-only rollback scope on 7 December 2026.
-The same approved command is:
+The owner approved this exact child-only rollback scope on 7 December 2026
+and successfully ran it on 14 December. Historical command (do not repeat):
 
 ```bash
 bash scripts/node24.sh node scripts/study-storage-rehearsal.mjs --rehearse
 ```
 
-There is **no apply mode**. The agent's first approved attempt stopped at CLI
+There is **no apply mode**. Before the owner success above, the agent's first approved attempt stopped at CLI
 branch inventory before any database connection or SQL; it does not establish a
 database failure or successful rehearsal. See docs24 for the bounded diagnostic
 follow-up. No repeated approval is needed for this unchanged child-only scope.
 The safe diagnostic retry confirms `NEON_CLI_NOT_CACHED` at branch inventory;
-this session cannot supply the pinned CLI from its offline npm cache. Run the
-same approved command in the owner's normal terminal. If that cache also lacks
-it, first run `bash scripts/node24.sh npx.cmd --yes neon@8.23.1 --version`, then
-repeat the rehearsal. No login, database-permission or schema repair is indicated
+that agent attempt could not supply the pinned CLI through its offline npm lookup.
+This historical blocker is superseded for SQL acceptance by the owner receipt;
+no cache warm-up or rehearsal retry is requested. No database-permission or schema repair was indicated
 by this cache failure. No SQL has run in either agent attempt.
 Successful SET ROLE SQL is
 not a real restricted-login connection or concurrent-writer test. Those checks,

@@ -66,10 +66,14 @@ or automatic watch tracking. See the [video workspace](docs/61_VIDEO_LEARNING_WO
 
 The next local [account study checkpoint](docs/65_ACCOUNT_VIDEO_STUDY.md) adds
 explicit private notes/Watch later, browser-to-account copying, revision conflicts
-and per-lesson download/removal. Its new 0010 schema is prepared but has not run;
-live account study storage remains unavailable until the isolated SQL gate and
-separately reviewed rollout. Browser notes remain independent.
-The owner verified the isolated
+and per-lesson download/removal. The owner verified migration0010 in an isolated
+rollback-only rehearsal; it has not been retained. A new
+[child rollout and concurrency tool](docs/68_ACCOUNT_STUDY_CHILD_ROLLOUT.md) is
+prepared and tested locally. Its retained child-only scope is owner-approved;
+the agent attempt stopped at CLI inventory (`NEON_CLI_NOT_CACHED`) before SQL.
+Shared-development account study remains unavailable until a separately reviewed
+rollout. Browser notes remain independent.
+For the earlier catalog expansion, the owner verified the isolated
 rollback-only rehearsal and subsequent permanent child rollout, including the
 restricted login and private preservation on both targets. Rendered and hosted
 acceptance remain open. Historical catalog identities are preserved. See the
