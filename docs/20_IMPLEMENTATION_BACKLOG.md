@@ -4,6 +4,75 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**15 December — CD-04a offline human-review queue & digest-bound publication planner:**
+owner selects option 1 (`CD-04a`) and requests push/deploy when done. Added
+file-only review/planning layer under `services/agent/src/polymatik_agent/discovery/`:
+`review.py` (`CoverApprovalRef`, `ReviewDecisionRecord`, `PublicationPlan`,
+`compute_candidate_digest`, `load_review_manifest`, `build_publication_plan`,
+`write_publication_plan`), `review_cli.py` (strict `--plan`-only CLI, no apply
+mode), 4 TDD tests (`test_discovery_review.py`), and `docs/71`. Enforces
+exact SHA-256 digest binding per candidate, explicit `resource-covers/<id>/cover-vN.webp`
+cover approval (`cover_license_verified=True`), held/existing catalog identity
+conflict checks (`155` canonical / `6` held), duplicate/unresolved decision
+rejection, fail-closed `ready_for_apply=False` on any conflict, and deterministic
+2-run `plan_sha256` digests with zero DB writes, sockets, or paid APIs. Python
+170/170, Ruff lint/format, `review_cli --help` (`-W error`), and all 4 offline
+Python evals (24/24 contract, 6/6 graph, 10/10 baseline, 20/20 evidence) pass.
+Docs24/71.
+
+**15 December — CD-08a interest-aware candidate retrieval and publisher diversity:**
+owner selects option 1 after CD-07 baseline. Implemented additive, unmounted
+`apps/api/src/feed-retrieval.ts` (`interest-pool-v2`: 60/20/20 primary/secondary/
+exploration quota pool in `selectInterestAwarePool` & parameterized
+`postgresInterestAwareFeedCandidates`, plus `rankFeedV2` with calibrated `-1/-1.5`
+publisher diversity and explicit `subjects-v1` fallback), offline A/B + ablation
+harness (`tests/evaluation/feed-ab-comparison.mjs`), and 4 TDD contract tests
+(`tests/contracts/feed-retrieval-v2.test.mjs`, auto-included in `pnpm test`).
+Ablation caught and fixed two early design defects (10k secondary-match starvation
+and overly aggressive publisher penalty). Against unchanged `subjects-v1` on the
+frozen CD-07 14-profile dataset: `pool_recall` rises `74.19% → 100%` (149),
+`25.23% → 77.83%` (`3.08×` at 1k), and `2.90% → 12.35%` (`4.26×` at 10k);
+`Precision@10` `+0.0571 / +0.1357`; `NDCG@10` `+0.0129 / +0.0305`; adjacent
+publisher repetition `10.32%/12.70% → 0.00%`; zero regressions or leakage.
+Active runtime/DB stays `subjects-v1` (preserving `0005` `CHECK (policy = 'subjects-v1')`).
+Feed contracts 32/32, API/root `tsc`, ESLint and Prettier pass. Docs24/70.
+
+**15 December — CD-07 offline growing-pool recommendation evaluation:**
+owner authorizes running the recommended offline recommendation benchmark before
+the next implementation milestone. Added frozen 14-profile synthetic fixture set
+(`tests/evaluation/feed-growing-pool-fixtures.json`), offline benchmark harness
+(`tests/evaluation/feed-growing-pool.mjs`) exercising unchanged
+`postgresFeedCandidates()`, `rankFeed()` (`subjects-v1`), and `persistedFeedPage()`
+across `149 / 1,000 / 10,000` synthetic catalogs, and 2 TDD contract tests
+(`tests/contracts/feed-growing-pool.test.mjs`, auto-included by `pnpm test`).
+Quantifies baseline pool starvation under the fixed 100-item round-robin cap
+(`pool_recall_of_relevant` drops `74.19% → 25.23% → 2.90%`; starvation rises
+`25.81% → 74.77% → 97.10%` while `15/15` subject coverage and all zero-leakage,
+explanation, and `FEED_CHANGED` cursor invariants hold). All 28/28 feed contract
+tests, root `tsc`, ESLint, and Prettier pass; `feed-baseline.mjs` and ranking
+logic remain untouched. Zero API keys, SQL, or deploys. Report & evidence:
+`docs/69` and `docs/24`. Preserves existing 15 December `0010` inventory work.
+
+**15 December — inventory timeout isolation:** latest owner retry fails before
+database access with NEON_CLI_TIMEOUT. Earlier committed child0010 remains.
+Added read-only --check-inventory with fixed CLI/source/child step labels and
+no connection-string retrieval or SQL; normal apply labels credential calls too.
+Shared CLI failure classifier preserves explicit auth/cache/network signals
+before a later timeout, without treating successful login output as missing auth.
+Related145/145 and final focused55/55, root types/lint/format pass (docs24).
+Agent diagnostic remains blocked at cli-version/NEON_CLI_NOT_CACHED. Next: owner
+read-only diagnostic receipt from docs68; no migration replay or new approval.
+
+**15 December — child0010 committed, verification recovery prepared:** owner
+receipt reports verification failure after commit, with fixture cleanup and
+preservation confirmed. No child reapply/rollback. Added allowlisted step/reason/
+SQLSTATE diagnostics through cleanup and moved the first writer's pause to before
+COMMIT, after its mutation is prepared and its actual lock acquired. Same observed
+waiter/conflict gates and application deadlines. Original remote cause unknown;
+the prior verifier discarded it. Study37/37, root types, repository lint pass;
+format result and evidence in docs24. Next is the same already-approved child
+verification retry (docs68), then separate shared rollout review. No new SQL ran.
+
 **14 December — M1-05d child rollout operator prepared; remote proof blocked:**
 new `study-rollout.mjs`/`study-verify.mjs` bind exact child/endpoint/0010 checksum,
 atomic migration ledger, preservation, true restricted LOGIN, database-observed

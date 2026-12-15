@@ -141,7 +141,6 @@ export async function runNeon(args, spawnProcess = spawn) {
     child.on('close', (code) => {
       if (oversized) reject(new RehearsalError('NEON_OUTPUT_INVALID'));
       else if (code === 0) resolve(stdout.trim());
-      else if (child.killed) reject(new RehearsalError('NEON_CLI_TIMEOUT'));
       else if (/\bENOTCACHED\b/.test(stderr))
         reject(new RehearsalError('NEON_CLI_NOT_CACHED'));
       else if (/EPERM|EACCES/.test(stderr))
@@ -152,6 +151,13 @@ export async function runNeon(args, spawnProcess = spawn) {
         )
       )
         reject(new RehearsalError('NEON_NETWORK_FAILED'));
+      else if (
+        /\bAwaiting authentication\b|\bAuth Url:|\bauthentication required\b|\bnot authenticated\b|\blogin required\b/i.test(
+          stderr + stdout,
+        )
+      )
+        reject(new RehearsalError('NEON_LOGIN_REQUIRED'));
+      else if (child.killed) reject(new RehearsalError('NEON_CLI_TIMEOUT'));
       else if (/login|authenticat|credentials|profile/i.test(stderr + stdout))
         reject(new RehearsalError('NEON_LOGIN_REQUIRED'));
       else reject(new RehearsalError('NEON_CLI_FAILED'));

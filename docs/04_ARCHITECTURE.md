@@ -466,6 +466,37 @@ actual evidence and delivery limits: docs/24.
 
 ## Candidate catalog and video boundary — 1 December 2026
 
+### Account study verification boundary — 15 December 2026
+
+An operator's committed migration and its postcommit acceptance are separate
+states. Owner receipt for child0010 confirms commit, fixture cleanup and protected
+data preservation, but verification failed. Retain the ledger/schema; a matching
+retry verifies without repeating DDL. Never report this as live account-study
+acceptance or promote the shared database on that receipt alone (docs68).
+
+Concurrency proof uses the actual restricted-login repository and a genuinely
+blocked writer observed in `pg_locks`. Pause the first writer after its mutation
+is prepared and before sending COMMIT, with its acquired transaction lock still
+held. Pausing immediately after acquisition unnecessarily includes all later
+client/database round trips in the contender's one-second lock budget. This is a
+harness timing risk, not an established diagnosis of the original failed run.
+Application lock/statement limits stay unchanged; a lock timeout cannot satisfy
+the required revision conflict. PostgreSQL documents transaction-level advisory
+lock lifetime and lock observation in its [explicit-locking guide](https://www.postgresql.org/docs/18/explicit-locking.html#ADVISORY-LOCKS).
+
+Safe receipts retain fixed verification steps/reasons and bounded SQLSTATEs
+through cleanup; raw errors and user content remain private. Deterministic
+transport doubles prove harness order/redaction, not real remote SQL. A real
+child retry remains required before a separately reviewed shared rollout.
+
+CLI process inventory is a separate failure domain from database migration and
+verification. A preconnection attempt's not_committed state cannot describe an
+earlier retained migration. Read-only CLI/version and fixed branch/compute
+diagnostics must identify each failed step, request no database connection
+strings and run no SQL (docs68). Preserve explicit authentication/cache/network
+signals rather than replacing them all with timeout; do not infer a login fault
+from a successful login message. No automatic SQL retry or increased deadline.
+
 **4 December learning pilot:** docs62 describes a draft versioned public-content
 manifest and browser-local progress. `/learn` is disabled unless the exact
 server preview flag is enabled. Primary citations and original exercises are not

@@ -10,7 +10,10 @@ import { activationTarget } from './catalog-activation.mjs';
 import { activationConnection } from './catalog-activate.mjs';
 import { runNeon } from './catalog-rehearsal.mjs';
 import { verifyApplicationRole } from './catalog-role.mjs';
-import { verifyStudyLogin } from './study-verify.mjs';
+import {
+  verifyStudyLogin,
+  studyVerificationDiagnostic,
+} from './study-verify.mjs';
 
 const checksum =
   '27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e';
@@ -19,6 +22,26 @@ export const studyTables = Object.freeze([
   'video_queues',
   'video_queue_items',
 ]);
+const inventorySteps = [
+  'cli-version',
+  'source-branch',
+  'source-compute',
+  'source-owner-connection',
+  'child-branch',
+  'child-compute',
+  'child-owner-connection',
+  'child-app-connection',
+];
+async function studyCliCall(neon, args, step) {
+  try {
+    return await neon(args);
+  } catch (error) {
+    throw Object.assign(Error('STUDY_INVENTORY_FAILED'), {
+      code: error?.code,
+      inventoryStep: step,
+    });
+  }
+}
 const protectedTables = Object.freeze([
   'content_items',
   'users',
@@ -66,22 +89,20 @@ export async function studyRolloutPlan() {
   };
 }
 
-export async function resolveStudyConnections(name, neon = runNeon) {
+async function inspectStudyTarget(name, neon) {
   requireThat(
     ['development', 'rehearsal'].includes(name),
     'STUDY_TARGET_INVALID',
   );
   const target = activationTarget(name),
-    global = ['--project-id', target.projectId];
+    global = ['--project-id', target.projectId],
+    prefix = name === 'development' ? 'source' : 'child';
   const branch = JSON.parse(
-    await neon([
-      'branches',
-      'get',
-      target.branchId,
-      ...global,
-      '--output',
-      'json',
-    ]),
+    await studyCliCall(
+      neon,
+      ['branches', 'get', target.branchId, ...global, '--output', 'json'],
+      `${prefix}-branch`,
+    ),
   );
   requireThat(
     branch.id === target.branchId &&
@@ -94,16 +115,20 @@ export async function resolveStudyConnections(name, neon = runNeon) {
     'STUDY_BRANCH_UNSAFE',
   );
   const computes = JSON.parse(
-    await neon([
-      'postgres',
-      'computes',
-      'list',
-      ...global,
-      '--branch',
-      target.branchId,
-      '--output',
-      'json',
-    ]),
+    await studyCliCall(
+      neon,
+      [
+        'postgres',
+        'computes',
+        'list',
+        ...global,
+        '--branch',
+        target.branchId,
+        '--output',
+        'json',
+      ],
+      `${prefix}-compute`,
+    ),
   );
   requireThat(Array.isArray(computes), 'STUDY_ENDPOINT_INVALID');
   const writers = computes.filter(
@@ -116,25 +141,69 @@ export async function resolveStudyConnections(name, neon = runNeon) {
       writers[0].host === target.host,
     'STUDY_ENDPOINT_INVALID',
   );
+  return target;
+}
+
+export async function checkStudyInventory(neon = runNeon) {
+  try {
+    const version = await studyCliCall(neon, ['--version'], 'cli-version');
+    if (version.trim() !== '8.23.1')
+      throw Object.assign(Error('STUDY_CLI_VERSION_INVALID'), {
+        code: 'NEON_OUTPUT_INVALID',
+        inventoryStep: 'cli-version',
+      });
+    await inspectStudyTarget('development', neon);
+    await inspectStudyTarget('rehearsal', neon);
+    return {
+      event: 'study_inventory',
+      verified: true,
+      cli_version: '8.23.1',
+      credentials_requested: false,
+      database_inspected: false,
+      sql_run: false,
+    };
+  } catch (error) {
+    const failure = studyRolloutFailure(error, 'inventory', 'not_committed');
+    throw Object.assign(Error('STUDY_INVENTORY_FAILED'), {
+      receipt: {
+        event: 'study_inventory_failure',
+        reason: failure.reason,
+        inventory_step: failure.inventory_step,
+        credentials_requested: false,
+        database_inspected: false,
+        sql_run: false,
+      },
+    });
+  }
+}
+
+export async function resolveStudyConnections(name, neon = runNeon) {
+  const target = await inspectStudyTarget(name, neon),
+    global = ['--project-id', target.projectId],
+    prefix = name === 'development' ? 'source' : 'child';
   const uris = {};
   for (const role of name === 'rehearsal'
     ? ['neondb_owner', 'polymatik_app']
     : ['neondb_owner']) {
     uris[role] = activationConnection(
-      await neon([
-        'connection-string',
-        target.branchId,
-        ...global,
-        '--database-name',
-        'neondb',
-        '--role-name',
-        role,
-        '--endpoint-type',
-        'read_write',
-        '--no-pooled',
-        '--ssl',
-        'verify-full',
-      ]),
+      await studyCliCall(
+        neon,
+        [
+          'connection-string',
+          target.branchId,
+          ...global,
+          '--database-name',
+          'neondb',
+          '--role-name',
+          role,
+          '--endpoint-type',
+          'read_write',
+          '--no-pooled',
+          '--ssl',
+          'verify-full',
+        ],
+        `${prefix}-${role === 'neondb_owner' ? 'owner' : 'app'}-connection`,
+      ),
       name,
       role,
     );
@@ -349,6 +418,7 @@ export async function applyStudyMigration(
 }
 
 export function studyRolloutFailure(error, phase, commitState) {
+  const proof = studyVerificationDiagnostic(error);
   return {
     event: 'study_rollout_failure',
     code: 'STUDY_ROLLOUT_FAILED',
@@ -363,6 +433,10 @@ export function studyRolloutFailure(error, phase, commitState) {
       'NEON_OUTPUT_INVALID',
     ].includes(error?.code)
       ? error.code
+      : proof.reason,
+    verification_step: proof.verification_step,
+    inventory_step: inventorySteps.includes(error?.inventoryStep)
+      ? error.inventoryStep
       : null,
     phase: [
       'plan',
@@ -387,9 +461,7 @@ export function studyRolloutFailure(error, phase, commitState) {
     )
       ? error.cleanup
       : 'not_started',
-    sqlstate: /^[A-Z0-9]{5}$/.test(error?.sqlstate ?? '')
-      ? error.sqlstate
-      : null,
+    sqlstate: proof.sqlstate,
   };
 }
 
@@ -569,14 +641,17 @@ if (
   try {
     const args = process.argv.slice(2);
     requireThat(
-      args.length === 1 && ['--plan', '--apply-child'].includes(args[0]),
+      args.length === 1 &&
+        ['--plan', '--check-inventory', '--apply-child'].includes(args[0]),
       'STUDY_USAGE',
     );
     console.log(
       JSON.stringify(
         args[0] === '--plan'
           ? await studyRolloutPlan()
-          : await runStudyRollout(),
+          : args[0] === '--check-inventory'
+            ? await checkStudyInventory()
+            : await runStudyRollout(),
       ),
     );
   } catch (e) {
@@ -586,7 +661,9 @@ if (
       ),
     );
     console.error(
-      'Any committed migration is retained. No credentials or rows printed. See docs/68.',
+      process.argv[2] === '--check-inventory'
+        ? 'Inventory only: no database passwords requested or SQL run. Existing migration state was not inspected. See docs/68.'
+        : 'Any committed migration is retained. No credentials or rows printed. See docs/68.',
     );
     process.exitCode = 1;
   }

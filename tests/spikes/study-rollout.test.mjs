@@ -8,14 +8,15 @@ import {
   runStudyRollout,
   studyRolloutFailure,
   resolveStudyConnections,
+  checkStudyInventory,
 } from '../../scripts/study-rollout.mjs';
 import {
   studyConflictRace,
   removeStudyFixtures,
   verifyStudyLogin,
 } from '../../scripts/study-verify.mjs';
-import { StudyError } from '../../apps/api/src/study.ts';
 import { activationTarget } from '../../scripts/catalog-activation.mjs';
+import { studyRaceFixture } from '../helpers/study-race-fixture.mjs';
 
 test('study rollout plan pins the accepted migration and exposes only child scope', async () => {
   const plan = await studyRolloutPlan();
@@ -236,6 +237,134 @@ test('inventory failures retain only fixed CLI reasons and cannot open a databas
   }
 });
 
+function inventoryCli(failAt = 0) {
+  const calls = [];
+  return {
+    calls,
+    async neon(args) {
+      calls.push(args);
+      if (calls.length === failAt)
+        throw Object.assign(Error('private CLI output'), {
+          code: 'NEON_CLI_TIMEOUT',
+        });
+      if (args[0] === '--version') return '8.23.1';
+      const target = activationTarget(
+        args.includes(activationTarget('development').branchId)
+          ? 'development'
+          : 'rehearsal',
+      );
+      if (args[0] === 'branches')
+        return JSON.stringify({
+          id: target.branchId,
+          name: target.branchName,
+          default: false,
+          parent_id: activationTarget('development').branchId,
+        });
+      if (args[0] === 'postgres')
+        return JSON.stringify([
+          {
+            branch_id: target.branchId,
+            id: target.endpointId,
+            project_id: target.projectId,
+            host: target.host,
+            type: 'read_write',
+          },
+        ]);
+      throw Error(
+        'Credentials must not be requested by read-only inventory mode',
+      );
+    },
+  };
+}
+
+test('read-only inventory checks the pinned CLI and both fixed targets without passwords or SQL', async () => {
+  const f = inventoryCli();
+  const r = await checkStudyInventory(f.neon);
+  assert.equal(r.verified, true);
+  assert.equal(r.credentials_requested, false);
+  assert.equal(r.database_inspected, false);
+  assert.equal(r.sql_run, false);
+  assert.equal(f.calls.length, 5);
+  assert.ok(f.calls.every((args) => args[0] !== 'connection-string'));
+});
+
+test('read-only inventory reports the exact failed fixed step without retry or leaked CLI output', async () => {
+  const steps = [
+    'cli-version',
+    'source-branch',
+    'source-compute',
+    'child-branch',
+    'child-compute',
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    const f = inventoryCli(i + 1);
+    await assert.rejects(checkStudyInventory(f.neon), (e) => {
+      assert.equal(e.receipt.inventory_step, steps[i]);
+      assert.equal(e.receipt.reason, 'NEON_CLI_TIMEOUT');
+      assert.equal(e.receipt.sql_run, false);
+      assert.equal(e.receipt.credentials_requested, false);
+      assert.ok(!JSON.stringify(e.receipt).includes('private'));
+      return true;
+    });
+    assert.equal(f.calls.length, i + 1);
+  }
+});
+
+test('arbitrary inventory labels never enter rollout receipts', () => {
+  assert.equal(
+    studyRolloutFailure(
+      { inventoryStep: 'private-secret' },
+      'inventory',
+      'not_committed',
+    ).inventory_step,
+    null,
+  );
+});
+
+test('unexpected CLI version fails before API inventory without printing its output', async () => {
+  let calls = 0;
+  await assert.rejects(
+    checkStudyInventory(async () => {
+      calls++;
+      return 'private unexpected output';
+    }),
+    (e) => {
+      assert.equal(e.receipt.inventory_step, 'cli-version');
+      assert.equal(e.receipt.reason, 'NEON_OUTPUT_INVALID');
+      assert.ok(!JSON.stringify(e.receipt).includes('private'));
+      return true;
+    },
+  );
+  assert.equal(calls, 1);
+});
+
+test('credential lookup failures keep a fixed inventory step and never include secret output', async () => {
+  for (const name of ['development', 'rehearsal']) {
+    const f = inventoryCli();
+    await assert.rejects(
+      resolveStudyConnections(name, async (args) => {
+        if (args[0] === 'connection-string')
+          throw Object.assign(Error('private password'), {
+            code: 'NEON_CLI_TIMEOUT',
+          });
+        return f.neon(args);
+      }),
+      (e) => {
+        const r = studyRolloutFailure(e, 'inventory', 'not_committed');
+        assert.equal(
+          r.inventory_step,
+          name === 'development'
+            ? 'source-owner-connection'
+            : 'child-owner-connection',
+        );
+        assert.equal(r.reason, 'NEON_CLI_TIMEOUT');
+        assert.ok(!JSON.stringify(r).includes('private'));
+        return true;
+      },
+    );
+  }
+});
+
 function safeUri(target, role) {
   return `postgresql://${role}:test-secret@${activationTarget(target).host}/neondb?sslmode=verify-full`;
 }
@@ -348,40 +477,21 @@ test('postcommit proof failures retain committed state, verify preservation and 
 
 test('concurrency evidence requires a database-observed waiter and drains writers on refusal', async () => {
   for (const waiting of [true, false]) {
-    let finished = 0;
-    const client = {
-      async query() {
-        return { rows: [] };
-      },
-    };
+    const f = studyRaceFixture({ observed: waiting });
     const proof = studyConflictRace({
-      owner: {
-        async query() {
-          return { rows: [{ waiting }] };
-        },
-      },
-      first: client,
-      second: client,
+      ...f,
       secondPid: 123,
       wait: async () => {},
-      call: async (repo, n) => {
-        // Exercise the real repository transaction lock barrier; fail before any fixture write.
-        try {
-          await repo.queue('study-proof-offline', {
-            expected_revision: null,
-            ids: [],
-          });
-        } catch {
-          /* no user row in this transport double */
-        }
-        finished++;
-        if (n) throw new StudyError('study_conflict');
-        return { revision: 'winner' };
-      },
+      call: (repo) =>
+        repo.queue('study-proof-offline', {
+          expected_revision: null,
+          ids: [],
+        }),
     });
-    if (waiting) assert.deepEqual(await proof, { revision: 'winner' });
+    if (waiting)
+      assert.deepEqual(await proof, { revision: f.revision, ids: [] });
     else await assert.rejects(proof, /STUDY_OVERLAP_NOT_OBSERVED/);
-    assert.equal(finished, 2);
+    assert.equal(f.state.finished, 2);
   }
 });
 
@@ -451,6 +561,8 @@ test('owner SET ROLE cannot be mistaken for a real restricted LOGIN', async () =
   };
   await assert.rejects(
     verifyStudyLogin({ owner: c, app: c, contender: c, unsigned: c }),
-    /STUDY_REAL_LOGIN_REQUIRED/,
+    (e) =>
+      e.reason === 'STUDY_REAL_LOGIN_REQUIRED' &&
+      e.verificationStep === 'identity',
   );
 });

@@ -76,6 +76,22 @@ connector; migrations/rehearsals use separately verified direct development targ
 
 ## Verification and approval boundary
 
+**Latest 15 December retry:** owner now reports `NEON_CLI_TIMEOUT` during
+inventory, before database access. Its not_committed state belongs to that attempt;
+it does not undo child0010 from the earlier receipt below. The new read-only
+`--check-inventory` command in docs68 identifies the failing CLI/API step without
+database passwords or SQL. Prior postcommit verification is still unaccepted.
+
+**15 December — child migration committed; verification remains open.** Owner
+runs the approved retained child command and reports `phase=verification`,
+`commit_state=committed`, `cleanup=confirmed`, `preservation=confirmed` and
+`reason/sqlstate=null`. Migration0010 remains on the child; do not undo/reapply
+it. This supersedes the earlier CLI-only blocker for owner SQL state. The initial
+verifier discarded the underlying cause; fixed-label diagnostics and a
+pre-COMMIT concurrency barrier are now locally tested. No application timeout,
+SQL bytes or grants changed. Retry guidance and limits: docs68. No accepted real
+LOGIN/concurrency receipt or shared-development rollout follows yet.
+
 **14 December — owner SQL receipt accepted.** The owner ran the approved
 `--rehearse` command and reports child `br-muddy-bar-zayn69jl`, migration `0010`,
 `verified=true`, `fixtures_rolled_back=true`, `migration_committed=false`,

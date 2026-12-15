@@ -1,5 +1,252 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-15 — CD-04a offline human-review queue & digest-bound publication planner
+
+Owner selects option 1 (`CD-04a`) and requests push and preview deploy when done.
+Implemented the file-only human-review and digest-bound publication planner with
+zero database writes, zero live network calls, and zero paid API usage.
+
+Added:
+- `services/agent/src/polymatik_agent/discovery/review.py`: strict Pydantic v2
+  models (`CoverApprovalRef`, `ReviewDecisionRecord`, `PlanConflict`,
+  `PlannedCatalogEntry`, `PlannedDecisionSummary`, `PublicationPlan`),
+  `compute_candidate_digest`, `load_review_manifest`, `build_publication_plan`,
+  and `write_publication_plan`.
+- `services/agent/src/polymatik_agent/discovery/review_cli.py`: `--plan`-only CLI
+  that writes deterministic publication plans (`plan_sha256` normalized over
+  inputs/actions/entries/conflicts) and refuses to execute without `--plan`.
+- `services/agent/src/polymatik_agent/discovery/__init__.py`: re-exports review
+  contract symbols (keeping `review_cli` unimported to avoid `runpy` warnings).
+- `services/agent/tests/test_discovery_review.py`: 4 TDD tests covering happy-path
+  plan generation, digest tamper detection, held/duplicate identity blocking,
+  missing/unverified cover refusal, non-eligible approval refusal, duplicate
+  decision rejection, and network-blocked `--plan` CLI repeat-run determinism.
+- `docs/71_DISCOVERY_REVIEW_PLANNER.md`: review contract, fail-closed checks,
+  and `--plan` CLI usage.
+
+Agent-run Windows Python checks (15 Dec 2026):
+- TDD Red run: `pytest services/agent/tests/test_discovery_review.py` failed with
+  `ImportError: cannot import name 'CoverApprovalRef'`.
+- Focused TDD Green run: `pytest services/agent/tests/test_discovery_review.py`
+  passed **4/4** (`2.02s`).
+- Full Python test suite: `uv run --locked --project services/agent pytest --basetemp=.cache/pytest-tmp services/agent/tests`
+  passed **170/170** (`16.36s`).
+- Ruff lint & format: `ruff check` (`All checks passed!`) and `ruff format --check`
+  (`52 files already formatted`).
+- CLI smoke check: `python -W error -m polymatik_agent.discovery.review_cli --help`
+  exited `0` with zero warnings.
+- Offline Python evals: `run_discovery_contract.py` (**24/24**, digest
+  `8183dd5205c0c93d5a6d5c06a1e71d4917940383f99c04bcde54d47c436a8531`),
+  `run_discovery_graph.py` (**6/6**, digest
+  `b9a4740b18931545b840e54feab3daa77e600e8df61792478b9fd16232513f0c`),
+  `run_baseline.py` (**10/10**), `run_evidence.py` (**20/20**).
+
+No database mutations, SQL migrations, paid providers, or external catalog imports
+ran. Live SQL publication (`CD-04b`) remains a separate fixed-child gated ticket.
+
+### 2026-12-15 — CD-08a interest-aware candidate retrieval and publisher diversity
+
+Owner selects option 1 (`CD-08a`) following `CD-07`. Inspected `0005_feed_persistence.sql`
+and confirmed `polymatik.feed_batches` enforces `CHECK (policy = 'subjects-v1')`;
+kept `subjects-v1` untouched as the active default runtime/persisted policy and
+implemented `interest-pool-v2` additively in `apps/api/src/feed-retrieval.ts`.
+
+Added:
+- `apps/api/src/feed-retrieval.ts`: `selectInterestAwarePool` (60/20/20 primary/
+  secondary/exploration quota split with cold-start round-robin fallback),
+  parameterized `postgresInterestAwareFeedCandidates`, `rankFeedV2` (gentle `-1/-1.5`
+  publisher diversity preserving v1 relevance, diversity, and reason contracts),
+  and `rankFeedWithPolicy`.
+- `tests/evaluation/feed-ab-comparison.mjs`: offline A/B + ablation harness
+  (`interest_pool_only` and `publisher_diversity_only`) against `subjects-v1` on the
+  frozen `CD-07` 14-profile fixture set across `149 / 1,000 / 10,000` catalogs
+  (writes `.cache/feed-ab-comparison.json`, deterministic digest
+  `0cb313904cf21e364c23fca2e683cc90d758d16ec034e588189c1446179f0f37`, zero model calls).
+- `tests/contracts/feed-retrieval-v2.test.mjs`: 4 TDD contract tests (auto-included
+  in `pnpm test` via `tests/contracts/feed*.test.mjs`).
+- `docs/70_INTEREST_AWARE_FEED_RETRIEVAL.md`: design, deltas, calibration catch,
+  and activation gate.
+
+Agent-run Windows Node checks:
+- TDD Red run: `node --test tests/contracts/feed-retrieval-v2.test.mjs` failed with
+  `ERR_MODULE_NOT_FOUND` for absent `feed-retrieval.ts`.
+- Evaluation-driven calibration catch: initial 80/20 primary-only pool + `-2/-4`
+  publisher penalty failed `precision@5 >= -0.0001` (`-0.2571` at 10k due to
+  starving secondary cross-subject matches; `-0.0286` from aggressive publisher
+  penalty). Rebalancing to 60/20/20 primary/secondary/explore + `-1/-1.5` publisher
+  diversity resolved both cleanly.
+- Full feed contract suite: `node --test tests/contracts/feed*.test.mjs` passes
+  **32/32** (`0` failures/skips, `1602ms`), including all 4 new `CD-08a` tests and
+  all 28 existing feed tests unchanged.
+- Measured A/B deltas (`interest-pool-v2` vs `subjects-v1`):
+  - `149`: `Precision@5` `0.9571` (`0`), `Precision@10` `+0.0571` (`0.7968`), `NDCG@10` `+0.0129` (`0.8189`), `pool_recall` `74.19% → 100.00%`, adj. publisher repeat `10.32% → 0.00%`
+  - `1,000`: `Precision@5` `1.0000` (`0`), `Precision@10` `+0.1357` (`1.0000`), `NDCG@10` `+0.0305` (`0.8302`), `pool_recall` `25.23% → 77.83%` (`3.08×`), adj. publisher repeat `12.70% → 0.00%`
+  - `10,000`: `Precision@5` `1.0000` (`0`), `Precision@10` `+0.1357` (`1.0000`), `NDCG@10` `+0.0305` (`0.8302`), `pool_recall` `2.90% → 12.35%` (`4.26×`), adj. publisher repeat `12.70% → 0.00%`
+- API TypeScript (`tsc -p apps/api/tsconfig.json`), root TypeScript (`tsc -p tsconfig.json`),
+  ESLint (`--max-warnings 0`), and Prettier pass.
+
+No live SQL, migration, API key, dependency install, Git write, or deployment ran.
+Existing 15 December `0010` work and `subjects-v1` runtime remain untouched. Live
+activation of `interest-pool-v2` requires a separate `feed_batches.policy` constraint
+migration, real Neon `EXPLAIN ANALYZE`, and owner rollout approval.
+
+### 2026-12-15 — CD-07 offline growing-pool recommendation evaluation baseline
+
+Owner authorizes `CD-07` offline growing-pool evaluation before the next
+implementation milestone. Inspected dirty working tree and preserved all
+existing 15 December `0010`/study-rollout files untouched. Preserved
+`apps/api/src/feed.ts` (`subjects-v1`), `apps/api/src/catalog-v2.ts`,
+`tests/evaluation/feed-baseline.mjs`, and `feed-fixtures.json` unchanged.
+
+Added:
+- `tests/evaluation/feed-growing-pool-fixtures.json` (14 synthetic profiles across
+  all 14 persisted subjects, browse-only `Engineering`, multi/5-subject selections,
+  and format filters, evaluated at `149`, `1,000`, and `10,000` catalog sizes)
+- `tests/evaluation/feed-growing-pool.mjs` (offline harness invoking real
+  `postgresFeedCandidates()`, `rankFeed()`, and `feedPage()`, writing
+  `.cache/feed-growing-pool-evaluation.json` with deterministic digest
+  `79e03f69d740b1dcbd2a60a04a7c73e07347b3047214582c6f6318ca53682ff4`, zero model calls)
+- `tests/contracts/feed-growing-pool.test.mjs` (2 TDD tests, auto-included in
+  `pnpm test` via `tests/contracts/feed*.test.mjs`)
+- `docs/69_GROWING_POOL_FEED_EVALUATION.md` (measured baseline and starvation analysis)
+
+Agent-run Windows Node checks:
+- TDD Red run: `node --test tests/contracts/feed-growing-pool.test.mjs` failed
+  with `ERR_MODULE_NOT_FOUND` for absent `feed-growing-pool.mjs`.
+- Focused & full feed contract suite: `node --test tests/contracts/feed*.test.mjs`
+  passes **28/28** (`0` failures/skips, `1296ms`), including 2-run deterministic
+  digest match, `15/15` subject coverage, zero duplicate/dismissed/withdrawn
+  exposure, `explanation_correctness = 1`, `consecutive_subject_violations = 0`,
+  and `persistedFeedPage()` `FEED_CHANGED` invalidation on publication, withdrawal,
+  preference edit, and cross-account cursor replay.
+- Measured starvation baseline (`node tests/evaluation/feed-growing-pool.mjs`):
+  - `149`: `precision@5=0.9571`, `NDCG@10=0.8060`, `pool_recall=74.19%`, `starvation=25.81%`, local Node `p50/p95=1.28/4.02ms`
+  - `1,000`: `precision@5=1.0000`, `NDCG@10=0.7997`, `pool_recall=25.23%`, `starvation=74.77%`, local Node `p50/p95=1.45/4.91ms`
+  - `10,000`: `precision@5=1.0000`, `NDCG@10=0.7997`, `pool_recall=2.90%`, `starvation=97.10%`, local Node `p50/p95=1.25/2.62ms`
+- Root TypeScript check (`tsc -p tsconfig.json`), ESLint (`--max-warnings 0`),
+  and Prettier check on all touched files pass after fixing one JSDoc `@returns {number}`
+  annotation on `relevanceGrade` caught by `checkJs`.
+
+Synthetic offline metrics do not prove live Neon SQL query plans, deployed
+Workers CPU, or human learning outcomes. No API keys, SQL, installs, Git writes,
+or deployments ran. Existing 15 December `0010` inventory diagnostic remains open
+for owner normal-terminal execution (`docs/68`).
+
+### 2026-12-15 — inventory timeout diagnostic and CLI failure classification
+
+Owner's next approved child retry reports NEON_CLI_TIMEOUT at inventory,
+commit_state=not_committed, cleanup=not_started, preservation=not_checked. This
+attempt reached no database connection or SQL. The earlier owner-confirmed
+committed child0010 and successful cleanup/preservation remain historical facts;
+the actual verification failure is still unresolved, not rolled back.
+
+Inspected current dirty working tree, README/source of truth, actual node24
+launcher, runNeon, resolver and tests; preserved the prior verifier corrections.
+No evidence yet identifies which npx/CLI/API call timed out. Added
+checkStudyInventory / --check-inventory in scripts/study-rollout.mjs: verify the
+pinned CLI version and both exact branch/compute inventories, stopping at first
+failure; no connection-string command, database connection or SQL. Normal apply
+shares those unchanged target guards and labels credential-retrieval calls too.
+Only finite inventory_step labels enter receipts; untrusted output is withheld.
+
+In scripts/catalog-rehearsal.mjs, an explicit cache/access/network error or known
+authentication prompt now survives a later process timeout. The old classifier
+discarded those signals by checking child.killed first. Kept the60s timeout,
+output cap, offline pinned CLI, argument containment and SQL deadlines. Regression
+tests require a completed-login/profile message followed by timeout to remain a
+timeout, rather than inventing a missing-login fault. No raw CLI output is exposed.
+
+Agent-run Windows Node24.22.1 evidence:
+
+- TDD red: new inventory export absent, and a killed authentication prompt was
+  incorrectly classified as NEON_CLI_TIMEOUT; `.cache/study-inventory-red.txt`.
+- Broad related study/catalog spike tests145/145,0 skips,66436ms before final two
+  diagnostic tests; `.cache/study-inventory-tests-final.txt`.
+- Final focused study/catalog-rehearsal tests55/55,0 skips,4350ms:
+  `.cache/study-inventory-focused-final.txt`. Tests cover all five read-only steps,
+  no credential retrieval/SQL, version mismatch, credential-call labels, no
+  automatic retry, redaction and timeout/auth/cache distinctions.
+- Root tsc exits0: `.cache/study-inventory-types-final.txt`.
+- Repository ESLint exits0, then final affected ESLint exits0:
+  `.cache/study-inventory-lint.txt`, `.cache/study-inventory-lint-final.txt`.
+- Affected Prettier passes: `.cache/study-inventory-format.txt`. Existing planning
+  document exclusions are unchanged; no formatter/configuration changes.
+- Direct agent --check-inventory returns NEON_CLI_NOT_CACHED at cli-version,
+  credentials_requested=false/database_inspected=false/sql_run=false:
+  `.cache/study-inventory-agent.txt`. This is the agent cache limit, not proof of
+  the owner's timeout cause. No agent database operation ran.
+- Immutable0010 SHA256 remains
+  27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e.
+
+Updated docs04/65/68, backlog and checkpoint. No dependency/config/provider,
+app/UI/API contract, SQL bytes/grants, credentials, Git write or deployment
+change. No unchanged full app/build/browser/eval rerun. Rollback restores the
+previous CLI wrapper/operator while preserving child migration/data. Next is the
+owner's read-only inventory receipt from docs68, before another same-scope apply
+attempt. No new approval is needed for read-only diagnosis or the approved child
+fixture scope; no shared/production scope follows.
+
+### 2026-12-15 — owner child0010 commit and verifier failure follow-up
+
+Owner normal-terminal pinned Neon8.23.1 plus study-rollout --apply-child reports
+`phase=verification`, `commit_state=committed`, `cleanup=confirmed`,
+`preservation=confirmed`, reason/sqlstate null. This is owner-reported evidence:
+0010 remains committed on the fixed child, fixtures removed and checked protected
+state preserved; real LOGIN/concurrency acceptance is not established. No undo,
+repeat DDL, new grants or shared-development change is authorized by that failure.
+
+Inspection of current clean HEAD7b57357, README/source of truth/docs68 and actual
+study repository/operator shows two verifier defects: the wrapper drops the
+underlying failure metadata, and the barrier pauses immediately after advisory
+locking, before several write round trips under the contender's existing1s lock
+budget. The latter is a reproducible timing risk; it is not a confirmed cause of
+the owner's original failure. Applied installed Neon PostgreSQL guidance, kept
+pg/Hyperdrive and all0010 bytes. No new dependency or provider.
+
+Changed scripts/study-verify.mjs and study-rollout.mjs to retain only finite
+step/reason labels and five-character SQLSTATEs; preserve the original observation
+failure while draining both writers, and propagate proof failures through scoped
+cleanup. Barrier now confirms actual advisory acquisition, prepares first write,
+then pauses before sending COMMIT. The second still must be observed blocked and
+must fail with study_conflict. Product1s lock/5s statement limits, actual repository
+SQL, role/URI/checksum guards, fixture cleanup and preservation gates are intact.
+No application/runtime code changed. Docs04/65/68/README/backlog/checkpoint now
+distinguish retained schema from unaccepted verification.
+
+Added tests/helpers/study-race-fixture.mjs and
+tests/spikes/study-verification.test.mjs. The deterministic transport double uses
+the real postgresStudy repository, refuses a contender before the first mutation
+is ready, models advisory blocking until actual COMMIT, and confirms writer
+draining on observation failure. Tests refuse lock timeouts as conflicts, retain
+SQLSTATE/step through cleanup, reject arbitrary diagnostics and preserve safe
+value/assertion categories. Updated the old waiter test to exercise a successful
+repository transaction, instead of swallowing a missing-user error.
+
+Agent-run Windows Node24.22.1 checks:
+
+- TDD red: initial five regression tests fail against the old verifier;
+  `.cache/study-verification-red.txt`.
+- Final complete study group **37/37**,2245.6ms,0 skips:
+  `.cache/study-verification-all-final.txt`.
+- Root tsc exits0: `.cache/study-verification-types-final.txt`.
+- Repository ESLint exits0: `.cache/study-verification-lint-final.txt`.
+  An initial lint run caught throws inside finally and an obsolete import; fixed
+  control flow to drain in finally and evaluate/throw afterwards, retaining the
+  original error. No assertion or deadline was disabled.
+- Immutable0010 SHA256 remains
+  `27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e`.
+- Repository Prettier output: `.cache/study-verification-format.txt`; existing
+  planning-package docs/README/AGENTS exclusions remain. Result: All matched files
+  use Prettier code style. `git diff --check` passes. File-only --plan confirms
+  the original fixed target/hash and database_inspected=false.
+
+No agent live SQL/CLI operation, credential/config/install, Git write or deploy
+ran in this follow-up. No browser/build/evaluation rerun is applicable to this
+operator-only correction; prior CI is not new remote-proof evidence. Code rollback
+restores the prior verifier, preserving child schema and user data. The next
+required gate is the same approved child command in docs68. Matching0010 skips
+DDL/ledger insertion and reruns fixture verification; no new approval needed.
+
 ### 2026-12-14 — M1-05d child rollout tool, approval and blocked live attempt
 
 Owner asks for the next major checkpoint and GitHub push. Inspected working tree,

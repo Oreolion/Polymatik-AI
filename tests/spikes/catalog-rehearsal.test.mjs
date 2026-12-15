@@ -188,7 +188,18 @@ test('CLI failures distinguish cache, transport, access and timeout without leak
     ['request failed ECONNRESET fixture-secret', false, 'NEON_NETWORK_FAILED'],
     ['EACCES fixture-secret', false, 'NEON_CREDENTIAL_ACCESS'],
     ['authentication required fixture-secret', false, 'NEON_LOGIN_REQUIRED'],
+    [
+      'Awaiting authentication in web browser. fixture-secret',
+      true,
+      'NEON_LOGIN_REQUIRED',
+    ],
+    ['npm error code ENOTCACHED fixture-secret', true, 'NEON_CLI_NOT_CACHED'],
     ['', true, 'NEON_CLI_TIMEOUT'],
+    [
+      'Auth complete (profile DEFAULT) fixture-secret',
+      true,
+      'NEON_CLI_TIMEOUT',
+    ],
     ['unknown fixture-secret', false, 'NEON_CLI_FAILED'],
   ]) {
     const spawnFixture = (_file, _args, options) => {

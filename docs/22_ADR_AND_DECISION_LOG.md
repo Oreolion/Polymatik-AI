@@ -1,5 +1,77 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-12-15 — CD-04a file-only digest-bound human-review planner before DB apply
+
+Owner selects `CD-04a` to close the human-in-the-loop review and publication-planning
+contract offline before enabling live discovery (`CD-03b`) or SQL publication (`CD-04b`).
+Implement `review.py` and `--plan`-only `review_cli.py` under
+`services/agent/src/polymatik_agent/discovery/` rather than introducing an `--apply`
+database writer or UI moderation surface in the same ticket.
+
+Every human `approve` decision must carry the exact SHA-256 `candidate_digest` of
+the exported candidate record and an explicit `CoverApprovalRef` (`cover_asset_key`
+matching `resource-covers/<id>/cover-vN.webp` with `cover_license_verified=True`),
+and every planned candidate is re-verified against both the deterministic `CD-01`
+eligibility gate and the live `CatalogIdentityIndex` (`155` canonical / `6` held).
+Any digest mismatch, held/duplicate identity conflict, missing cover approval, or
+ineligible candidate sets `ready_for_apply = False` and emits structured
+`PlanConflict` codes.
+
+Alternatives rejected: auto-approving rubric-passing candidates, binding decisions
+by `candidate_id` alone without content digests, or writing directly to Neon before
+a separate fixed-child SQL proof (`CD-04b`). Rollback removes only `review.py`,
+`review_cli.py`, `test_discovery_review.py`, `__init__.py` exports, and `docs/71`.
+Evidence: `docs/24` and `docs/71`.
+
+### 2026-12-15 — CD-08a additive interest-pool-v2 behind explicit flag, subjects-v1 retained
+
+Owner selects `CD-08a` after `CD-07` quantified `74.77% / 97.10%` pool starvation
+and `10.32% → 12.70%` adjacent publisher repetition. Implement `interest-pool-v2`
+as an additive, unmounted module (`apps/api/src/feed-retrieval.ts`) rather than
+mutating `apps/api/src/feed.ts` or `catalog-v2.ts` in place, because
+`db/migrations/0005_feed_persistence.sql` enforces `CHECK (policy = 'subjects-v1')`
+on `polymatik.feed_batches`.
+
+Use a deterministic **60/20/20** primary/secondary/exploration pool split within
+`FEED_POOL_LIMIT = 100` (with automatic fallback to balanced 15-subject round-robin
+on cold start) and calibrated `-1 / -1.5` publisher diversity in `rankFeedV2`.
+Ablation proved that reserving 20 slots for secondary cross-disciplinary matches is
+essential at 10k scale so the 3rd-consecutive-topic guard retains relevant bridges,
+and that heavier `-2 / -4` publisher penalties regress `precision@5`. Head-to-head
+evaluation (`docs/70`) shows `3.08× / 4.26×` pool recall lift at 1k/10k, `+0.1357`
+Precision@10, `+0.0305` NDCG@10, `0.00%` adjacent publisher repetition, and zero
+contract/leakage regressions.
+
+Alternatives rejected: relaxing `0005` in place, mounting `interest-pool-v2`
+before a separate policy-constraint migration and Neon `EXPLAIN ANALYZE`, or adding
+unapproved embedding providers before measuring deterministic retrieval gains.
+Rollback removes only `feed-retrieval.ts`, `feed-ab-comparison.mjs`,
+`feed-retrieval-v2.test.mjs`, and `docs/70`. Evidence: `docs/24` and `docs/70`.
+
+### 2026-12-15 — CD-07 offline growing-pool feed baseline before hybrid ranking
+
+Owner authorizes benchmarking the unchanged `subjects-v1` recommender and
+`postgresFeedCandidates()` pool cap across `149`, `1,000`, and `10,000` synthetic
+catalogs before proposing retrieval or ranking changes (`CD-08`). Add a separate
+offline evaluation suite (`tests/evaluation/feed-growing-pool.mjs`,
+`feed-growing-pool-fixtures.json`, `tests/contracts/feed-growing-pool.test.mjs`)
+while preserving `feed-baseline.mjs`, `apps/api/src/feed.ts`, and
+`apps/api/src/catalog-v2.ts` unchanged.
+
+Benchmarking directly against the real `postgresFeedCandidates()` contract via an
+in-memory SQL simulator avoids baseline drift and proves two actionable findings
+(`docs/69`): (1) the subject-agnostic 100-item round-robin cap starves `74.77%`
+of relevant resources at 1k and `97.10%` at 10k, preventing newly discovered
+higher-`sort_order` resources from reaching `rankFeed()`; (2) `subjects-v1` has
+zero duplicate/dismissed/withdrawn exposure and `100%` valid reasons at all
+scales, with `10.32% → 12.70%` adjacent publisher repetition.
+
+Alternatives rejected: tuning hybrid ranking weights without a scale baseline,
+mutating `feed-baseline.mjs`, or injecting synthetic rows into Neon. Zero live
+SQL, API keys, dependencies, or runtime changes occur. Rollback removes only the
+new `CD-07` evaluation/test/report files. Evidence and limits: `docs/24` and
+`docs/69`.
+
 ### 2026-12-14 — account study retained child scope approved
 
 Owner explicitly approves docs68's fixed-child operation: retain only migration

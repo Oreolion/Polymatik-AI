@@ -67,10 +67,13 @@ or automatic watch tracking. See the [video workspace](docs/61_VIDEO_LEARNING_WO
 The next local [account study checkpoint](docs/65_ACCOUNT_VIDEO_STUDY.md) adds
 explicit private notes/Watch later, browser-to-account copying, revision conflicts
 and per-lesson download/removal. The owner verified migration0010 in an isolated
-rollback-only rehearsal; it has not been retained. A new
+rollback-only rehearsal and then committed it on the isolated child. Its
+postcommit verification failed; fixture cleanup and preservation were confirmed.
+The
 [child rollout and concurrency tool](docs/68_ACCOUNT_STUDY_CHILD_ROLLOUT.md) is
 prepared and tested locally. Its retained child-only scope is owner-approved;
-the agent attempt stopped at CLI inventory (`NEON_CLI_NOT_CACHED`) before SQL.
+agent remains blocked by its CLI cache. The verifier now preserves safe failure
+steps/SQLSTATEs and pauses the first writer just before commit; a real retry is pending.
 Shared-development account study remains unavailable until a separately reviewed
 rollout. Browser notes remain independent.
 For the earlier catalog expansion, the owner verified the isolated

@@ -1,6 +1,7 @@
 # Account study: persistent child and concurrent-writer checkpoint
 
-**Owner-approved child scope, 14 December 2026. Attempt blocked before SQL.**
+**15 December: owner reports child0010 committed; verification failed, cleanup
+and preservation confirmed. Diagnostic/timing correction awaits live retry.**
 
 ## Goal
 
@@ -41,7 +42,12 @@ The owner explicitly approved the exact operation above on 14 December. The
 agent attempted it directly: inventory failed before database connections or SQL.
 A separate read-only inventory diagnostic reports `NEON_CLI_NOT_CACHED`; this is
 a CLI cache limitation, not proof of a database/authentication fault. The same
-approved operation can run in the owner's normal terminal, without a new approval:
+approved operation can run in the owner's normal terminal, without a new approval.
+The owner's subsequent run now reports `commit_state=committed`,
+`phase=verification`, `cleanup=confirmed`, `preservation=confirmed`, but no safe
+reason/SQLSTATE. This is **not** a completed verification receipt. Do not drop or
+reapply0010. After the local verifier correction, retry the same command below;
+the matching ledger skips DDL and ledger insertion and reruns the fixture checks:
 
 ```bash
 bash scripts/node24.sh node scripts/study-rollout.mjs --apply-child
@@ -70,13 +76,19 @@ checkpoint can proceed independently of the outstanding live SQL proof.
    and ledger insertion, checks the schema and preserves existing study records.
 5. Independently require `session_user=current_user=polymatik_app`, the intended
    database and three distinct backend PIDs. This cannot pass via owner SET ROLE.
-6. Use actual `postgresStudy` repository SQL. Hold the first writer after its
-   real transaction advisory lock; start the second connection and observe its
+6. Use actual `postgresStudy` repository SQL. Confirm the first writer took its
+   real transaction advisory lock, then prepare its write and pause just before
+   sending COMMIT; start the second connection and observe its
    ungranted advisory lock in `pg_locks` before releasing the first. Test absent
    note creation, deletion versus stale resurrection, absent queue creation and
    atomic queue replacement. Each race must have one successful first writer and
    one explicit `study_conflict`; a timeout or an unobserved overlap is failure.
    The application's1s lock/5s statement limits are retained.
+   Pausing immediately after lock acquisition made the contender wait through
+   all remaining first-writer round trips. The corrected barrier removes that
+   avoidable timing risk without increasing timeouts or accepting a lock timeout
+   as a revision conflict. Whether this caused the owner's original failure is
+   unknown until the actual retry; the original wrapper discarded its cause.
 7. Check two-user isolation, direct cross-user INSERT denial and empty unsigned
    reads, including sessions that previously authenticated and then committed
    their transaction-local subject. No Google identity or browser is simulated
@@ -89,6 +101,46 @@ checkpoint can proceed independently of the outstanding live SQL proof.
    A close, cleanup or preservation failure cannot become a verified receipt.
 
 ## Failure and recovery
+
+### Latest inventory timeout — 15 December
+
+Owner's next retry reports `NEON_CLI_TIMEOUT` at `phase=inventory`, before database
+access. Its `commit_state=not_committed` describes that attempt only; it does not
+undo the earlier owner-confirmed committed child0010. The database state was not
+inspected by this failed attempt, and the original verification gate remains open.
+
+Use the read-only diagnostic before another apply attempt:
+
+```bash
+bash scripts/node24.sh node scripts/study-rollout.mjs --check-inventory
+```
+
+It first checks pinned CLI8.23.1, then validates both fixed branch/compute
+inventories. It requests no database connection strings and runs no SQL. Existing
+Neon CLI login/profile use still applies; `credentials_requested=false` means
+database connection-string retrieval. Success does not establish migration or
+account-study acceptance. It stops at the first failure, without automatic retry.
+
+Receipts identify `cli-version`, `source-branch`, `source-compute`, `child-branch`
+or `child-compute`; normal apply also labels source/child connection-string calls.
+These are fixed labels, not command lines or raw responses. A known authentication
+prompt or explicit cache/access/network failure is preserved when the process
+later times out. A successful login message alone is not a login-required error.
+The60s process timeout and all database deadlines remain unchanged. A timeout
+alone cannot establish an expired login or a database permission fault.
+
+Agent's new read-only attempt stops at `cli-version` with
+`NEON_CLI_NOT_CACHED`; database_inspected/sql_run/credentials_requested are false.
+The owner's actual timeout step still requires the command above in the normal
+terminal. No new approval, reinstall, grant or migration repair is indicated by
+the generic timeout alone. Current local regression evidence: docs24.
+
+Verification failures now retain only allowlisted `verification_step` and
+`reason` labels plus a five-character PostgreSQL SQLSTATE when available. The
+first writer's failure, an unexpected contender failure, or an observation-query
+failure survives writer draining and fixture cleanup. No SQL, error messages,
+subjects, credentials or note bodies enter the receipt. An unknown failure is
+still failure; bounded diagnostics never turn it into acceptance.
 
 The migration is committed **before** independent connections can see the tables.
 Postcommit verification failure therefore leaves0010 applied; the tool never

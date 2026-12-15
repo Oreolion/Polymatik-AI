@@ -52,7 +52,67 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 14 December 2026
+## Current checkpoint — 15 December 2026
+- **CD-04a offline human-review queue and digest-bound publication planner complete:**
+  owner selects option 1 (`CD-04a`). Added file-only `review.py` and `--plan`-only
+  `review_cli.py` under `services/agent/src/polymatik_agent/discovery/`, 4 TDD
+  tests (`test_discovery_review.py`), and `docs/71`. Enforces per-candidate
+  SHA-256 digest binding, explicit `resource-covers/<id>/cover-vN.webp` license
+  verification, `CatalogIdentityIndex` (`155` canonical / `6` held) collision
+  checks, deterministic `CD-01` eligibility re-verification, fail-closed
+  `ready_for_apply=False` on any conflict, and 2-run deterministic `plan_sha256`
+  with zero DB writes or live sockets. Python 170/170, Ruff lint/format (52 files),
+  `review_cli --help` (`-W error`), and all 4 offline evals (24/24 contract,
+  6/6 graph, 10/10 baseline, 20/20 evidence) pass. Docs24/71.
+- **CD-08a interest-aware retrieval and publisher diversity complete (unmounted):**
+  owner selects option 1 after CD-07. Added additive `apps/api/src/feed-retrieval.ts`
+  (`interest-pool-v2`: 60/20/20 primary/secondary/explore pool + parameterized
+  `postgresInterestAwareFeedCandidates` + `rankFeedV2` with calibrated `-1/-1.5`
+  publisher diversity and `subjects-v1` fallback), offline A/B + ablation harness
+  (`feed-ab-comparison.mjs`), 4 TDD contract tests (`feed-retrieval-v2.test.mjs`,
+  auto-included in `pnpm test`), and `docs/70`. Ablation caught and fixed 10k
+  secondary-match starvation and over-aggressive publisher penalty. Beats
+  `subjects-v1` on frozen CD-07 fixtures: `pool_recall` `74.19% → 100%` (149),
+  `25.23% → 77.83%` (`3.08×` at 1k), `2.90% → 12.35%` (`4.26×` at 10k);
+  `Precision@10` `+0.0571/+0.1357`; `NDCG@10` `+0.0129/+0.0305`; adj. publisher
+  repeat `10.32%/12.70% → 0.00%`; zero regressions/leakage. `subjects-v1` stays
+  active default (`0005` `feed_batches.policy` CHECK preserved). Feed contracts
+  32/32, API/root `tsc`, ESLint and Prettier pass. Zero SQL, keys, installs, Git
+  writes or deploys; 15 December `0010` work preserved untouched. Docs24/70.
+- **CD-07 offline growing-pool recommendation baseline complete:** owner authorizes
+  running the recommended offline benchmark before the next implementation
+  milestone. Added frozen 14-profile fixture set (`feed-growing-pool-fixtures.json`),
+  harness (`feed-growing-pool.mjs`) exercising unchanged `postgresFeedCandidates()`,
+  `rankFeed()` (`subjects-v1`) and `persistedFeedPage()` at `149/1k/10k` synthetic
+  sizes, 2 TDD tests (`feed-growing-pool.test.mjs`, auto-included in `pnpm test`),
+  and `docs/69`. Proves `15/15` subject coverage and zero duplicate/dismissed/
+  withdrawn exposure while quantifying 100-item pool starvation (`pool_recall`
+  `74.19% → 25.23% → 2.90%`; `starvation` `25.81% → 74.77% → 97.10%`) and
+  adjacent publisher repetition (`10.32% → 12.70%`) ahead of `CD-08`. Feed
+  contracts 28/28, root `tsc`, affected ESLint and Prettier pass. Zero API keys,
+  SQL, ranking changes, installs, Git writes or deploys; existing 15 December
+  `0010` inventory work preserved untouched. Docs24/69.
+- **Inventory timeout isolated with read-only diagnostic:** latest owner retry
+  stops at inventory/NEON_CLI_TIMEOUT before database access; not_committed is
+  attempt-local, earlier child0010 remains committed. Added --check-inventory
+  (fixed CLI8.23.1 and source/child branch/compute checks; no password retrieval
+  or SQL) and finite inventory_step labels, including normal credential calls.
+  Shared CLI classifier retains explicit auth/cache/network signals on timeout;
+  completed login output alone is not missing auth. Related145/145 and final
+  focused55/55, root types/repo lint/affected format pass; docs24/68. Agent check
+  blocked at cli-version/NEON_CLI_NOT_CACHED. Owner read-only receipt needed;
+  original postcommit proof remains open. No new SQL/install/Git/deploy ran.
+- **15 December owner child0010 commit; verification open:** owner apply-child
+  reports phase verification/commit_state committed, cleanup/preservation
+  confirmed, reason/sqlstate null. Keep child0010; no repeat DDL or rollback.
+  Original error discarded by wrapper. Added fixed verification steps/reasons
+  and SQLSTATEs through cleanup; actual first-writer lock is checked and barrier
+  moves to pre-COMMIT after preparing its mutation. Observed waiter and explicit
+  stale-revision conflict remain mandatory; app1s/5s deadlines unchanged.
+  Original live cause remains unknown. Study37/37, root types/repository lint
+  and repository format pass; evidence docs24/68. No app/SQL/grant/provider/deploy change.
+  Same child-only retry already authorized; do not request approval again.
+  Actual remote proof and shared rollout remain open; agent CLI cache blocked.
 - **M1-05d retained child operator prepared and approved; CLI cache blocked:**
   fixed child/endpoint/0010 bytes, atomic ledger, ambiguous-COMMIT truth,
   preservation on failures, real existing LOGIN identities, observed blocked

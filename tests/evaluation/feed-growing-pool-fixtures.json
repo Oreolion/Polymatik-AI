@@ -1,0 +1,45 @@
+{
+  "version": "feed-growing-pool-fixtures-v1",
+  "description": "Frozen synthetic CD-07 growing-pool evaluation profiles across all 14 persisted account subjects, browse-only Engineering, 7 formats, multi-interest/5-subject selections, cold start, no-matches, and dismissal/withdrawal/cursor invariants. Relevance reflects explicit synthetic profiles, not human learning outcomes.",
+  "catalog_sizes": [149, 1000, 10000],
+  "profiles": [
+    { "id": "single-physics", "subjects": ["Physics"] },
+    { "id": "single-chemistry", "subjects": ["Chemistry"] },
+    { "id": "single-economics", "subjects": ["Economics"] },
+    { "id": "single-literature", "subjects": ["Literature"] },
+    { "id": "single-art", "subjects": ["Art"] },
+    { "id": "single-metaphysics", "subjects": ["Metaphysics"] },
+    { "id": "single-history", "subjects": ["History"] },
+    { "id": "single-politics", "subjects": ["Politics"] },
+    { "id": "pair-computing-biology", "subjects": ["Computing", "Biology"] },
+    {
+      "id": "triple-mind-society",
+      "subjects": ["Psychology", "Philosophy", "Sociology"]
+    },
+    {
+      "id": "five-stem-econ",
+      "subjects": [
+        "Physics",
+        "Mathematics",
+        "Computing",
+        "Chemistry",
+        "Economics"
+      ]
+    },
+    {
+      "id": "video-math-physics",
+      "subjects": ["Mathematics", "Physics"],
+      "kind": "Video"
+    },
+    {
+      "id": "book-history-philosophy",
+      "subjects": ["History", "Philosophy"],
+      "kind": "Book"
+    },
+    {
+      "id": "engineering-browse-math-secondary",
+      "subjects": ["Mathematics"],
+      "subject": "Engineering"
+    }
+  ]
+}
