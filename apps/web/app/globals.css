@@ -2875,6 +2875,388 @@ h1,
   max-width: 1120px;
   margin: 0 auto;
 }
+.learning-desk {
+  margin: 8px 0 32px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--teal);
+  background: var(--surface);
+}
+.learning-progress[hidden] {
+  display: none;
+}
+.learning-review-launch {
+  margin-top: 20px;
+}
+.learning-review-workspace {
+  border-top: 3px solid var(--teal);
+  padding-top: 28px;
+  margin-top: 32px;
+}
+.learning-review-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.learning-review-header > div {
+  max-width: 65ch;
+}
+.learning-review-header h2 {
+  font: 400 clamp(2rem, 4vw, 3rem) / 1.15 var(--serif);
+  margin: 12px 0 18px;
+  max-width: 24ch;
+}
+.learning-review-header p:last-child {
+  color: var(--muted);
+  line-height: 1.75;
+}
+.learning-review-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr);
+  gap: clamp(24px, 4vw, 48px);
+}
+.learning-review-grid nav ol,
+.learning-review-summary ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.learning-review-grid nav button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 16px 12px;
+  line-height: 1.5;
+}
+.learning-review-grid nav button[aria-current] {
+  background: var(--wash);
+  box-shadow: inset 3px 0 var(--teal);
+}
+.learning-review-grid nav button > span:first-child {
+  color: var(--teal);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.learning-review-grid small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.learning-review-grid nav > p {
+  margin-top: 20px;
+}
+.learning-review-card {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.learning-review-card > h3 {
+  font: 400 1.8rem / 1.3 var(--serif);
+  margin: 14px 0;
+}
+.learning-review-support {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.learning-review-support h4 {
+  font: 400 1.3rem var(--serif);
+  margin-bottom: 20px;
+}
+.learning-review-support ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.learning-review-support a {
+  display: block;
+  min-height: 44px;
+  padding: 12px 0;
+  line-height: 1.6;
+}
+.learning-review-explanation,
+.learning-review-reflection {
+  background: var(--wash);
+  border-left: 2px solid var(--teal);
+  padding: 20px;
+  margin: 20px 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.learning-review-finish {
+  margin-top: 16px;
+}
+.learning-review-summary {
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.learning-review-summary li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.learning-review-summary h3 {
+  font: 400 1.35rem / 1.5 var(--serif);
+}
+.learning-review-summary li p {
+  margin: 8px 0;
+  color: var(--teal);
+}
+.learning-review-summary small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.learning-review-summary > p:last-of-type,
+.learning-review-notice {
+  margin-block: 24px;
+  line-height: 1.75;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.learning-review-workspace button:focus-visible,
+.learning-review-workspace input:focus-visible,
+.learning-review-workspace h2:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .learning-review-grid {
+    grid-template-columns: 1fr;
+  }
+  .learning-review-header > button {
+    width: 100%;
+  }
+}
+.learning-desk-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.learning-desk h2 {
+  font: 400 clamp(1.7rem, 3vw, 2.25rem) / 1.2 var(--serif);
+  margin: 12px 0 24px;
+  max-width: 24ch;
+}
+.learning-desk-label {
+  color: var(--teal);
+  font-size: 0.8rem;
+  padding: 8px 0;
+}
+.learning-desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  margin-bottom: 28px;
+}
+.learning-next {
+  padding: 24px;
+  background: var(--wash);
+}
+.learning-next h3 {
+  font: 400 1.7rem / 1.3 var(--serif);
+  margin: 12px 0;
+}
+.learning-next > p,
+.learning-review-list > p {
+  line-height: 1.7;
+  color: var(--muted);
+}
+.learning-next > button {
+  margin: 20px 0 12px;
+}
+.learning-caption {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.learning-review-list h3 {
+  font: 400 1.35rem var(--serif);
+  margin: 6px 0 16px;
+}
+.learning-review-list h3 > span {
+  color: var(--teal);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-left: 10px;
+}
+.learning-review-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.learning-review-list button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 8px;
+  min-height: 48px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.learning-review-list button span {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.learning-connections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0;
+}
+.learning-connections button {
+  display: grid;
+  gap: 10px;
+  min-height: 124px;
+  padding: 16px 12px;
+  text-align: left;
+  border: 1px solid var(--controlBorder);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  position: relative;
+}
+.learning-connections button:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -10px;
+  top: 42%;
+  z-index: 1;
+  color: var(--teal);
+  background: var(--surface);
+}
+.learning-connections button[aria-current] {
+  border-color: var(--teal);
+  box-shadow: inset 0 3px var(--teal);
+  background: var(--wash);
+}
+.learning-connections button span,
+.learning-connections button small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.learning-connections button strong {
+  font: 400 1.1rem var(--serif);
+}
+.learning-record-tools p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+.learning-reflection {
+  padding: 24px;
+  margin: 32px 0;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  display: grid;
+  gap: 14px;
+  line-height: 1.65;
+}
+.learning-reflection h3 {
+  font: 400 1.6rem var(--serif);
+}
+.learning-reflection textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 14px;
+  background: var(--canvas);
+  border: 1px solid var(--controlBorder);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+}
+.learning-reflection fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.learning-reflection legend {
+  margin-bottom: 12px;
+}
+.learning-confidence {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.learning-confidence label,
+.learning-revisit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--controlBorder);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.learning-confidence label:has(input:checked) {
+  background: var(--wash);
+  border-color: var(--teal);
+}
+.learning-reflection input {
+  accent-color: var(--teal);
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.learning-reflection textarea:focus-visible,
+.learning-desk button:focus-visible,
+.learning-confidence label:focus-within,
+.learning-revisit:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .learning-desk-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .learning-connections {
+    grid-template-columns: 1fr;
+  }
+  .learning-connections button {
+    min-height: 62px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 6px 12px;
+  }
+  .learning-connections button small {
+    grid-column: 2;
+  }
+  .learning-connections button:not(:last-child)::after {
+    content: '↓';
+    top: auto;
+    bottom: -15px;
+    right: 50%;
+  }
+  .learning-next,
+  .learning-reflection {
+    padding: 20px 16px;
+  }
+}
 .learning-intro {
   max-width: 780px;
   padding: 20px 0 32px;

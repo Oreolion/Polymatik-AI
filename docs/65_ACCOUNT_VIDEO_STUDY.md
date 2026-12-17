@@ -76,6 +76,17 @@ connector; migrations/rehearsals use separately verified direct development targ
 
 ## Verification and approval boundary
 
+**16 December — retained child SQL gate accepted.** Owner's approved
+--apply-child receipt on br-muddy-bar-zayn69jl reports migration0010 with the
+pinned checksum, commit_state=committed, migration_applied=false and verified=true.
+Real restricted LOGIN and concurrency tests pass, fixtures_removed=true and
+source/private preservation=true. Shared development and deployment are false.
+Do not repeat the unchanged child migration/rehearsal or earlier diagnostic steps.
+Full receipt: docs68; owner-reported evidence and file-only reconciliation: docs24.
+Earlier pending/failure notes below are historical. The next distinct scope is a
+reviewed shared-development rollout; no apply mode or new authority is implied.
+Google/browser account-study and hosted delivery remain separate acceptance gates.
+
 **Latest 15 December retry:** owner now reports `NEON_CLI_TIMEOUT` during
 inventory, before database access. Its not_committed state belongs to that attempt;
 it does not undo child0010 from the earlier receipt below. The new read-only

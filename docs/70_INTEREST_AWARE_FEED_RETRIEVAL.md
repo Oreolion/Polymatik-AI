@@ -1,7 +1,7 @@
 # 70 — Interest-Aware Candidate Retrieval & Publisher Diversity (`CD-08a`)
 
-**Date:** 15 December 2026
-**Status:** Local additive implementation (`apps/api/src/feed-retrieval.ts`) and offline A/B + ablation evaluation (`tests/evaluation/feed-ab-comparison.mjs`). **`subjects-v1` remains the active default runtime and persisted policy** because `polymatik.feed_batches` (`db/migrations/0005_feed_persistence.sql`) enforces `CHECK (policy = 'subjects-v1')`. Live cutover behind a flag requires a separate additive policy-constraint migration and owner approval.
+**Date:** 17 December 2026 (updated for `CD-08b`)
+**Status:** `CD-08a` + `CD-08b` implemented locally. `interest-pool-v2` is now wired behind the fail-closed Worker flag `FEED_RANKING_POLICY=interest-pool-v2` (default remains `subjects-v1` when unset or unknown), and additive migration `db/migrations/0011_feed_policy_v2.sql` is prepared locally (unapplied). Live activation requires explicit owner approval to apply `0011` and flip `FEED_RANKING_POLICY` in preview/development.
 
 ---
 
@@ -41,5 +41,5 @@ Frozen `CD-07` 14-profile dataset (`feed-growing-pool-fixtures-v1`); determinist
 
 ## 3. Rollback & Activation Gate
 
-- **Rollback:** Remove `apps/api/src/feed-retrieval.ts`, `tests/evaluation/feed-ab-comparison.mjs`, `tests/contracts/feed-retrieval-v2.test.mjs`, and `docs/70`; zero active runtime routes, storage schemas, or `subjects-v1` behavior are affected.
-- **Activation prerequisites:** Separate additive migration widening `polymatik.feed_batches.policy` (`CHECK (policy IN ('subjects-v1', 'interest-pool-v2'))`), real Neon `EXPLAIN ANALYZE` on `postgresInterestAwareFeedCandidates()`, Worker feature flag (`FEED_RANKING_POLICY`), and owner rollout approval.
+- **Rollback:** Unset `FEED_RANKING_POLICY` (or set `FEED_RANKING_POLICY=subjects-v1`) to immediately revert to `subjects-v1` with isolated batch fingerprints (zero cross-policy reuse, zero DB rollback required because `0011` preserves `'subjects-v1'`).
+- **Activation prerequisites (`CD-08b` prepared locally; remote SQL & deploy still gated):** Apply `db/migrations/0011_feed_policy_v2.sql` on an owner-approved Neon branch, verify `EXPLAIN ANALYZE` on `postgresInterestAwareFeedCandidates()`, then set `FEED_RANKING_POLICY=interest-pool-v2` on the API Worker.

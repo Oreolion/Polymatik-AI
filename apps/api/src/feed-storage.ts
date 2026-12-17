@@ -37,6 +37,8 @@ const uuid = (v: unknown): v is string =>
   /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const basis = (v: unknown): v is Basis =>
   v === 'interests' || v === 'cold_start' || v === 'no_matches';
+const isPolicy = (v: unknown): v is 'subjects-v1' | 'interest-pool-v2' =>
+  v === 'subjects-v1' || v === 'interest-pool-v2';
 const reason = (v: unknown): v is CatalogSubject | null =>
   v === null || persistedSubjects.some((s) => s === v);
 export function validBatchSeed(value: unknown): value is BatchSeed {
@@ -206,8 +208,17 @@ export function postgresFeedStorage(connect: () => Promise<LibraryConnection>) {
         const current = await header(c, id);
         return current ? loadItems(c, id, current) : undefined;
       }),
-    batch: (subject: string, raw: unknown, refresh = false) => {
-      if (!validBatchSeed(raw) || typeof refresh !== 'boolean')
+    batch: (
+      subject: string,
+      raw: unknown,
+      refresh = false,
+      policy: 'subjects-v1' | 'interest-pool-v2' = 'subjects-v1',
+    ) => {
+      if (
+        !validBatchSeed(raw) ||
+        typeof refresh !== 'boolean' ||
+        !isPolicy(policy)
+      )
         return Promise.reject(new TypeError('Invalid batch input.'));
       // Snapshot caller data before connecting; never retain mutable input across await.
       const seed: BatchSeed = {
@@ -247,9 +258,9 @@ export function postgresFeedStorage(connect: () => Promise<LibraryConnection>) {
         ]);
         const inserted = await c.query(
           `INSERT INTO polymatik.feed_batches(user_id,fingerprint,policy,basis,limited)
-          VALUES($1,$2,'subjects-v1',$3,$4) RETURNING id,fingerprint,basis,limited,
+          VALUES($1,$2,$3,$4,$5) RETURNING id,fingerprint,basis,limited,
           to_char(expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS expires_at`,
-          [id, seed.fingerprint, seed.basis, seed.limited],
+          [id, seed.fingerprint, policy, seed.basis, seed.limited],
         );
         if (inserted.rows.length !== 1)
           throw new Error('Batch creation unavailable.');

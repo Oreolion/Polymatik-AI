@@ -21,6 +21,7 @@ import {
   isCatalogPageForQuery,
   type CatalogPage,
   type CatalogEntry,
+  type CatalogSubject,
 } from '@polymatik/domain-types/catalog-v2';
 import type { LibraryRepository } from './library';
 import type { InterestsRepository, InterestsV2Repository } from './interests';
@@ -52,9 +53,11 @@ import {
   type postgresFeedStorage,
 } from './feed-storage.ts';
 import {
+  FEED_POLICY_V1,
   persistedFeedPage,
   FeedChangedError,
   type FeedBatchStorage,
+  type FeedRankingPolicy,
 } from './feed.ts';
 import {
   libraryQuery,
@@ -99,8 +102,10 @@ type Options = {
   study?: StudyRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
+  feedPolicy?: FeedRankingPolicy;
   feedCandidates?: (
     input: FeedRequest,
+    interests?: readonly CatalogSubject[],
   ) => Promise<{ items: CatalogEntry[]; limited: boolean }>;
   feedStorage?: FeedBatchStorage;
   feedDismissals?: Pick<
@@ -243,13 +248,24 @@ export function createApi(options: Options = {}) {
           return error(405, 'method_not_allowed', 'Method not allowed.');
         }
         let principal: Principal | null = null;
-        if (privateRoute && request.method !== 'GET' && !originAllowed)
+        const authorization = request.headers.get('authorization');
+        const token = /^Bearer ([^\s]{1,4096})$/i.exec(
+          authorization ?? '',
+        )?.[1];
+        // Native mobile Bearer mutations omit Origin and never carry ambient cookies.
+        const nativeBearerMutation =
+          origin === null &&
+          token !== undefined &&
+          !request.headers.has('cookie') &&
+          Boolean(options.verifyBearer);
+        if (
+          privateRoute &&
+          request.method !== 'GET' &&
+          !originAllowed &&
+          !nativeBearerMutation
+        )
           return error(403, 'origin_forbidden', 'Origin is not allowed.');
         if (url.pathname === '/v1/me' || privateRoute) {
-          const authorization = request.headers.get('authorization');
-          const token = /^Bearer ([^\s]{1,4096})$/i.exec(
-            authorization ?? '',
-          )?.[1];
           try {
             if (token && options.verifyBearer) {
               principal = await options.verifyBearer(token);
@@ -564,7 +580,11 @@ export function createApi(options: Options = {}) {
             const preferences = await options.interestsV2.read(
               principal.userId,
             );
-            const candidates = await options.feedCandidates(input.value);
+            const feedPolicy = options.feedPolicy ?? FEED_POLICY_V1;
+            const candidates = await options.feedCandidates(
+              input.value,
+              preferences.subjects,
+            );
             const result = await persistedFeedPage(
               candidates.items,
               preferences,
@@ -572,6 +592,7 @@ export function createApi(options: Options = {}) {
               input.value,
               options.feedStorage,
               candidates.limited,
+              feedPolicy,
             );
             if (
               !isFeedPage(result) ||

@@ -2,6 +2,24 @@
 
 ## Architecture style
 
+**17 December — local learning desk:** path content and progress contracts remain
+unchanged. The web-only notebook binds the exact draft path/version, bounds five
+plain-text reflection records, and uses a separate opt-in browser key with stale
+snapshot refusal and explicit download/reset. Continue/review choices depend
+only on explicit step marks, example outcomes and self-reported flags; they do
+not infer knowledge or feed ranking. No account authority or database operation
+is introduced. The server-owned draft gate and human editorial review remain
+required. Future account path records need a separately reviewed revision/RLS
+boundary; browser storage is not account-private. Docs73/24.
+
+**Web review session boundary (M3-02c):** the selection and raw inputs stay in
+component memory. A separate explicit merge writes attempted example outcomes
+only into the existing versioned progress object; it rejects a stale attempted
+outcome and preserves completion, navigation and notebook state. Support-opening
+order is session provenance, not knowledge verification. No session upload,
+account authority, assessment service or recommendation signal is introduced.
+Default draft gating and human curriculum review remain required. Docs75/24.
+
 **3 December — ordered candidate development publication:** the owner authorizes
 persistent empty evidence 0007/0008 before catalog 0009, fixed isolated child
 before shared development. The explicit operator pins inputs, validates the
@@ -467,6 +485,17 @@ actual evidence and delivery limits: docs/24.
 ## Candidate catalog and video boundary — 1 December 2026
 
 ### Account study verification boundary — 15 December 2026
+
+**16 December acceptance:** owner receipt confirms retained child0010 with the
+unchanged checksum, migration_applied=false, real restricted LOGIN and concurrent
+writers, fixture removal and source/private preservation. Shared development and
+deployment remain false. This closes the isolated SQL gate; do not repeat it.
+The earlier failure discussion below is historical. Original cause is still
+unknown; successful verification after harness corrections is not an isolated
+causal proof. Source: docs68; evidence classification: docs24. The next distinct
+privileged scope is a reviewed shared-development rollout, followed by actual
+browser/API account-study acceptance. A child SQL receipt does not establish
+Google sign-in, cross-device persistence or delivery of a new hosted build.
 
 An operator's committed migration and its postcommit acceptance are separate
 states. Owner receipt for child0010 confirms commit, fixture cleanup and protected

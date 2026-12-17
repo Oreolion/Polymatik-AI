@@ -1,5 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { LearningDesk, LearningReflection } from './learning-desk';
+import { useLearningNotebook } from './use-learning-notebook';
+import LearningReview from './learning-review';
+import {
+  applyReviewChecks,
+  createLearningReview,
+  type LearningReviewSession,
+} from '../src/learning-review';
 import {
   starterPath as path,
   emptyProgress,
@@ -104,6 +112,8 @@ export default function LearningJourney({
   catalogLessonAvailable?: boolean;
   initialStepId?: string;
 }) {
+  const notebook = useLearningNotebook();
+  const [review, setReview] = useState<LearningReviewSession | null>(null);
   const [progress, setProgress] = useState<PathProgress>(() => ({
     ...emptyProgress(),
     ...(pathStepId(initialStepId) ? { current: initialStepId! } : {}),
@@ -221,6 +231,7 @@ export default function LearningJourney({
     );
   }
   function choose(id: string) {
+    setReview(null);
     window.history.replaceState(
       window.history.state,
       '',
@@ -267,7 +278,20 @@ export default function LearningJourney({
           </ul>
         </details>
       </header>
-      <section className="learning-progress" aria-label="Path progress">
+      <LearningDesk
+        progress={progress}
+        notebook={notebook}
+        choose={choose}
+        reviewActive={review !== null}
+        onReview={(mode) =>
+          setReview(createLearningReview(progress, notebook.value, mode))
+        }
+      />
+      <section
+        className="learning-progress"
+        aria-label="Path progress"
+        hidden={review !== null}
+      >
         <div>
           <strong>
             {completed} of {path.steps.length} steps marked complete
@@ -307,7 +331,7 @@ export default function LearningJourney({
             onClick={() => {
               if (
                 !window.confirm(
-                  'Reset this draft path’s progress in this browser? Other paths, lesson notes and Library saves stay unchanged.',
+                  'Reset this draft path’s step progress in this browser? Your reflection notebook, video notes and Library saves stay unchanged.',
                 )
               )
                 return;
@@ -335,207 +359,237 @@ export default function LearningJourney({
               }
             }}
           >
-            Reset this path
+            Reset step progress
           </button>
         </div>
         <p role="status">{notice}</p>
       </section>
-      <div className="learning-layout">
-        <nav className="learning-outline" aria-label="Path steps">
-          <ol>
-            {path.steps.map((item, index) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  disabled={!ready}
-                  aria-current={step.id === item.id ? 'step' : undefined}
-                  onClick={() => choose(item.id)}
-                >
-                  <span className="learning-step-number">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span>
-                    {item.title}
-                    <small>
-                      {progress.steps[item.id]!.status}
-                      {progress.steps[item.id]!.practice === 'correct'
-                        ? ' · example checked'
-                        : ''}
-                    </small>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p>
-            Mathematics → Physics is an application bridge, not a claim that
-            every discipline reduces to physics.
-          </p>
-        </nav>
-        <section
-          className="learning-lesson"
-          aria-labelledby="learning-step-title"
-        >
-          <p className="eyebrow">
-            STEP {position + 1} / {step.subject.toUpperCase()}
-          </p>
-          <h2 id="learning-step-title" tabIndex={-1} ref={heading}>
-            {step.title}
-          </h2>
-          <p className="learning-objective">{step.objective}</p>
-          <p>{step.explanation}</p>
-          <div className="learning-readings">
-            <h3>Follow the source</h3>
-            {step.readings.map((source) => (
-              <a
-                key={source.url}
-                href={source.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <strong>{source.title} ↗</strong>
-                <span>
-                  {source.publisher} · {source.section} · opens in a new tab
-                </span>
-              </a>
-            ))}
-            {step.catalogId &&
-              (catalogLessonAvailable ? (
+      {review ? (
+        <LearningReview
+          initial={review}
+          notebook={notebook.value}
+          onLesson={choose}
+          onClose={() => {
+            setReview(null);
+            requestAnimationFrame(() => heading.current?.focus());
+          }}
+          onKeep={(session) => {
+            try {
+              const next = applyReviewChecks(progress, session);
+              setProgress(next);
+              setDirty(true);
+              setNotice(
+                conflict
+                  ? 'Review checks are in this tab. Resolve the stored-progress conflict before saving.'
+                  : remember
+                    ? 'Saving your example checks…'
+                    : 'Review checks kept in this tab. Choose browser storage to retain step progress.',
+              );
+              return true;
+            } catch {
+              return false;
+            }
+          }}
+        />
+      ) : (
+        <div className="learning-layout">
+          <nav className="learning-outline" aria-label="Path steps">
+            <ol>
+              {path.steps.map((item, index) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    disabled={!ready}
+                    aria-current={step.id === item.id ? 'step' : undefined}
+                    onClick={() => choose(item.id)}
+                  >
+                    <span className="learning-step-number">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>
+                      {item.title}
+                      <small>
+                        {progress.steps[item.id]!.status}
+                        {progress.steps[item.id]!.practice === 'correct'
+                          ? ' · example checked'
+                          : ''}
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p>
+              Mathematics → Physics is an application bridge, not a claim that
+              every discipline reduces to physics.
+            </p>
+          </nav>
+          <section
+            className="learning-lesson"
+            aria-labelledby="learning-step-title"
+          >
+            <p className="eyebrow">
+              STEP {position + 1} / {step.subject.toUpperCase()}
+            </p>
+            <h2 id="learning-step-title" tabIndex={-1} ref={heading}>
+              {step.title}
+            </h2>
+            <p className="learning-objective">{step.objective}</p>
+            <p>{step.explanation}</p>
+            <div className="learning-readings">
+              <h3>Follow the source</h3>
+              {step.readings.map((source) => (
                 <a
-                  href={`/resource/${step.catalogId}?from=discover`}
+                  key={source.url}
+                  href={source.url}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Open the catalog video and notebook ↗{' '}
-                  <span>Opens in a new tab so your path stays here.</span>
+                  <strong>{source.title} ↗</strong>
+                  <span>
+                    {source.publisher} · {source.section} · opens in a new tab
+                  </span>
                 </a>
-              ) : (
-                <p role="status">
-                  The catalog video is unavailable right now. The companion
-                  reading remains available above.
-                </p>
               ))}
-          </div>
-          {step.id === 'smaller-windows' && <RateDiagram />}
-          <div className="learning-activity">
-            <p className="eyebrow">TRY IT YOURSELF</p>
-            <p>{step.activity}</p>
-          </div>
-          <form
-            className="learning-practice"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const result = checkPractice(step, answer);
-              if (result === 'invalid') {
-                setFeedback(
-                  'Enter one finite number, without units or an expression. Negative and decimal answers are allowed.',
-                );
-                return;
-              }
-              record({ practice: result });
-              setFeedback(
-                result === 'correct'
-                  ? `This example checks out. ${step.practice.explanation}`
-                  : `Try again, or use the worked explanation below. ${step.practice.explanation}`,
-              );
-            }}
-          >
-            <h3>A small check, not a score</h3>
-            <label htmlFor="practice-answer">{step.practice.question}</label>
-            <div className="learning-answer">
-              <input
-                id="practice-answer"
-                key={step.id}
-                inputMode="decimal"
-                type="text"
-                maxLength={24}
-                disabled={!ready}
-                value={answer}
-                onChange={(event) => {
-                  setAnswer(event.target.value);
-                  setFeedback('');
-                }}
-                aria-describedby="practice-unit practice-feedback"
-                autoComplete="off"
-              />
-              <button className="detail-save" disabled={!ready} type="submit">
-                Check example
-              </button>
+              {step.catalogId &&
+                (catalogLessonAvailable ? (
+                  <a
+                    href={`/resource/${step.catalogId}?from=discover`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open the catalog video and notebook ↗{' '}
+                    <span>Opens in a new tab so your path stays here.</span>
+                  </a>
+                ) : (
+                  <p role="status">
+                    The catalog video is unavailable right now. The companion
+                    reading remains available above.
+                  </p>
+                ))}
             </div>
-            <p id="practice-unit">
-              Answer in {step.practice.unit}. Checking an example does not mark
-              a step complete.
-            </p>
-            <p id="practice-feedback" role="status">
-              {feedback}
-            </p>
-            <details>
-              <summary>Show the worked explanation</summary>
-              <p>{step.practice.explanation}</p>
-            </details>
-          </form>
-          <div className="learning-step-actions">
-            <button
-              className="detail-primary"
-              type="button"
-              disabled={!ready}
-              onClick={() => record({ status: 'completed' })}
+            {step.id === 'smaller-windows' && <RateDiagram />}
+            <div className="learning-activity">
+              <p className="eyebrow">TRY IT YOURSELF</p>
+              <p>{step.activity}</p>
+            </div>
+            <form
+              className="learning-practice"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const result = checkPractice(step, answer);
+                if (result === 'invalid') {
+                  setFeedback(
+                    'Enter one finite number, without units or an expression. Negative and decimal answers are allowed.',
+                  );
+                  return;
+                }
+                record({ practice: result });
+                setFeedback(
+                  result === 'correct'
+                    ? `This example checks out. ${step.practice.explanation}`
+                    : `Try again, or use the worked explanation below. ${step.practice.explanation}`,
+                );
+              }}
             >
-              Mark this step complete
-            </button>
-            <button
-              className="detail-save"
-              type="button"
-              disabled={!ready}
-              onClick={() => record({ status: 'skipped' })}
-            >
-              Skip for now
-            </button>
-            <button
-              className="detail-save"
-              type="button"
-              disabled={!ready}
-              onClick={() => record({ status: 'started' })}
-            >
-              {progress.steps[step.id]?.status === 'planned'
-                ? 'Start this step'
-                : 'Reopen this step'}
-            </button>
-          </div>
-          <div className="learning-pagination">
-            <button
-              className="detail-save"
-              type="button"
-              disabled={!ready || position === 0}
-              onClick={() => choose(path.steps[position - 1]!.id)}
-            >
-              ← Previous
-            </button>
-            {position < path.steps.length - 1 ? (
+              <h3>A small check, not a score</h3>
+              <label htmlFor="practice-answer">{step.practice.question}</label>
+              <div className="learning-answer">
+                <input
+                  id="practice-answer"
+                  key={step.id}
+                  inputMode="decimal"
+                  type="text"
+                  maxLength={24}
+                  disabled={!ready}
+                  value={answer}
+                  onChange={(event) => {
+                    setAnswer(event.target.value);
+                    setFeedback('');
+                  }}
+                  aria-describedby="practice-unit practice-feedback"
+                  autoComplete="off"
+                />
+                <button className="detail-save" disabled={!ready} type="submit">
+                  Check example
+                </button>
+              </div>
+              <p id="practice-unit">
+                Answer in {step.practice.unit}. Checking an example does not
+                mark a step complete.
+              </p>
+              <p id="practice-feedback" role="status">
+                {feedback}
+              </p>
+              <details>
+                <summary>Show the worked explanation</summary>
+                <p>{step.practice.explanation}</p>
+              </details>
+            </form>
+            <LearningReflection id={step.id} notebook={notebook} />
+            <div className="learning-step-actions">
+              <button
+                className="detail-primary"
+                type="button"
+                disabled={!ready}
+                onClick={() => record({ status: 'completed' })}
+              >
+                Mark this step complete
+              </button>
               <button
                 className="detail-save"
                 type="button"
                 disabled={!ready}
-                onClick={() => choose(path.steps[position + 1]!.id)}
+                onClick={() => record({ status: 'skipped' })}
               >
-                Next step →
+                Skip for now
               </button>
-            ) : (
-              <a href="/?subject=Physics#discover">Explore Physics →</a>
-            )}
-          </div>
-          {completed === path.steps.length && (
-            <div className="learning-finish">
-              <h3>You have worked through this route.</h3>
-              <p>
-                Revisit an example, explain one connection from memory, or
-                explore Physics. Five completed steps do not establish mastery
-                of either subject.
-              </p>
+              <button
+                className="detail-save"
+                type="button"
+                disabled={!ready}
+                onClick={() => record({ status: 'started' })}
+              >
+                {progress.steps[step.id]?.status === 'planned'
+                  ? 'Start this step'
+                  : 'Reopen this step'}
+              </button>
             </div>
-          )}
-        </section>
-      </div>
+            <div className="learning-pagination">
+              <button
+                className="detail-save"
+                type="button"
+                disabled={!ready || position === 0}
+                onClick={() => choose(path.steps[position - 1]!.id)}
+              >
+                ← Previous
+              </button>
+              {position < path.steps.length - 1 ? (
+                <button
+                  className="detail-save"
+                  type="button"
+                  disabled={!ready}
+                  onClick={() => choose(path.steps[position + 1]!.id)}
+                >
+                  Next step →
+                </button>
+              ) : (
+                <a href="/?subject=Physics#discover">Explore Physics →</a>
+              )}
+            </div>
+            {completed === path.steps.length && (
+              <div className="learning-finish">
+                <h3>You have worked through this route.</h3>
+                <p>
+                  Revisit an example, explain one connection from memory, or
+                  explore Physics. Five completed steps do not establish mastery
+                  of either subject.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
       <footer className="detail-privacy">
         Sources checked {path.review.checkedAt}. Original activities and
         explanations are editorial drafts. Linked works remain with their

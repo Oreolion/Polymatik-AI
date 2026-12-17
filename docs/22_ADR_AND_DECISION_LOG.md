@@ -1,5 +1,48 @@
 # 22 — Architecture Decision Records and Open Decision Register
 
+### 2026-12-17 — M1-01m mobile Neon Auth compatibility ADR & live PKCE implementation
+
+Owner approves Option A (`docs/74`). Retained Neon-managed Better Auth as the
+single identity issuer rather than introducing a second IdP or relying on
+15-minute unrevocable EdDSA JWTs. Installed SDK 58 bundled
+`expo-secure-store@58.0.2`, `expo-web-browser@58.0.6`, and `expo-crypto@58.0.7`
+in `apps/mobile`. Mounted `createManagedBearerVerifier` in `apps/api/src/worker.ts`
+(guarded by `hasManagedAuthConfig(env)` so unconfigured Workers fail closed
+with `401`) and enabled omitted-`Origin` non-GET private mutations in
+`apps/api/src/index.ts` only when `Authorization: Bearer` is present, `Cookie`
+is absent, and `verifyBearer` is mounted.
+
+Implemented stateless Web Crypto HMAC + AES-256-GCM PKCE handoff on `apps/web`
+(`/api/auth/mobile/{start,complete,exchange,sign-out}`), binding a 90-second
+encrypted code to the device's PKCE S256 challenge so raw session tokens never
+appear in `polymatik://auth/callback` URLs and sign-out revokes immediately on
+Neon Auth. Rollback reverts `apps/api` Bearer mounting, removes the 4 web
+mobile-auth routes and `apps/mobile` SecureStore/OAuth wiring, and restores
+`package.json` / `pnpm-lock.yaml`. Evidence: `docs/24`, `docs/74`.
+
+### 2026-12-17 — UI-08 / M1-05m mobile Catalog v2 + native resource detail before native auth
+
+Owner directs proceeding with mobile implementation. Resume `apps/mobile` by
+connecting Discover, Search, Library, and a new native `/resources/[id]` stack
+route directly to the existing `@polymatik/api-client` Catalog v2 contract
+(`GET /v2/resources`, `GET /v2/resources/{id}`) and `@polymatik/domain-types/catalog-v2`
+rather than installing new native auth/storage packages (`expo-secure-store`,
+`expo-image`, `AsyncStorage`) before a dedicated native OAuth compatibility ADR.
+
+Require explicit `EXPO_PUBLIC_API_ORIGIN` (`https:` by default; LAN `http:` only
+with `EXPO_PUBLIC_ALLOW_INSECURE_HTTP=true`; credentials/paths/unsafe schemes
+rejected) and fail closed to the honest 4-item offline preview when unset so
+zero-network CI and offline local dev remain deterministic. Keep `src/api.ts` and
+`src/catalog.ts` free of React Native runtime imports so Node contract tests
+verify them directly against `apps/api/src/index.ts`. Map `@babel/runtime/*` in
+`apps/mobile/package.json`'s `jest.moduleNameMapper` so pnpm isolated linking
+resolves Babel helpers emitted when transforming sibling workspace packages.
+
+Alternatives rejected: adding unapproved native dependencies or custom dev
+builds, hardcoding a production origin or localhost assumption, or wiring fake
+mobile sign-in before an Expo Neon Auth ADR. Rollback reverts the mobile source,
+Jest `moduleNameMapper`, tests, and `docs/72`. Evidence: `docs/24` and `docs/72`.
+
 ### 2026-12-15 — CD-04a file-only digest-bound human-review planner before DB apply
 
 Owner selects `CD-04a` to close the human-in-the-loop review and publication-planning

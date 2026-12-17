@@ -1,7 +1,42 @@
 # Account study: persistent child and concurrent-writer checkpoint
 
-**15 December: owner reports child0010 committed; verification failed, cleanup
-and preservation confirmed. Diagnostic/timing correction awaits live retry.**
+**16 December: isolated child SQL gate accepted from the owner's real receipt.
+Shared-development rollout and browser/hosted acceptance remain separate.**
+
+## Accepted owner receipt — 16 December 2026
+
+The owner first reports --check-inventory verified with CLI8.23.1 and no SQL or
+connection-string retrieval, then runs the already-approved --apply-child:
+
+```json
+{
+  "branch_id": "br-muddy-bar-zayn69jl",
+  "migration": "0010",
+  "checksum": "27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e",
+  "commit_state": "committed",
+  "migration_applied": false,
+  "verified": true,
+  "restricted_login_tested": true,
+  "concurrency_tested": true,
+  "fixtures_removed": true,
+  "source_unchanged": true,
+  "private_data_preserved": true,
+  "shared_development_changed": false,
+  "deployed": false
+}
+```
+
+This closes the retained child, actual restricted-login and concurrent-writer
+gates. Migration0010 was already present; this retry did not reapply it. Fixture
+cleanup and source/private preservation passed. Do not repeat the unchanged
+accepted child probe, old rehearsal or cache/inventory diagnosis. This is
+owner-reported remote evidence, reconciled file-only against the current fixed
+plan/hash; the agent did not independently execute remote SQL. The earlier
+failure's exact cause remains unknown despite the later successful verification.
+
+The operation below records historical scope, commands and recovery behavior.
+It does not authorize a shared-development write or establish browser/hosted
+account-study acceptance.
 
 ## Goal
 
@@ -38,12 +73,14 @@ are used only for read-only snapshots. No credentials or data rows are printed.
 bash scripts/node24.sh node scripts/study-rollout.mjs --plan
 ```
 
+### Earlier attempts — historical, superseded by the accepted receipt
+
 The owner explicitly approved the exact operation above on 14 December. The
 agent attempted it directly: inventory failed before database connections or SQL.
 A separate read-only inventory diagnostic reports `NEON_CLI_NOT_CACHED`; this is
 a CLI cache limitation, not proof of a database/authentication fault. The same
 approved operation can run in the owner's normal terminal, without a new approval.
-The owner's subsequent run now reports `commit_state=committed`,
+The owner's first run then reported `commit_state=committed`,
 `phase=verification`, `cleanup=confirmed`, `preservation=confirmed`, but no safe
 reason/SQLSTATE. This is **not** a completed verification receipt. Do not drop or
 reapply0010. After the local verifier correction, retry the same command below;
@@ -102,7 +139,7 @@ checkpoint can proceed independently of the outstanding live SQL proof.
 
 ## Failure and recovery
 
-### Latest inventory timeout — 15 December
+### Earlier inventory timeout — 15 December
 
 Owner's next retry reports `NEON_CLI_TIMEOUT` at `phase=inventory`, before database
 access. Its `commit_state=not_committed` describes that attempt only; it does not
@@ -131,9 +168,11 @@ alone cannot establish an expired login or a database permission fault.
 
 Agent's new read-only attempt stops at `cli-version` with
 `NEON_CLI_NOT_CACHED`; database_inspected/sql_run/credentials_requested are false.
-The owner's actual timeout step still requires the command above in the normal
-terminal. No new approval, reinstall, grant or migration repair is indicated by
-the generic timeout alone. Current local regression evidence: docs24.
+That attempt did not identify the owner's timeout step. The owner's subsequent
+16 December inventory check and child verification both passed; do not repeat
+these historical diagnostic commands for the unchanged accepted scope. No causal
+claim about the earlier timeout follows from the successful retry. Evidence:
+docs24 and the accepted receipt above.
 
 Verification failures now retain only allowlisted `verification_step` and
 `reason` labels plus a five-character PostgreSQL SQLSTATE when available. The
@@ -173,8 +212,11 @@ final rollout tests14/14 after that addition. Root and six workspace type checks
 ESLint and repository formatting pass as recorded in docs24. No new app/UI code
 changed; prior browser, Google sign-in and hosted-delivery gates remain open.
 
-After an accepted **real child** receipt, prepare a separate shared-development
+The real child SQL gate is now closed. Next, prepare a separate shared-development
 decision and verify that the actual web/API and Google account workflow uses it.
+No shared-development apply mode or new SQL command is implemented here; its
+target, retained effects, preservation/fixture checks and recovery must be
+reviewable before seeking that distinct privileged decision.
 Rendered two-tab conflict recovery, sign-out, account switching, browser-copy
 consent, download/removal and hosted delivery stay open. The code checkpoint does
 not enable account study on the preview or publish a production release.

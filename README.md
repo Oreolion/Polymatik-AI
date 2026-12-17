@@ -66,14 +66,10 @@ or automatic watch tracking. See the [video workspace](docs/61_VIDEO_LEARNING_WO
 
 The next local [account study checkpoint](docs/65_ACCOUNT_VIDEO_STUDY.md) adds
 explicit private notes/Watch later, browser-to-account copying, revision conflicts
-and per-lesson download/removal. The owner verified migration0010 in an isolated
-rollback-only rehearsal and then committed it on the isolated child. Its
-postcommit verification failed; fixture cleanup and preservation were confirmed.
-The
-[child rollout and concurrency tool](docs/68_ACCOUNT_STUDY_CHILD_ROLLOUT.md) is
-prepared and tested locally. Its retained child-only scope is owner-approved;
-agent remains blocked by its CLI cache. The verifier now preserves safe failure
-steps/SQLSTATEs and pauses the first writer just before commit; a real retry is pending.
+and per-lesson download/removal. The owner verified migration0010 on the isolated
+child, including real restricted logins, concurrent writers, fixture removal and
+source/private preservation. The matching retry skipped migration DDL. See the
+[accepted child receipt](docs/68_ACCOUNT_STUDY_CHILD_ROLLOUT.md).
 Shared-development account study remains unavailable until a separately reviewed
 rollout. Browser notes remain independent.
 For the earlier catalog expansion, the owner verified the isolated
@@ -96,6 +92,18 @@ server draft-preview flag is enabled; only the ignored local web setting is
 enabled for review. Human curriculum review and rendered acceptance remain open.
 Resource detail illustrations are now capped at 560px wide / 280px high; feed
 thumbnail and video-player sizing are unchanged.
+
+The local [learning desk](docs/73_LEARNING_DESK.md) adds explicit next-step
+guidance, a connected idea outline, a review list and per-step reflections with
+optional browser storage and download. Learner confidence and example checks
+remain distinct from mastery. The same draft gate stays in place; account path
+sync, human curriculum approval and rendered acceptance remain open.
+
+The local [review workspace](docs/75_WEB_LEARNING_REVIEW.md) now turns flagged
+ideas or the whole draft path into a focused practice session. Explanations and
+saved reflections open on demand; the summary records checked/unchecked examples
+and support order. Keeping checks is explicit and leaves completion, confidence
+and notes unchanged. Raw review answers stay in memory and are never uploaded.
 
 The [web control refinement](docs/64_CONTROL_AND_ICON_REFINEMENT.md) gives shared
 actions consistent padding and wrapping on every screen, local action glyphs,

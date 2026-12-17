@@ -1,5 +1,9 @@
 # First learning path — editorial preview
 
+**17 December follow-up:** [the learning desk](73_LEARNING_DESK.md) adds
+explicit resume/review guidance, a connected outline and a separate opt-in
+reflection notebook. The same curriculum and publication gates below remain.
+
 ## Scope and review gate
 
 M3-02a implements one coherent local route through functions, average rates,

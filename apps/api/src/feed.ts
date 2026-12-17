@@ -19,9 +19,31 @@ import {
 } from '@polymatik/domain-types/feed';
 import type { BatchSeed, StoredBatch } from './feed-storage';
 
+export const FEED_POLICY_V1 = 'subjects-v1' as const;
+export const FEED_POLICY_V2 = 'interest-pool-v2' as const;
+export type FeedRankingPolicy = typeof FEED_POLICY_V1 | typeof FEED_POLICY_V2;
+
+export function isFeedRankingPolicy(
+  value: unknown,
+): value is FeedRankingPolicy {
+  return value === FEED_POLICY_V1 || value === FEED_POLICY_V2;
+}
+
+/** Resolve Worker ranking policy fail-closed: `interest-pool-v2` only on exact opt-in. */
+export function resolveFeedRankingPolicy(env: object): FeedRankingPolicy {
+  return Reflect.get(env, 'FEED_RANKING_POLICY') === FEED_POLICY_V2
+    ? FEED_POLICY_V2
+    : FEED_POLICY_V1;
+}
+
 export type FeedBatchStorage = {
   load(subject: string): Promise<StoredBatch | undefined>;
-  batch(subject: string, seed: BatchSeed): Promise<StoredBatch>;
+  batch(
+    subject: string,
+    seed: BatchSeed,
+    refresh?: boolean,
+    policy?: FeedRankingPolicy,
+  ): Promise<StoredBatch>;
 };
 
 async function digest(value: unknown) {
@@ -43,15 +65,17 @@ export async function persistedFeedPage(
   raw: FeedRequest | null,
   storage: FeedBatchStorage,
   limited = false,
+  policy: FeedRankingPolicy = FEED_POLICY_V1,
 ): Promise<FeedPage> {
   const input = feedInput(raw);
   if (
     !input ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(owner) ||
-    typeof limited !== 'boolean'
+    typeof limited !== 'boolean' ||
+    !isFeedRankingPolicy(policy)
   )
     throw new TypeError('Invalid feed request.');
-  const ranked = rankFeed(resources, preferences, input);
+  const ranked = rankFeedWithPolicy(resources, preferences, input, policy);
   const choices = interestUpdateV2(preferences) ?? {
     status: 'not_started',
     subjects: [],
@@ -62,7 +86,7 @@ export async function persistedFeedPage(
       : 'no_matches'
     : 'cold_start';
   const fingerprint = await digest({
-    policy: 'subjects-v1',
+    policy,
     owner,
     preferences: choices,
     resources,
@@ -72,17 +96,20 @@ export async function persistedFeedPage(
     q: input.q ?? null,
   });
   const prior = input.cursor ? decodeFeedCursor(input.cursor) : null;
+  const seed: BatchSeed = {
+    fingerprint,
+    basis,
+    limited,
+    items: ranked.map((item) => ({
+      id: item.resource.id,
+      subject: item.reason.subject,
+    })),
+  };
   const current = prior
     ? await storage.load(owner)
-    : await storage.batch(owner, {
-        fingerprint,
-        basis,
-        limited,
-        items: ranked.map((item) => ({
-          id: item.resource.id,
-          subject: item.reason.subject,
-        })),
-      });
+    : policy === FEED_POLICY_V1
+      ? await storage.batch(owner, seed)
+      : await storage.batch(owner, seed, false, policy);
   if (
     !current ||
     current.fingerprint !== fingerprint ||
@@ -198,6 +225,106 @@ export function rankFeed(
     });
   }
   return result;
+}
+
+/**
+ * Policy v2 ranker (`interest-pool-v2`): preserves v1 relevance weights and
+ * subject/format diversity while adding gentle publisher diversity (`-1` per
+ * recent repeat, `-1.5` soft back-to-back avoidance).
+ */
+export function rankFeedV2(
+  resources: readonly CatalogEntry[],
+  preferences: unknown,
+  filters: FeedRequest = {},
+): FeedItem[] {
+  if (
+    resources.length > FEED_POOL_LIMIT ||
+    !resources.every(isCatalogEntry) ||
+    new Set(resources.map((x) => x.id)).size !== resources.length ||
+    !isInterestsV2(preferences)
+  )
+    throw new TypeError('Invalid feed candidates or interests.');
+
+  const subjects = interestUpdateV2(preferences)?.subjects ?? [];
+  const remaining = resources
+    .filter((resource) => matchesFeedResource(resource, filters))
+    .map((resource) => {
+      const subject =
+        subjects.find((s) => s === resource.topic) ??
+        subjects.find((s) => resource.secondary_subjects.includes(s)) ??
+        null;
+      return {
+        resource,
+        subject,
+        relevance: subject === resource.topic ? 8 : subject ? 4 : 0,
+      };
+    });
+
+  const result: FeedItem[] = [];
+  while (remaining.length) {
+    const recent = result.slice(-5);
+    const lastTopic = recent.at(-1)?.resource.topic;
+    const lastPublisher = recent.at(-1)?.resource.publisher;
+    const avoidTopic =
+      lastTopic &&
+      recent.at(-2)?.resource.topic === lastTopic &&
+      remaining.some((x) => x.resource.topic !== lastTopic)
+        ? lastTopic
+        : null;
+    const hasAltPublisher =
+      lastPublisher !== undefined &&
+      remaining.some(
+        (x) =>
+          x.resource.topic !== avoidTopic &&
+          x.resource.publisher !== lastPublisher,
+      );
+
+    let best = -1;
+    let score = -Infinity;
+    for (let i = 0; i < remaining.length; i += 1) {
+      const item = remaining[i]!;
+      if (item.resource.topic === avoidTopic) continue;
+      const subjectPenalty =
+        3 *
+        recent.filter((x) => x.resource.topic === item.resource.topic).length;
+      const kindPenalty = recent.filter(
+        (x) => x.resource.kind === item.resource.kind,
+      ).length;
+      const publisherPenalty =
+        recent.filter((x) => x.resource.publisher === item.resource.publisher)
+          .length +
+        (hasAltPublisher && item.resource.publisher === lastPublisher
+          ? 1.5
+          : 0);
+      const value =
+        item.relevance - subjectPenalty - kindPenalty - publisherPenalty;
+      if (value > score) {
+        best = i;
+        score = value;
+      }
+    }
+    const chosen = remaining.splice(best, 1)[0]!;
+    result.push({
+      resource: chosen.resource,
+      reason: chosen.subject
+        ? { kind: 'interest', subject: chosen.subject }
+        : { kind: 'explore', subject: null },
+    });
+  }
+  return result;
+}
+
+/** Policy-switched entrypoint with explicit fallback to `subjects-v1`. */
+export function rankFeedWithPolicy(
+  resources: readonly CatalogEntry[],
+  preferences: unknown,
+  filters: FeedRequest = {},
+  policy: FeedRankingPolicy = FEED_POLICY_V1,
+): FeedItem[] {
+  if (policy === FEED_POLICY_V2) {
+    return rankFeedV2(resources, preferences, filters);
+  }
+  return rankFeed(resources, preferences, filters);
 }
 export class FeedChangedError extends Error {
   readonly code = 'FEED_CHANGED';

@@ -6,22 +6,21 @@ import {
   type CatalogSubject,
 } from '@polymatik/domain-types/catalog-v2';
 import {
-  isInterestsV2,
-  interestUpdateV2,
-} from '@polymatik/domain-types/account-v2';
-import {
   FEED_POOL_LIMIT,
   matchesFeedResource,
-  type FeedItem,
   type FeedRequest,
 } from '@polymatik/domain-types/feed';
 import type { CatalogQuery as SqlQuery } from './catalog';
 import { postgresFeedCandidates } from './catalog-v2.ts';
-import { rankFeed } from './feed.ts';
-
-export const FEED_POLICY_V1 = 'subjects-v1' as const;
-export const FEED_POLICY_V2 = 'interest-pool-v2' as const;
-export type FeedRankingPolicy = typeof FEED_POLICY_V1 | typeof FEED_POLICY_V2;
+export {
+  FEED_POLICY_V1,
+  FEED_POLICY_V2,
+  isFeedRankingPolicy,
+  rankFeedV2,
+  rankFeedWithPolicy,
+  resolveFeedRankingPolicy,
+  type FeedRankingPolicy,
+} from './feed.ts';
 
 /** Bounded quota split within FEED_POOL_LIMIT=100 for interest-aware candidate retrieval. */
 export const PRIMARY_INTEREST_QUOTA = 60;
@@ -334,105 +333,4 @@ export function postgresInterestAwareFeedCandidates(query: SqlQuery) {
       limited: rows.length > FEED_POOL_LIMIT,
     };
   };
-}
-
-/**
- * Deterministic `interest-pool-v2` ranker (CD-08a): preserves every `subjects-v1`
- * relevance weight, subject/format diversity rule, filter, validation, and reason
- * contract while adding bounded publisher diversity (-2 per recent repeat in last 5
- * plus -4 soft back-to-back publisher avoidance when another publisher is available).
- */
-export function rankFeedV2(
-  resources: readonly CatalogEntry[],
-  preferences: unknown,
-  filters: FeedRequest = {},
-): FeedItem[] {
-  if (
-    resources.length > FEED_POOL_LIMIT ||
-    !resources.every(isCatalogEntry) ||
-    new Set(resources.map((x) => x.id)).size !== resources.length ||
-    !isInterestsV2(preferences)
-  )
-    throw new TypeError('Invalid feed candidates or interests.');
-
-  const subjects = interestUpdateV2(preferences)?.subjects ?? [];
-  const remaining = resources
-    .filter((resource) => matchesFeedResource(resource, filters))
-    .map((resource) => {
-      const subject =
-        subjects.find((s) => s === resource.topic) ??
-        subjects.find((s) => resource.secondary_subjects.includes(s)) ??
-        null;
-      return {
-        resource,
-        subject,
-        relevance: subject === resource.topic ? 8 : subject ? 4 : 0,
-      };
-    });
-
-  const result: FeedItem[] = [];
-  while (remaining.length) {
-    const recent = result.slice(-5);
-    const lastTopic = recent.at(-1)?.resource.topic;
-    const lastPublisher = recent.at(-1)?.resource.publisher;
-    const avoidTopic =
-      lastTopic &&
-      recent.at(-2)?.resource.topic === lastTopic &&
-      remaining.some((x) => x.resource.topic !== lastTopic)
-        ? lastTopic
-        : null;
-    const hasAltPublisher =
-      lastPublisher !== undefined &&
-      remaining.some(
-        (x) =>
-          x.resource.topic !== avoidTopic &&
-          x.resource.publisher !== lastPublisher,
-      );
-
-    let best = -1;
-    let score = -Infinity;
-    for (let i = 0; i < remaining.length; i += 1) {
-      const item = remaining[i]!;
-      if (item.resource.topic === avoidTopic) continue;
-      const subjectPenalty =
-        3 *
-        recent.filter((x) => x.resource.topic === item.resource.topic).length;
-      const kindPenalty = recent.filter(
-        (x) => x.resource.kind === item.resource.kind,
-      ).length;
-      const publisherPenalty =
-        recent.filter((x) => x.resource.publisher === item.resource.publisher)
-          .length +
-        (hasAltPublisher && item.resource.publisher === lastPublisher
-          ? 1.5
-          : 0);
-      const value =
-        item.relevance - subjectPenalty - kindPenalty - publisherPenalty;
-      if (value > score) {
-        best = i;
-        score = value;
-      }
-    }
-    const chosen = remaining.splice(best, 1)[0]!;
-    result.push({
-      resource: chosen.resource,
-      reason: chosen.subject
-        ? { kind: 'interest', subject: chosen.subject }
-        : { kind: 'explore', subject: null },
-    });
-  }
-  return result;
-}
-
-/** Policy-switched entrypoint with explicit fallback to `subjects-v1`. */
-export function rankFeedWithPolicy(
-  resources: readonly CatalogEntry[],
-  preferences: unknown,
-  filters: FeedRequest = {},
-  policy: FeedRankingPolicy = FEED_POLICY_V1,
-): FeedItem[] {
-  if (policy === FEED_POLICY_V2) {
-    return rankFeedV2(resources, preferences, filters);
-  }
-  return rankFeed(resources, preferences, filters);
 }

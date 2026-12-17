@@ -52,7 +52,146 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 15 December 2026
+## Current checkpoint — 17 December 2026
+- **M3-02c web learning review workspace local:** flagged/full-path review freezes
+  existing idea selection, reuses bounded numeric checks, reveals support only
+  on intent and summarizes check/support order without scoring mastery. Explicit
+  recording merges attempted outcomes only; stale practice conflicts refuse the
+  whole merge. Step completion, confidence and notebook remain independent; raw
+  answers stay in memory. Focused15/15, built-web21/21, root/web types, repo ESLint,
+  affected format, standalone preflight and web build pass; evidence docs24/75. Browser
+  action was not executed after automatic approval review hit account usage limit;
+  no bypass/rendered acceptance. Draft/noindex gate and human review stay open.
+  Concurrent mobile/feed and accepted study SQL work preserved. No SQL, provider,
+  install, Git write or deployment. Next: rendered complete learning loop review.
+- **CD-08b feature-flagged `interest-pool-v2` activation & additive `0011` migration complete locally:**
+  owner directs proceeding after `M3-02m`. Added local-only
+  `db/migrations/0011_feed_policy_v2.sql` widening `feed_batches.policy` CHECK
+  to `('subjects-v1', 'interest-pool-v2')` (preserving `0001`–`0010` and all
+  grants), fail-closed `resolveFeedRankingPolicy(env)` (`subjects-v1` default),
+  policy-isolated batch fingerprints and parameterized policy writes in
+  `feed.ts`/`feed-storage.ts`, acyclic re-exports in `feed-retrieval.ts`, and
+  flagged `postgresInterestAwareFeedCandidates` mounting in `index.ts`/
+  `worker.ts`. Feed contracts 36/36, Miniflare API runtime 7/7, offline A/B
+  eval (`0cb313904cf21e364c23fca2e683cc90d758d16ec034e588189c1446179f0f37`),
+  `api`/root `tsc`, ESLint, and Prettier pass. Remote Neon `0011` apply,
+  `EXPLAIN ANALYZE`, and live flag flip await owner approval. Docs24/70.
+- **M3-02m mobile Learn & Study workspace complete locally:**
+  owner requests Udemy/DeepLearning.AI-standard mobile learning UX. Added pure
+  `apps/mobile/src/learn.ts`, session-preserved `session.learn` in
+  `discovery-session.tsx`, `apps/mobile/src/components/learn-workspace.tsx`,
+  and mounted it on `/(tabs)/learn`. Features progress bar, smart
+  Continue/Review CTA, collapsible prerequisites/outcomes, 3-tab switcher
+  (`Lesson` | `Curriculum` | `Notes & Review`), Lesson 3 interactive rate-window
+  micro-lab, validated HTTPS primary readings, inline Concept Checks, reversible
+  status/confidence/revisit controls, 2,000-char per-lesson reflections, scoped
+  resets, and a live signed-in Watch later study queue manager (`Up`/`Down`/
+  `Remove`/Open) in `Curriculum` (zero new packages, SQL, or edits to concurrent
+  web Learn files). Mobile contracts 20/20, mobile Jest Expo 31/31 (8 suites),
+  `mobile`/root `tsc`, ESLint, and Prettier pass. Preview deploy, Hermes export,
+  curriculum review, and physical Expo Go walkthrough remain open. Docs24/65/72/74.
+- **M1-05m-c mobile private Video Study notes & Watch later queue complete locally:**
+  owner directs proceeding after `M2-04m`. Added pure `apps/mobile/src/study.ts`,
+  encapsulated `loadStudyNote`/`saveStudyNote`/`loadStudyQueue`/`saveStudyQueue`
+  on `session.account`, built `apps/mobile/src/components/video-study.tsx`, and
+  mounted it on `/resources/[id]` for `Video` resources only. Supports 20-item
+  Watch later queue, 8,000-char notes, manual `mm:ss` timestamps, independent
+  Watched/Practiced reminders (never auto-tracking playback or claiming
+  mastery), tombstone deletion, `409 study_limit`, and draft-preserving
+  `409 study_conflict` Reload recovery (zero new packages, SQL, or backend
+  edits). Contracts 30/30, mobile Jest Expo 29/29 (7 suites, 49.6s),
+  `mobile`/root `tsc`, ESLint, and Prettier pass. Preview deploy, shared `0010`
+  rollout, Hermes export, and physical Expo Go walkthrough remain open.
+  Docs24/65/72/74.
+- **M2-04m mobile Resource Research deep-dive UI complete locally:**
+  owner directs proceeding after `M1-05m-b`. Added `searchMobileEvidence` in
+  `apps/mobile/src/account.ts`, encapsulated `session.account.searchEvidence` in
+  `discovery-session.tsx`, built `apps/mobile/src/components/resource-research.tsx`,
+  and mounted it on `/resources/[id]`. Supports POST-only bounded questions,
+  in-flight Cancel (`AbortController`), Retry after cancel/503, clickable
+  validated HTTPS citation/license links with error/Retry, `no_evidence`/
+  `quotation_unavailable` states, always-visible `limitations`, and honest
+  signed-out prompt (zero new packages or backend edits). Contracts 45/45,
+  mobile Jest Expo 26/26 (6 suites, 43.8s), `mobile`/root `tsc`, ESLint, and
+  Prettier pass. Preview deploy, Hermes export, and physical Expo Go walkthrough
+  remain open. Docs24/72/74.
+- **M1-05m-b authenticated mobile Library, Interests & For you parity complete locally:**
+  owner directs proceeding after `M1-01m-b`. Added pure TS `apps/mobile/src/account.ts`
+  and encapsulated `session.account` in `discovery-session.tsx` (raw Bearer
+  tokens kept private in `tokenRef`, automatic `401`/sign-out wipe, stabilized
+  `rememberResources` via ref after Jest caught a hydration loop). Wired signed-in
+  **`Explore all` / `For you`** toggle with transparent reasons, `FEED_CHANGED`
+  recovery, and persisted dismissals/Undo; private Account Library in `Library`,
+  `Discover`, and `/resources/[id]` (with immediate cross-tab visibility); and
+  the 14-subject (up to 5) Interests editor on `Profile`. Anonymous session saves
+  stay strictly separated when signed out. Library/mobile contracts 39/39, mobile
+  Jest Expo 24/24 (5 suites), `mobile`/root `tsc`, ESLint, and Prettier pass.
+  Preview deploy, Hermes export, and physical Expo Go walkthrough remain open.
+  Docs24/72/74.
+- **M1-01m-b live mobile PKCE sign-in, SecureStore & mounted Bearer API complete locally:**
+  owner approves Option A (`docs/74`). Installed exact SDK 58 bundled
+  `expo-secure-store@58.0.2`, `expo-web-browser@58.0.6`, and `expo-crypto@58.0.7`
+  (`mobile-config` + `mobile-toolchain` 6/6 pass). Conditionally mounted
+  `createManagedBearerVerifier` in `apps/api/src/worker.ts` (`hasManagedAuthConfig`)
+  and added CSRF-safe `nativeBearerMutation` rule in `apps/api/src/index.ts`.
+  Added stateless HMAC + AES-256-GCM PKCE handoff (`apps/web/src/mobile-auth-handoff.ts`
+  + `/api/auth/mobile/{start,complete,exchange,sign-out}` — raw tokens never in
+  deep links, live Neon revocation on sign-out). Wired `secure-store.ts`,
+  `auth.ts`, `discovery-session.tsx`, `(auth)/sign-in.tsx`, and `(tabs)/profile.tsx`
+  with offline fallback preserved when `EXPO_PUBLIC_AUTH_ORIGIN` is unset. Auth
+  contracts 32/32, Miniflare API runtime 7/7, mobile Jest Expo 22/22 (4 suites),
+  `api`/`web`/`mobile`/root `tsc`, ESLint, and Prettier pass. Preview deploy,
+  Hermes export, and on-device Google sign-in/revocation proof remain open.
+  Next: authenticated mobile Library / Interests / For you parity. Docs24/74.
+- **M1-01m-a mobile auth compatibility ADR & bearer-session spike complete:**
+  owner directs proceeding after `UI-08 / M1-05m`. Authored `docs/74` comparing
+  opaque Neon Auth Bearer revalidation vs 15-min EdDSA JWT vs second IdP,
+  confirming SDK 58 Expo Go bundles `expo-secure-store@~58.0.2`,
+  `expo-web-browser@~58.0.6`, and `expo-crypto@~58.0.7`. Added additive,
+  unmounted `createManagedBearerVerifier` in `apps/api/src/managed-session.ts`,
+  pure `apps/mobile/src/auth.ts` (strict `polymatik://auth/callback` PKCE/state
+  validator, `MobileTokenStore`, `loadMobileAccountSummary`), 4 TDD tests
+  (`auth-mobile-boundary.test.mjs`), and honest catalog/saved/appearance status
+  on Profile. Auth contracts 29/29, Miniflare API runtime 7/7, mobile Jest Expo
+  19/19, `api`/`mobile`/root `tsc`, ESLint, and Prettier pass. Mandatory stop
+  gate: `M1-01m-b` live sign-in awaits explicit owner sign-off on package
+  install + mounting Bearer verification and PKCE handoff (`docs/74`).
+- **UI-08 / M1-05m mobile Catalog v2 & native resource detail implemented:**
+  owner directs proceeding with mobile implementation. Connected `apps/mobile` to
+  shared `@polymatik/api-client` (`catalogPage`, `catalogResource`) and
+  `@polymatik/domain-types/catalog-v2` with zero new packages/lockfile edits.
+  Added pure `src/api.ts` + `src/catalog.ts`, virtualized `FlatList` + 15-subject
+  & 7-format horizontal filter rails + `Load more` cursor pagination + honest
+  unavailable/Retry in `discovery-screen.tsx`, bounded session resource cache in
+  `discovery-session.tsx`, native `/resources/[id]` detail stack screen, and
+  `jest.moduleNameMapper` for `@babel/runtime/*` under pnpm isolated linking.
+  Falls back cleanly to 4-item offline preview when `EXPO_PUBLIC_API_ORIGIN` is
+  unset. Mobile Jest Expo 19/19 (3 suites), Node mobile/API/config/toolchain
+  18/18, repo catalog contracts 68/68, 7/7 `tsc`, ESLint, Prettier, and OpenAPI
+  check pass. On-device Expo Go iOS/Android, Hermes export, VoiceOver, and native
+  auth (`M1-01` Expo ADR) remain open. Concurrent `M3-02b` and `0010` edits
+  preserved. Docs24/72.
+- **M3-02b local learning desk implemented:** owner steers work to Learn. Existing
+  gated five-step path gains Continue guidance, connected idea outline, explicit
+  review reasons and per-step notebook/confidence/revisit controls. Browser-only
+  opt-in, bounded versioned storage, stale-tab recovery, download and scoped reset;
+  no mastery, account sync or ranking claim. Model/storage and built-web checks
+  are documented in docs24/73. Rendered host unavailable; human curriculum review
+  and hosted Learn remain open. Concurrent mobile edits are preserved. No SQL,
+  provider, install, Git write or deployment. Next: rendered/curriculum acceptance,
+  then separately scope account path progress; shared study0010 remains separate.
+- **Account study child0010 SQL accepted by owner:** normal-terminal inventory
+  first passes; --apply-child then reports fixed br-muddy-bar-zayn69jl,
+  immutable0010 checksum, committed/verified, migration_applied=false,
+  restricted_login_tested/concurrency_tested/fixtures_removed/source_unchanged/
+  private_data_preserved=true, shared_development_changed/deployed=false.
+  Closes retained child and actual LOGIN/concurrency gates; do not repeat old
+  child/rehearsal/inventory probes. Owner-reported evidence, reconciled file-only;
+  no agent remote SQL. Original failure cause remains unknown. Docs24/65/68.
+  Next separate ticket: prepare concrete shared-development operator/review/tests,
+  then distinct privileged approval and actual account-study browser/hosted proof.
+  No shared apply mode/command or new authority is implied. This reconciliation
+  changes docs only; preserve CD-04a/CD-07/CD-08a and all immutable migrations.
 - **CD-04a offline human-review queue and digest-bound publication planner complete:**
   owner selects option 1 (`CD-04a`). Added file-only `review.py` and `--plan`-only
   `review_cli.py` under `services/agent/src/polymatik_agent/discovery/`, 4 TDD

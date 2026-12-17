@@ -1,7 +1,16 @@
 import { createApi } from './index';
-import { createManagedSessionVerifier } from './managed-session';
+import {
+  createManagedBearerVerifier,
+  createManagedSessionVerifier,
+  hasManagedAuthConfig,
+} from './managed-session';
 import { workerCatalog, workerCatalogQuery } from './catalog';
 import { postgresCatalogV2, postgresFeedCandidates } from './catalog-v2';
+import {
+  FEED_POLICY_V2,
+  postgresInterestAwareFeedCandidates,
+  resolveFeedRankingPolicy,
+} from './feed-retrieval';
 import { workerLibrary } from './library';
 import { workerLibraryV2 } from './library-v2';
 import { workerInterests } from './interests';
@@ -38,6 +47,7 @@ export default {
     const libraryV2 = workerLibraryV2(env, ctx);
     const interestsV2 = workerInterests(env, ctx, true);
     const feedStorage = workerFeedStorage(env, ctx);
+    const feedPolicy = resolveFeedRankingPolicy(env);
     const study = workerStudy(env, ctx);
     // Misconfigured optional research must not take down the catalog or accounts.
     let evidence;
@@ -49,6 +59,9 @@ export default {
     return createApi({
       allowedOrigins,
       verifySession: createManagedSessionVerifier(env),
+      ...(hasManagedAuthConfig(env)
+        ? { verifyBearer: createManagedBearerVerifier(env) }
+        : {}),
       ...(evidence ? { evidence } : {}),
       ...(catalog ? { catalog } : {}),
       ...(catalogV2 ? { catalogV2 } : {}),
@@ -59,8 +72,18 @@ export default {
       ...(feedStorage ? { feedStorage } : {}),
       ...(study ? { study } : {}),
       ...(feedStorage ? { feedDismissals: feedStorage } : {}),
+      feedPolicy,
       ...(catalogV2Query
-        ? { feedCandidates: postgresFeedCandidates(catalogV2Query) }
+        ? {
+            feedCandidates:
+              feedPolicy === FEED_POLICY_V2
+                ? (input, interests) =>
+                    postgresInterestAwareFeedCandidates(catalogV2Query)({
+                      ...input,
+                      ...(interests ? { interests } : {}),
+                    })
+                : postgresFeedCandidates(catalogV2Query),
+          }
         : {}),
     }).fetch(request);
   },

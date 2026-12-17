@@ -37,6 +37,7 @@ function RootNavigator() {
         screenOptions={{ contentStyle: { backgroundColor: colors.canvas } }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="resources/[id]" options={{ title: 'Resource' }} />
         <Stack.Screen name="(auth)/sign-in" options={{ title: 'Account' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
       </Stack>

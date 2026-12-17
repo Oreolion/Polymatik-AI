@@ -4,12 +4,84 @@ Expo Router and React Native presentation for Polymatik AI. M0-03 prepares the
 canonical Discover / Search / Library / Learn / Profile native tabs, a separate
 sign-in placeholder, unknown-route recovery and shared light/dark tokens.
 
-**UI-02:** Discover, Search and Library now show the Living Atlas preview.
-Filter four source-attributed resources, save/remove for this app session,
-dismiss/Undo, open original links with failure/Retry, and use the sun/moon
-appearance button. Session saves reset on app restart and do not sync with web.
-Learn/Profile and sign-in remain honest placeholders. No identity provider,
-server catalog, API connection, learning assessment or publishing configuration.
+**M3-02m:** The **Learn** tab (`/(tabs)/learn`) now provides a focused mobile
+Learn & Study workspace modeled on Udemy and DeepLearning.AI mobile patterns:
+top course progress bar (`X of 5 lessons completed`), smart **Continue /
+Review** resume CTA with transparent reasoning, collapsible prerequisites &
+outcomes, and a 3-tab segmented switcher (**`Lesson`** | **`Curriculum`** |
+**`Notes & Review`**). Supports the five-step draft Mathematics-to-Physics path
+(`apps/mobile/src/learn.ts`), Lesson 3's interactive secant-window micro-lab
+(`h = 1, 0.5, 0.1, 0.01`), validated HTTPS primary readings with error/Retry,
+inline numerical Concept Checks with worked explanations, reversible status
+(`Planned`/`In progress`/`Completed`/`Skipped`), self-reported confidence and
+revisit flags, 2,000-char per-lesson reflection notes (preserved across tab
+navigation in `DiscoverySession`), scoped progress/notebook resets, and a live
+signed-in **Watch later** video study queue manager (`Up`/`Down`/`Remove`/Open)
+right inside **Curriculum**. Progress and reflections stay in-session and never
+claim assessed mastery or alter discovery ranking.
+
+**M1-05m-c:** Signed-in **Video Resource Detail** (`/resources/[id]` when
+`kind === 'Video'`) now includes a private **Video study** workspace backed by
+`GET/PUT /v2/study/notes/{id}` and `GET/PUT /v2/study/queue`. Supports a bounded
+20-item Watch later queue, plain-text notes (up to 8,000 characters), manual
+`mm:ss` / `hh:mm:ss` timestamps, independent **Watched** / **Practiced**
+reminders (never auto-tracking playback or claiming mastery), tombstone
+deletion, and optimistic-revision `409 study_conflict` recovery that retains the
+local draft until explicit reload. Non-video resources do not mount the panel.
+
+**M2-04m:** Signed-in **Resource Detail** (`/resources/[id]`) now includes a
+native **Resource research** deep-dive panel backed by `POST /v2/evidence/search`
+via `@polymatik/api-client` and `@polymatik/domain-types/evidence`. Questions
+(1–32 words, max 500 characters) are sent privately as POST bodies only (never
+placed in URLs or saved locally), with live **Cancel** (`AbortController`),
+**Retry** after cancel or transient unavailability, clickable validated HTTPS
+citation/license links with error/Retry handling, honest `no_evidence` /
+`quotation_unavailable` states, and always-displayed `limitations`. Signed-out
+users see an honest sign-in prompt with zero network calls.
+
+**M1-05m-b:** Authenticated mobile account parity is now implemented using the
+verified SecureStore Bearer token: signed-in Discover gains an **`Explore all` /
+`For you`** segmented view with transparent recommendation reasons (`Matches
+your interest in <subject>` / `Broadens your exploration`), `FEED_CHANGED`
+recovery, and persisted account dismissals with Undo; signed-in **Library** and
+**Resource Detail** save/remove directly against the user's private Account
+Library (`GET/PUT/DELETE /v2/library`); and signed-in **Profile** lets users
+select up to 5 of the 14 persisted subjects (`PUT/DELETE /v2/interests`).
+Anonymous session saves stay strictly separated when signed out.
+
+**M1-01m-b:** Native Google sign-in via system browser (`expo-web-browser`
+`ASWebAuthenticationSession` / Chrome Custom Tabs), PKCE S256 (`expo-crypto`),
+and hardware-backed `expo-secure-store` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`) is
+now implemented. Set both `EXPO_PUBLIC_API_ORIGIN` and
+`EXPO_PUBLIC_AUTH_ORIGIN` (e.g., `https://polymatik-api-preview.remyoreo11.workers.dev`
+and `https://polymatik-web-preview.remyoreo11.workers.dev`) to enable Google
+sign-in on `/sign-in` and Profile; leave `EXPO_PUBLIC_AUTH_ORIGIN` unset to keep
+the honest offline preview placeholder. Sign-out revokes the opaque session
+token on Neon Auth immediately and deletes it from SecureStore. See
+[docs/74](../../docs/74_MOBILE_AUTH_COMPATIBILITY_ADR.md).
+
+**UI-08 / M1-05m:** Discover, Search and Library now support the shared
+Catalog v2 API (`GET /v2/resources`, `GET /v2/resources/{id}`) via
+`@polymatik/api-client`, virtualized `FlatList` rendering, horizontal subject
+(`subjectBrowseOrder`, 15 subjects) and content-type (`Chapter`, `Interactive`,
+`Article`, `Course`, `Video`, `Book`, `Poem`) filter rails, cursor pagination
+(`Load more resources`), and a native Resource Detail screen (`/resources/[id]`)
+with full attribution, publisher/secondary subjects, session Save, and validated
+HTTPS **Open original source** retry handling. Set
+`EXPO_PUBLIC_API_ORIGIN=https://polymatik-api-preview.remyoreo11.workers.dev`
+(or a LAN origin with `EXPO_PUBLIC_ALLOW_INSECURE_HTTP=true`) to browse the
+live 149-item development catalog; leave it unset for the honest 4-item offline
+preview. Session saves reset on app restart and do not sync with web. Learn,
+Profile and `/sign-in` remain honest placeholders until a separate native auth
+ADR is completed. See [docs/72](../../docs/72_MOBILE_CATALOG_V2_AND_DETAILS.md).
+
+**UI-02 (historical baseline):** Discover, Search and Library first introduced
+the Living Atlas 4-item preview. Filter four source-attributed resources,
+save/remove for this app session, dismiss/Undo, open original links with
+failure/Retry, and use the sun/moon appearance button. Session saves reset on
+app restart and do not sync with web. Learn/Profile and sign-in remain honest
+placeholders. No identity provider, server catalog, API connection, learning
+assessment or publishing configuration.
 
 The current project uses SDK 58 to match the owner's Expo Go client. Agent
 Router/component tests passed 15/15. The owner completed the terminal regression

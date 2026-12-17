@@ -1,5 +1,602 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-17 — M3-02c web learning review workspace
+
+Owner says proceed after the learning desk. Inspected the actual working tree,
+README/source of truth, backlog, existing path/notebook/journey/preview helper
+and tests. Preserved child0010 reconciliation and concurrent mobile/CD08b feed
+work, including its separate0011 preparation. This ticket makes no SQL change
+or claim about the remote state of those parallel features.
+
+New learning-review.ts freezes the selected existing path examples with visible
+reasons, validates input through checkPractice, retains support/check ordering,
+allows skip/navigation and merges only explicitly attempted outcomes. The merge
+refuses stale attempted practice state as a whole; completion/current step,
+confidence/reflections and unattempted examples are preserved. New TSX review
+component provides an intentional-input question workspace, on-demand worked
+support/reflections, existing HTTPS readings, summary, leave/unload warnings and
+optional recording. Raw inputs remain in component memory. The desk/journey mount
+review mode and scoped responsive styles reuse existing controls/tokens.
+
+Changed files: new apps/web/src/learning-review.ts and
+apps/web/app/learning-review.tsx; learning-desk.tsx, learning-journey.tsx,
+globals.css; new catalog-learning-review.test.mjs; additive web-runtime Learn
+expectations; README, AGENTS and docs04/20/24/73/75. The large journey indentation
+diff comes from wrapping the existing lesson in the review/lesson conditional;
+the source-backed lesson content and five numeric exercises are unchanged.
+
+Tests written first; missing-module failure in .cache/learning-review-red.txt.
+Agent Windows/Node24.22.1 results:
+
+- Six new model/actual-component SSR tests, plus the existing nine path/notebook
+  tests: 15/15 pass; .cache/learning-review-tests.txt. Covers fixed selection,
+  bounds/executable input, support/check ordering, stale atomic refusal and
+  preservation of status/current/unattempted outcomes, malformed version/identity,
+  and actual TSX markup with notes/answers/support closed before intent. The
+  first SSR assertion assumed lower-case maxLength serialization; a
+  case-insensitive attribute check retains the same value/requirement.
+- Root TypeScript and web TypeScript exit0;
+  .cache/learning-review-root-types.txt and learning-review-web-types.txt.
+- Repository ESLint exit0; .cache/learning-review-eslint.txt. Existing config
+  covers JS/MJS; TS/TSX are checked by TypeScript, not claimed linted by ESLint.
+  Affected seven-file Prettier check exits0;
+  .cache/learning-review-format-check.txt. git diff --check passes.
+- Actual standalone client bundle and Node-global-free startup preflight exit0;
+  .cache/learning-review-bundle.txt. It stops at DOM entry and is not a rendered
+  workflow or keyboard check.
+- Actual web build exits0 and prints Build complete;
+  .cache/learning-review-build.txt. Final built-web suite in the existing explicit
+  POLYMATIK_RUNTIME=miniflare mode passes21/21 on Miniflare/workerd;
+  .cache/learning-review-runtime.txt. Includes actual Learn review launch controls,
+  draft/default404/noindex, source/video availability, private/unsigned boundaries,
+  hydration graph, streaming and outage behavior. Third-party services remain
+  deterministic doubles. No earlier build result substitutes for this run.
+
+Computer Use initialization first reports an inactive/reset kernel. The next
+inventory request was not executed: automatic approval review hit the account
+usage limit. It was a review failure, not an unsafe-action determination. No
+alternate browser route was used to bypass it, and no new screenshot, rendered
+review, native confirmation, responsive or keyboard-flow acceptance is claimed.
+docs75 provides the copyable actual-client preview and full built-worker commands.
+
+No new learning material, question generator, model/provider, database contract,
+dependency or recommendation change; no AI/ranking eval delta is applicable.
+Bounded work is five examples and five24-character input strings. No polling or
+network request is added per check. Risks are memory loss on forced close/SPA
+navigation, shared-browser progress privacy and support order being an interaction
+record rather than a validated recall measure. Revert only the review modules,
+mount/launch controls and scoped styles to roll back; existing path/notebook keys
+remain compatible. No Git write/push, SQL, install or deployment occurred here.
+Next exact ticket: rendered learner/curriculum review of the complete lesson →
+reflection → review → revisit loop before hosted Learn, then separately scope
+durable account path records.
+
+### 2026-12-17 — CD-08b feature-flagged `interest-pool-v2` activation & additive `0011_feed_policy_v2.sql`
+
+Owner directs proceeding to the next meaningful milestone after `M3-02m`.
+Wired `CD-08a`'s evaluated `interest-pool-v2` retrieval and publisher diversity
+ranker behind the fail-closed Worker feature flag `FEED_RANKING_POLICY` while
+preserving `subjects-v1` as the exact active default. No remote SQL or
+deployment ran.
+
+Added / updated:
+- `db/migrations/0011_feed_policy_v2.sql`: local-only additive migration
+  widening `polymatik.feed_batches.policy` CHECK constraint from
+  `policy = 'subjects-v1'` to `policy IN ('subjects-v1', 'interest-pool-v2')`;
+  preserves `0001`–`0010` immutable migrations, RLS, and grants.
+- `apps/api/src/feed.ts` & `apps/api/src/feed-retrieval.ts`: added
+  `isFeedRankingPolicy` and fail-closed `resolveFeedRankingPolicy(env)`,
+  kept an acyclic module graph by moving `rankFeedV2`/`rankFeedWithPolicy` into
+  `feed.ts` (re-exported by `feed-retrieval.ts`), and added optional `policy`
+  support to `persistedFeedPage` incorporating `policy` into the SHA-256 batch
+  fingerprint so policy toggles and rollbacks never mix batches.
+- `apps/api/src/feed-storage.ts`: parameterized optional `policy` on
+  `postgresFeedStorage.batch(...)` (default `'subjects-v1'`, validated before
+  connecting).
+- `apps/api/src/index.ts` & `apps/api/src/worker.ts`: wired `feedPolicy` and
+  2-arg `feedCandidates(input, interests)` so `FEED_RANKING_POLICY=interest-pool-v2`
+  selects `postgresInterestAwareFeedCandidates(catalogV2Query)` while default
+  `subjects-v1` keeps `postgresFeedCandidates(catalogV2Query)` unchanged.
+- Tests & docs: added `tests/contracts/feed-policy-flag.test.mjs` (4 Node
+  tests) and updated `docs/70_INTEREST_AWARE_FEED_RETRIEVAL.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/feed-policy-flag.test.mjs` failed with
+  missing `resolveFeedRankingPolicy` export.
+- Feed contracts: `node --test tests/contracts/feed*.test.mjs` passed **36/36**
+  (`4.6s`).
+- Miniflare API runtime: `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/api-runtime.test.mjs`
+  passed **7/7** (`11.6s`).
+- Offline A/B & ablation evaluation: `node tests/evaluation/feed-ab-comparison.mjs`
+  confirmed exact deterministic digest
+  `0cb313904cf21e364c23fca2e683cc90d758d16ec034e588189c1446179f0f37`
+  (`feed_model_calls = 0`, zero regressions).
+- TypeScript, lint & format: `tsc --noEmit` (`apps/api` + root),
+  `eslint . --max-warnings 0`, and Prettier passed.
+
+Open gates: explicit owner SQL approval to apply `0011_feed_policy_v2.sql` on
+Neon, real Neon `EXPLAIN ANALYZE`, and preview deployment with
+`FEED_RANKING_POLICY=interest-pool-v2` remain open.
+
+### 2026-12-17 — M3-02m mobile Learn & Study workspace (Udemy / DeepLearning.AI mobile UX)
+
+Owner requests upgrading the mobile Learn & Study experience to conventional
+state-of-the-art mobile learning UX modeled on Udemy and DeepLearning.AI. Built
+with zero new packages, lockfile edits, SQL, or changes to concurrent web Learn
+files (`apps/web/app/learning-*`, `docs/73`).
+
+Added / updated:
+- `apps/mobile/src/learn.ts`: pure TS model mirroring the verified five-step
+  draft Mathematics-to-Physics editorial path (`functions-to-motion`),
+  deterministic `rateWindowSample` (`h = 1, 0.5, 0.1, 0.01`), numeric
+  `checkMobilePractice`, reversible `updateMobileStep` & `editMobileReflection`
+  (2,000-char plain-text cap), transparent `computeLearningReview`,
+  `computeNextLesson`, and `computeCompletionSummary`.
+- `apps/mobile/src/components/discovery-session.tsx`: added session-scoped
+  `session.learn` state (`progress`, `notebook`, `setActiveLesson`,
+  `updateStep`, `editReflection`, `resetProgress`, `clearNotebook`) so switching
+  tabs or opening companion catalog resources never loses in-session notes or
+  lesson state.
+- `apps/mobile/src/components/learn-workspace.tsx` &
+  `apps/mobile/src/app/(tabs)/learn.tsx`: built Udemy/DeepLearning.AI-style
+  mobile Learn & Study workspace featuring top progress bar (`X of 5 lessons
+  completed`), smart **Continue / Review** resume CTA with explicit reason,
+  collapsible prerequisites/outcomes, 3-tab segmented switcher (**`Lesson`** |
+  **`Curriculum`** | **`Notes & Review`**), Lesson 3 interactive rate-window
+  micro-lab, validated HTTPS primary source readings (`isSafeHttpsUrl` +
+  `Linking.openURL` + error feedback), inline numerical Concept Checks with
+  worked explanations, reversible status/confidence/revisit pills, per-lesson
+  reflection notebook, two-step Clear notebook confirmation + independent Reset
+  path progress, and a signed-in **Watch later** video study queue manager
+  (`Up`/`Down`/`Remove`/Open via `/v2/study/queue`) inside **Curriculum**.
+- Tests & docs: created `tests/contracts/learn-mobile.test.mjs` (2 Node tests),
+  created `apps/mobile/tests/mobile-learn.test.tsx` (2 Expo Router Jest tests),
+  and updated `apps/mobile/README.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/learn-mobile.test.mjs` failed with
+  `ERR_MODULE_NOT_FOUND` for absent `apps/mobile/src/learn.ts`.
+- Mobile contracts: `node --test tests/contracts/learn-mobile.test.mjs tests/contracts/study-mobile.test.mjs tests/contracts/library-mobile.test.mjs tests/contracts/catalog-mobile.test.mjs tests/contracts/auth-mobile*.test.mjs`
+  passed **20/20** (`1.7s`).
+- Mobile Jest Expo (all 8 suites): `mobile-learn.test.tsx` (2/2),
+  `mobile-study.test.tsx` (3/3), `mobile-research.test.tsx` (2/2),
+  `mobile-account.test.tsx` (2/2), `mobile-auth.test.tsx` (3/3),
+  `catalog-detail.test.tsx` (4/4), `discovery.test.tsx` (8/8),
+  `navigation.test.tsx` (7/7) → **31/31 passed** (`8/8` suites).
+- TypeScript: `tsc --noEmit` passed for `apps/mobile` and root `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Open gates: preview deployment of `apps/api` + `apps/web` mobile auth routes,
+shared-development `0010` study migration rollout, Hermes export
+(`pnpm build:mobile:check`), human curriculum review, and physical Expo Go
+iOS/Android walkthrough remain open.
+
+### 2026-12-17 — M1-05m-c mobile private Video Study notes & Watch later queue
+
+Owner directs proceeding with next implementation after `M2-04m`. Completed
+native mobile parity for all live v2 account study endpoints
+(`GET/PUT /v2/study/notes/{id}` and `GET/PUT /v2/study/queue`) reusing
+`@polymatik/api-client` and `@polymatik/domain-types/study` with zero new
+packages, lockfile edits, SQL, or backend changes.
+
+Added / updated:
+- `apps/mobile/src/study.ts`: pure TS helpers (`parseStudyTimestamp`,
+  `formatStudyTimestamp`, `toggleQueueId`, `moveQueueId`, `loadMobileStudyNote`,
+  `saveMobileStudyNote`, `loadMobileStudyQueue`, `saveMobileStudyQueue`)
+  enforcing strict client bounds (8,000-char plain-text notes, 0..86,400s manual
+  timestamps, 20-slot unique Watch later queue) before network calls and
+  separating `ready`, `conflict`, `limit`, `invalid`, `not-found`,
+  `unauthenticated`, `unavailable`, and `aborted` outcomes.
+- `apps/mobile/src/components/discovery-session.tsx`: exposed encapsulated
+  `session.account.loadStudyNote`, `saveStudyNote`, `loadStudyQueue`, and
+  `saveStudyQueue` keeping raw Bearer tokens private in `tokenRef` with
+  automatic `401` session wipe.
+- `apps/mobile/src/components/video-study.tsx` &
+  `apps/mobile/src/app/resources/[id].tsx`: built and mounted `VideoStudy`
+  strictly when `resource.kind === 'Video'`, supporting signed-out sign-in
+  prompt, signed-in Watch later toggle (`N / 20`), revisioned notes/timestamps,
+  independent **Watched**/**Practiced** toggles (explicitly never tracking
+  playback or claiming mastery), tombstone deletion, `409 study_limit` feedback,
+  and draft-preserving `409 study_conflict` recovery (**Reload account copy**).
+- Tests & docs: created `tests/contracts/study-mobile.test.mjs` (3 Node tests
+  against real `createApi` + `createManagedBearerVerifier`), created
+  `apps/mobile/tests/mobile-study.test.tsx` (3 Expo Router Jest tests), and
+  updated `apps/mobile/README.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/study-mobile.test.mjs` failed with
+  `ERR_MODULE_NOT_FOUND` for absent `apps/mobile/src/study.ts`.
+- Contracts: `node --test tests/contracts/study*.test.mjs tests/contracts/library-mobile.test.mjs tests/contracts/catalog-mobile.test.mjs tests/contracts/auth-mobile*.test.mjs`
+  passed **30/30** (`0.9s`).
+- Mobile Jest Expo (all 7 suites): `mobile-study.test.tsx` (3/3),
+  `mobile-research.test.tsx` (2/2), `mobile-account.test.tsx` (2/2),
+  `mobile-auth.test.tsx` (3/3), `catalog-detail.test.tsx` (4/4),
+  `discovery.test.tsx` (8/8), `navigation.test.tsx` (7/7) → **29/29 passed**
+  (`7/7` suites, `49.6s`).
+- TypeScript: `tsc --noEmit` passed for `apps/mobile` and root `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Open gates: preview deployment of `apps/api` + `apps/web` mobile auth routes,
+shared-development `0010` study migration rollout, Hermes export
+(`pnpm build:mobile:check`), and physical Expo Go iOS/Android walkthrough remain
+open.
+
+### 2026-12-17 — M2-04m mobile Resource Research deep-dive UI
+
+Owner directs proceeding with implementation after `M1-05m-b`. Built the native
+Expo Resource Research deep-dive UI on `/resources/[id]` reusing the existing
+authenticated `POST /v2/evidence/search` contract (`@polymatik/api-client`,
+`@polymatik/domain-types/evidence`) with zero new packages, lockfile edits, or
+backend changes.
+
+Added / updated:
+- `apps/mobile/src/account.ts`: added `searchMobileEvidence` and
+  `MobileEvidenceResult` validating Bearer tokens and `evidenceInput` locally
+  before network calls and separating `ready`, `invalid`, `unauthenticated`,
+  `unavailable`, and `aborted` outcomes.
+- `apps/mobile/src/components/discovery-session.tsx`: exposed
+  `session.account.searchEvidence(input, signal?)` keeping raw Bearer tokens
+  encapsulated in `tokenRef` and wiping account state on `401`.
+- `apps/mobile/src/components/resource-research.tsx` &
+  `apps/mobile/src/app/resources/[id].tsx`: built and mounted `ResourceResearch`
+  with POST-only bounded questions (`maxLength={500}`, never stored in URLs or
+  local storage), in-flight **Cancel** (`AbortController`), **Retry** after
+  cancel or `503` unavailability, clickable validated HTTPS source and license
+  links (`isSafeHttpsUrl` + `Linking.openURL` + error/Retry), honest
+  `no_evidence` / `quotation_unavailable` messages, always-displayed
+  `limitations`, state reset on resource change or sign-out, and an honest
+  signed-out sign-in prompt.
+- Tests & docs: added 4th Node contract test in
+  `tests/contracts/library-mobile.test.mjs`, created
+  `apps/mobile/tests/mobile-research.test.tsx` (2 Expo Router Jest tests), and
+  updated `apps/mobile/README.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/library-mobile.test.mjs` failed with
+  missing `searchMobileEvidence` export in `apps/mobile/src/account.ts`.
+- Contracts: `node --test tests/contracts/library*.test.mjs tests/contracts/evidence-workspace.test.mjs tests/contracts/catalog-mobile.test.mjs tests/contracts/auth-mobile*.test.mjs`
+  passed **45/45** (`1.6s`).
+- Mobile Jest Expo (all 6 suites): `mobile-research.test.tsx` (2/2),
+  `mobile-account.test.tsx` (2/2), `mobile-auth.test.tsx` (3/3),
+  `catalog-detail.test.tsx` (4/4), `discovery.test.tsx` (8/8),
+  `navigation.test.tsx` (7/7) → **26/26 passed** (`6/6` suites, `43.8s`).
+- TypeScript: `tsc --noEmit` passed for `apps/mobile` and root `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Open gates: preview deployment of `apps/api` + `apps/web` mobile auth routes,
+Hermes export (`pnpm build:mobile:check`), and physical Expo Go iOS/Android
+rendered, VoiceOver, and signed-in research walkthrough remain open.
+
+### 2026-12-17 — M1-05m-b authenticated mobile Account Library, Interests & For you parity
+
+Owner directs proceeding after `M1-01m-b`. Connected signed-in `apps/mobile`
+screens to the verified SecureStore Bearer session and existing v2 account
+contracts (`@polymatik/api-client`, `@polymatik/domain-types/account-v2`,
+`@polymatik/domain-types/feed`) with zero new dependencies or backend changes.
+
+Added / updated:
+- `apps/mobile/src/account.ts`: pure TS client wrappers (`loadMobileAccountLibrary`,
+  `setMobileAccountSaved`, `loadMobileInterests`, `saveMobileInterests`,
+  `resetMobileInterests`, `loadMobileFeedPage`, `setMobileFeedDismissed`,
+  `interestBrowseOrder`, `formatFeedReason`) validating bearer tokens locally
+  before network calls and separating `unauthenticated`, `changed` (`409
+  feed_changed`), `invalid`, `not-found`, `unavailable`, and `aborted` outcomes.
+- `apps/mobile/src/components/discovery-session.tsx`: exposes `session.account`
+  keeping raw Bearer tokens encapsulated in `tokenRef`, hydrating Interests and
+  Account Library IDs on sign-in, wiping account state immediately on sign-out
+  or `401`, and stabilizing `rememberResources` via `savedSetRef` (fixing a real
+  hydration re-fetch loop caught during Jest integration testing).
+- `apps/mobile/src/components/discovery-screen.tsx` & `src/app/resources/[id].tsx`:
+  adds signed-in **`Explore all` / `For you`** toggle on Discover with
+  transparent recommendation reasons, `FEED_CHANGED` refresh recovery, and
+  persisted `PUT/DELETE /v2/feed/dismissals/{id}` with Undo; routes signed-in
+  saves/removals to the private Account Library with immediate cross-tab
+  visibility in eagerly mounted `NativeTabs`; keeps anonymous session saves
+  strictly separate when signed out.
+- `apps/mobile/src/app/(tabs)/profile.tsx`: adds signed-in **Your subjects**
+  editor (14 persisted subjects in owner browse order, 5-subject cap, Save and
+  Reset actions).
+- Tests & docs: `tests/contracts/library-mobile.test.mjs` (3 Node tests against
+  real `createApi` + `createManagedBearerVerifier`),
+  `apps/mobile/tests/mobile-account.test.tsx` (2 Expo Router Jest tests), and
+  `apps/mobile/README.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/library-mobile.test.mjs` failed with
+  `ERR_MODULE_NOT_FOUND` for absent `apps/mobile/src/account.ts`.
+- Library + mobile catalog + mobile auth contracts: `node --test tests/contracts/library*.test.mjs tests/contracts/catalog-mobile.test.mjs tests/contracts/auth-mobile*.test.mjs`
+  passed **39/39** (`2.1s`).
+- Mobile Jest Expo (all 5 suites): `mobile-account.test.tsx` (2/2),
+  `mobile-auth.test.tsx` (3/3), `catalog-detail.test.tsx` (4/4),
+  `discovery.test.tsx` (8/8), `navigation.test.tsx` (7/7) → **24/24 passed**
+  (`5/5` suites, `52.0s`).
+- TypeScript: `tsc --noEmit` passed for `apps/mobile` and root `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Open gates: preview deployment of `apps/api` + `apps/web` mobile auth routes,
+Hermes export (`pnpm build:mobile:check`), and physical Expo Go iOS/Android
+rendered, VoiceOver, and signed-in walkthrough verification remain open.
+
+### 2026-12-17 — M1-01m-b live mobile PKCE sign-in, SecureStore session & mounted Bearer API
+
+Owner explicitly approves Option A (`docs/74`) to proceed with `M1-01m-b`.
+
+Installed & wired:
+- Exact SDK 58 bundled modules installed with `pnpm@10.34.2 --ignore-scripts`:
+  `expo-secure-store@58.0.2`, `expo-web-browser@58.0.6`, `expo-crypto@58.0.7`
+  (`apps/mobile/package.json` + `pnpm-lock.yaml`).
+- `apps/api/src/managed-session.ts`, `worker.ts`, `index.ts`: exported
+  `hasManagedAuthConfig(env)`, conditionally mounted `verifyBearer` in
+  `worker.ts`, and allowed omitted `Origin` on non-GET private mutations only
+  when `Authorization: Bearer` is present, `Cookie` is absent, and
+  `verifyBearer` is mounted.
+- `apps/web/src/mobile-auth-handoff.ts` + 4 Next.js App Router endpoints
+  (`/api/auth/mobile/start`, `/complete`, `/exchange`, `/sign-out`): stateless
+  HMAC-SHA256 PKCE cookie + 90-second AES-256-GCM encrypted exchange code
+  (derived from existing `NEON_AUTH_COOKIE_SECRET`; raw tokens never placed in
+  deep links; strict `accounts.google.com` redirect check; server-side
+  `/sign-out` revocation). Existing web `/api/auth/[...all]` untouched.
+- `apps/mobile/src/secure-store.ts`, `auth.ts`, `discovery-session.tsx`,
+  `(auth)/sign-in.tsx`, `(tabs)/profile.tsx`: hardware-backed SecureStore
+  persistence (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), `expo-crypto` PKCE S256
+  generation, `WebBrowser.openAuthSessionAsync` system-browser sign-in,
+  automatic token verification & revoked-token cleanup on mount, and live
+  **Continue with Google** / **Sign out** UI when `EXPO_PUBLIC_AUTH_ORIGIN` and
+  `EXPO_PUBLIC_API_ORIGIN` are configured (preserving honest offline placeholder
+  when unset).
+- Tests: `tests/contracts/auth-mobile-handoff.test.mjs` (3 Node tests),
+  `apps/mobile/tests/mobile-auth.test.tsx` (3 Expo Router Jest tests).
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/auth-mobile-handoff.test.mjs` failed
+  with `ERR_MODULE_NOT_FOUND` for absent `apps/web/src/mobile-auth-handoff.ts`.
+- All auth contracts: `node --test tests/contracts/auth*.test.mjs` passed
+  **32/32** (`59.6s`).
+- Mobile config & toolchain contracts: `node --test tests/contracts/mobile-config.test.mjs tests/contracts/mobile-toolchain.test.mjs`
+  passed **6/6** (confirming exact SDK 58 peer/bundled-module compatibility and
+  intact `terminal-link` / `supports-color` links).
+- Miniflare API Worker runtime: `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/api-runtime.test.mjs`
+  passed **7/7** (`38.2s`).
+- Mobile Jest Expo (all 4 suites): `mobile-auth.test.tsx` (3/3),
+  `catalog-detail.test.tsx` (4/4), `discovery.test.tsx` (8/8),
+  `navigation.test.tsx` (7/7) → **22/22 passed** (`4/4` suites).
+- TypeScript: `tsc --noEmit` passed across `apps/api`, `apps/web`,
+  `apps/mobile`, and root `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Open gates: web preview deployment (`deploy-preview`) is required before live
+hosted `/api/auth/mobile/*` endpoints exist on `polymatik-web-preview.remyoreo11.workers.dev`;
+on-device Expo Go iOS/Android Google sign-in + sign-out revocation and Hermes
+export (`pnpm build:mobile:check`) remain to be confirmed after deployment.
+Next mobile feature ticket: wire authenticated mobile Account Library,
+Interests, and personalized **For you** feed using the verified Bearer token.
+
+### 2026-12-17 — M1-01m-a mobile auth compatibility ADR & bearer-session boundary spike
+
+Owner directs proceeding after `UI-08 / M1-05m`. Inspected `apps/api/src/worker.ts`,
+`apps/api/src/index.ts`, `apps/api/src/managed-session.ts`,
+`packages/api-client/src/index.ts`, `docs/39_WEB_AUTH_AND_PROFILE.md`, and
+`apps/mobile/node_modules/expo/bundledNativeModules.json`. Confirmed:
+1. `apps/api/src/worker.ts` mounts cookie-only `verifySession` (not `verifyBearer`).
+2. `apps/api/src/index.ts:246` rejects non-GET private mutations without an
+   allowed browser `Origin`, requiring an explicit CSRF-safe Bearer-only-no-Cookie
+   rule before live native writes.
+3. Expo Go SDK 58 bundles `expo-secure-store@~58.0.2`, `expo-web-browser@~58.0.6`,
+   and `expo-crypto@~58.0.7` (zero custom native build required).
+
+Added / updated:
+- `docs/74_MOBILE_AUTH_COMPATIBILITY_ADR.md`: full compatibility ADR comparing
+  opaque revocable Bearer revalidation vs 15-min EdDSA JWT vs second IdP, with
+  explicit owner approval checklist for `M1-01m-b`.
+- `apps/api/src/managed-session.ts`: extracted shared `revalidateOpaqueCookie`
+  and added additive, **unmounted** `createManagedBearerVerifier(env, options?)`
+  with strict token character/length validation blocking cookie-header injection
+  before contacting Neon Auth. `worker.ts` and `index.ts` remain untouched.
+- `apps/mobile/src/auth.ts`: pure TS `resolveMobileAuthConfig`,
+  `parseMobileAuthCallbackUrl` (accepts only `polymatik://auth/callback?code=...&state=...`,
+  rejects raw tokens/fabricated params/foreign schemes/state mismatches),
+  `MobileTokenStore`, `createMemoryTokenStore`, and `loadMobileAccountSummary`.
+- `apps/mobile/src/app/(tabs)/profile.tsx`: displays honest catalog mode
+  (connected vs offline 4-item preview), session Library saved count, and
+  appearance toggle while keeping sign-in honestly gated.
+- `tests/contracts/auth-mobile-boundary.test.mjs`: 4 TDD tests (auto-included
+  in `pnpm test` via `tests/contracts/auth*.test.mjs`).
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red: `node --test tests/contracts/auth-mobile-boundary.test.mjs` failed
+  with `ERR_MODULE_NOT_FOUND` for absent `apps/mobile/src/auth.ts`.
+- All auth contracts: `node --test tests/contracts/auth*.test.mjs` passed
+  **29/29** (`26.3s`), including two-user isolation, immediate revocation,
+  cookie-injection blocking, expiry/outage fail-closed, and callback validation.
+- Miniflare API Worker runtime: `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/api-runtime.test.mjs`
+  passed **7/7** (`12.6s`).
+- Mobile Jest Expo (all 3 suites): `catalog-detail.test.tsx`, `discovery.test.tsx`,
+  `navigation.test.tsx` → **19/19 passed** (`55.5s`).
+- TypeScript: `tsc --noEmit` passed for `apps/api`, `apps/mobile`, and root
+  `tsconfig.json`.
+- Lint & format: `eslint . --max-warnings 0` and Prettier passed.
+
+Mandatory stop gate: `M1-01m-b` live mobile sign-in requires explicit owner
+approval to install `expo-secure-store`, `expo-web-browser`, and `expo-crypto`,
+mount `createManagedBearerVerifier` + the Bearer-only-no-Cookie origin rule on
+`apps/api`, and add the PKCE handoff route on `apps/web`. Zero packages,
+lockfiles, live routes, SQL, or Git writes changed.
+
+### 2026-12-17 — UI-08 / M1-05m mobile Catalog v2, combined filters, pagination & native resource detail
+
+Owner directs proceeding with mobile implementation. Inspected `apps/mobile`,
+`docs/33`, `docs/37`, `packages/api-client`, `packages/domain-types/catalog-v2`,
+and `apps/api/src/index.ts` (confirming native requests without a browser
+`Origin` header are accepted on public `/v2/resources` routes). Preserved all
+concurrent `M3-02b` learning-desk and `0010` child-receipt edits untouched.
+
+Added / updated:
+- `apps/mobile/src/api.ts`: pure TS `resolveMobileApiConfig`,
+  `loadMobileCatalogPage`, and `loadMobileResourceDetail` (retaining
+  `loadApiHealth`, zero RN runtime imports).
+- `apps/mobile/src/catalog.ts`: `mobileSubjectFilters` (15-subject owner browse
+  order when connected), `mobileKindFilters` (7 formats when connected),
+  `selectMobileResources` (primary + `secondary_subjects`, format, text,
+  `savedOnly`, `dismissed`), `isMobileResourceId`, `isMobileResource`, and
+  `isSafeHttpsUrl`.
+- `apps/mobile/src/components/discovery-session.tsx`: resolves `apiConfig` on
+  mount and remembers up to 256 validated `CatalogEntry | PreviewResource` items
+  in session memory (preserving saved items for Library and immediate detail
+  rendering; explicitly session-only, zero account sync).
+- `apps/mobile/src/components/discovery-screen.tsx`: virtualized `FlatList`
+  replacing unvirtualized card `ScrollView`, horizontal Subject & Content-Type
+  filter rails (`>= 44px` touch targets), `AbortController`-cancelled live
+  Catalog v2 fetching, `Load more resources` cursor pagination, honest
+  `unavailable` + `Retry catalog` state, detail navigation links, preserved
+  external **Open source** with error/Retry, and fixed UTF-8 mojibake.
+- `apps/mobile/src/components/discovery-icon.tsx`: added `chevron` and `refresh`
+  native symbols (`expo-symbols`).
+- `apps/mobile/src/app/resources/[id].tsx` & `apps/mobile/src/app/_layout.tsx`:
+  native stack Resource Detail screen with breadcrumb metadata, source/publisher/
+  note/secondary-subject attribution, honest external-browser video notice,
+  session Save toggle, validated HTTPS **Open original source** + Retry, and
+  `not-found` / `unavailable` recovery.
+- `apps/mobile/package.json`: added `jest.moduleNameMapper` for
+  `@babel/runtime/*` (zero dependency/lockfile changes) after Jest caught a real
+  pnpm isolated-linking resolution error when transforming sibling workspace
+  `packages/domain-types/src/catalog-v2.ts`.
+- Tests & docs: `tests/contracts/catalog-mobile.test.mjs` (4 Node tests against
+  real `createApi`), `apps/mobile/tests/catalog-detail.test.tsx` (4 Expo Router
+  tests), `apps/mobile/README.md`, and `docs/72_MOBILE_CATALOG_V2_AND_DETAILS.md`.
+
+Agent-run Windows checks (17 Dec 2026):
+- TDD Red run: `node --test tests/contracts/catalog-mobile.test.mjs` failed with
+  `ERR_MODULE_NOT_FOUND` for absent `apps/mobile/src/catalog.ts`.
+- Node mobile/API/config/toolchain contracts: `node --test tests/contracts/catalog-mobile.test.mjs tests/contracts/api-client.test.mjs tests/contracts/mobile-config.test.mjs tests/contracts/mobile-toolchain.test.mjs`
+  passed **18/18** (`6.6s`).
+- All repo catalog contracts: `node --test tests/contracts/catalog*.test.mjs`
+  passed **68/68** (`15.5s`).
+- Mobile Jest Expo suite (all 3 files with workspace-local `TEMP` and warm cache):
+  `tests/catalog-detail.test.tsx` (4/4), `tests/discovery.test.tsx` (8/8),
+  `tests/navigation.test.tsx` (7/7) → **19/19 passed** (`3/3` suites).
+- TypeScript: `tsc --noEmit` passed across root + all 6 workspaces (`mobile`,
+  `api`, `web`, `api-client`, `domain-types`, `ui-tokens`).
+- Lint, format & OpenAPI: `eslint . --max-warnings 0`, Prettier `--check` on all
+  touched mobile/test/doc files, and `node scripts/generate-api.mjs --check`
+  passed.
+
+Limits / open gates: JavaScript Jest Expo tests do not prove native iOS/Android
+rendering, VoiceOver, Dynamic Type layout, Hermes bundle export (`pnpm
+build:mobile:check`), or live device networking against
+`https://polymatik-api-preview.remyoreo11.workers.dev`. Native mobile auth
+(`M1-01` Expo OAuth/SecureStore ADR) and persistent device storage remain
+separate future tickets. No backend, SQL, lockfile, Git write, or deploy change.
+
+### 2026-12-17 — M3-02b learning desk, local implementation
+
+Owner explicitly prioritizes advancing the Learn page and learning experience.
+Inspected current Git status (HEADdfc66b7), README/source of truth, path manifest,
+contracts, journey, Learn route/gate, styles and existing tests. Preserved the
+seven-file child0010 receipt reconciliation, committed CD04a/CD07/CD08a work and
+concurrent mobile changes. No shared-development study SQL is inferred. The
+unimplemented test draft for that earlier operator is preserved in ignored
+.cache/study-development-test.deferred.mjs rather than registered as working code.
+
+Added learning-desk.ts (bounded browser record, review/continue rules and export),
+learning-desk.tsx and use-learning-notebook.ts; mounted them in the existing
+journey and extended theme/token-based responsive styles. Added four model tests
+in catalog-learning-desk.test.mjs, eight SSR Learn expectations and an actual
+component browser helper. README, architecture, backlog, docs62/73 and checkpoint
+describe local capabilities and remaining gates. No path/source/numerical content,
+API contract, provider, package, database, CI workflow or ranking change.
+
+Tests written first: catalog-learning-desk fails with missing module, captured
+.cache/learning-desk-red.txt. Agent Windows/Node24.22.1 checks:
+
+- Focused notebook/path tests: 9/9 pass; .cache/learning-desk-tests.txt. Covers
+  explicit resume/review decisions, immutable/reversible edits, bounds/version,
+  hostile plain text, stale/corrupt/blocked storage, export, reset isolation and
+  escaped-text write/read round trip. Existing five arithmetic checks stay.
+- Web TypeScript exits0; .cache/learning-desk-web-types.txt. Focused root test
+  types exit0 using ignored .cache/learning-desk-tsconfig.json extending the
+  unchanged root settings; .cache/learning-desk-focused-types.txt.
+- Repository ESLint exits0 (.cache/learning-desk-repo-eslint.txt). Its existing
+  configuration covers JS/MJS; it does not lint TS/TSX. An initial explicit TS
+  file invocation produced ignored-file warnings, not a TS lint pass. TS/TSX
+  are checked by web TypeScript. Affected Prettier exits0;
+  .cache/learning-desk-format-final.txt (all eight affected source/test files).
+- Standalone actual client bundle/startup preflight exits0;
+  .cache/learning-desk-bundle.txt. Stops at DOM entry and proves no Node-global
+  startup dependency; this does not prove DOM rendering or interactions.
+- Web build exits0 and reports Build complete; .cache/learning-desk-build.txt.
+  Final build after the CSS/control-text finish also exits0 and reports Build
+  complete; .cache/learning-desk-build-final.txt.
+- Default Wrangler suite cannot start: esbuild reports Access is denied reading
+  an ancestor directory and cannot resolve the API entry. No application request
+  acceptance follows from that attempt; .cache/learning-desk-runtime.txt.
+- Existing explicit POLYMATIK_RUNTIME=miniflare mode passes 21/21 against the
+  real built Worker with deterministic local upstreams, retaining all assertions
+  and request budgets; .cache/learning-desk-runtime-miniflare.txt. Final rebuilt
+  artifact rerun also passes21/21; .cache/learning-desk-runtime-final.txt. Includes new
+  Learn controls, default404/query denial, draft/noindex, sources, optional video,
+  signed-out/private boundaries, hydration graph and outage handling.
+- Initial root TypeScript was blocked by concurrently changing mobile tests;
+  .cache/learning-desk-root-types.txt preserves the initial intermediate errors.
+  Final root TypeScript now exits0 after those concurrent edits resolve;
+  .cache/learning-desk-root-types-final.txt. No mobile files were edited by this
+  ticket and no mobile fix is attributed to it. Full workspace recursive types
+  and mobile tests are not claimed by the root/web checks.
+
+Computer Use skill read, first initialization timed out, then inventory reports
+empty apps/browsers with native list_apps timeout and browser access host
+unavailable. No screenshot, rendered responsive/theme/keyboard, multi-tab or
+download interaction acceptance is claimed. Copyable local fixture and built-web
+commands, review sequence and rollback: docs73. No extra provider/library, network
+request or learner tracking is added. At most five bounded records are processed;
+save debounce500ms; no AI/offline ranking evaluation delta is applicable.
+
+Remaining risk: shared-browser privacy, storage loss/non-atomic cross-tab updates,
+memory-only work loss on forced close/SPA navigation, unreviewed curriculum and
+unverified rendered usability. Existing draft gate remains; no hosted Learn
+expansion, SQL, install, Git metadata write, push or deployment ran. Revert only
+the scoped client/style additions while retaining notebook keys to recover data.
+Next specific ticket: rendered beginner-journey/curriculum review, then design
+revisioned account path records separately from the pending shared-study rollout.
+
+### 2026-12-16 — owner retained child0010 SQL receipt accepted
+
+Owner reports a successful --check-inventory (CLI8.23.1, no database passwords/SQL)
+followed by the already-approved --apply-child command. The complete receipt in
+docs68 binds br-muddy-bar-zayn69jl, migration0010 and SHA256
+27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e. It reports
+commit_state=committed, migration_applied=false, verified=true, real restricted
+LOGIN/concurrency tested, fixtures removed, source unchanged and private data
+preserved. Shared development changed=false and deployed=false. This closes the
+retained child and actual LOGIN/concurrent-writer SQL gates. Do not repeat those
+accepted operations or the historical rollback/cache/inventory probes.
+
+Evidence is owner-reported normal-terminal output, not agent-run remote SQL.
+Inspected clean working tree at local HEADdfc66b7 and actual README/source of
+truth/backlog/checkpoint/docs65/68/architecture. Preserved the later CD-04a review
+planner and CD-07/CD-08a feed work. File-only validation compares this supplied
+receipt with studyRolloutPlan's current fixed child/migration/hash and every
+acceptance flag. Ignored evidence files:
+.cache/study-child-accepted-2026-12-16.json and
+.cache/validate-study-acceptance.mjs; validation output is captured in
+.cache/study-child-acceptance-validation.txt. The receipt itself carries no exact
+code commit/runtime, so the local reconciliation does not invent that binding.
+
+README, docs04/20/65/68 and AGENTS now distinguish accepted child SQL from earlier
+failed attempts and from the remaining shared-development/application/hosted
+gates. Original failure and timeout causes remain unknown; later success does not
+prove a single causal diagnosis. No application/operator/SQL/dependency/provider,
+credential/configuration, Git metadata or deployment change. No agent remote
+database connection, fixture write or repeat migration. Documentation-only
+checks: file-only receipt reconciliation and git diff --check; existing app test
+and evaluation counts are not claimed as rerun.
+
+Next ticket: prepare a concrete fixed shared-development rollout review, operator
+and relevant tests, then seek the separate privileged decision required by AGENTS.
+There is no shared apply command yet. After that separately authorized operation,
+verify the actual account notebook/queue through Google sign-in, explicit copy,
+reload, two-tab conflicts, account switching/sign-out and hosted delivery. This
+owner receipt does not close those UI or deployment gates.
+
 ### 2026-12-15 — CD-04a offline human-review queue & digest-bound publication planner
 
 Owner selects option 1 (`CD-04a`) and requests push and preview deploy when done.
