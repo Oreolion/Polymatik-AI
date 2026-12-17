@@ -1,7 +1,7 @@
 # 70 — Interest-Aware Candidate Retrieval & Publisher Diversity (`CD-08a`)
 
-**Date:** 17 December 2026 (updated for `CD-08b`)
-**Status:** `CD-08a` + `CD-08b` implemented locally. `interest-pool-v2` is now wired behind the fail-closed Worker flag `FEED_RANKING_POLICY=interest-pool-v2` (default remains `subjects-v1` when unset or unknown), and additive migration `db/migrations/0011_feed_policy_v2.sql` is prepared locally (unapplied). Live activation requires explicit owner approval to apply `0011` and flip `FEED_RANKING_POLICY` in preview/development.
+**Date:** 17 December 2026 (updated for `CD-08b` live Neon `0011` rollout, `EXPLAIN ANALYZE`, & preview activation)
+**Status:** `CD-08a` + `CD-08b` implemented, `0011_feed_policy_v2.sql` applied and verified on both Neon child (`br-muddy-bar-zayn69jl`) and shared development (`br-noisy-poetry-zaka8dav`), and `FEED_RANKING_POLICY=interest-pool-v2` activated on `polymatik-api-preview` (`d4680621-2cd7-4d59-a3f9-fef605d02a4d`). Live `EXPLAIN ANALYZE` on `postgresInterestAwareFeedCandidates` passed (`1.97ms` child / `1.35ms` development execution time, `100` pool items). `subjects-v1` remains the fail-closed default whenever `FEED_RANKING_POLICY` is unset or unrecognized.
 
 ---
 
@@ -42,4 +42,4 @@ Frozen `CD-07` 14-profile dataset (`feed-growing-pool-fixtures-v1`); determinist
 ## 3. Rollback & Activation Gate
 
 - **Rollback:** Unset `FEED_RANKING_POLICY` (or set `FEED_RANKING_POLICY=subjects-v1`) to immediately revert to `subjects-v1` with isolated batch fingerprints (zero cross-policy reuse, zero DB rollback required because `0011` preserves `'subjects-v1'`).
-- **Activation prerequisites (`CD-08b` prepared locally; remote SQL & deploy still gated):** Apply `db/migrations/0011_feed_policy_v2.sql` on an owner-approved Neon branch, verify `EXPLAIN ANALYZE` on `postgresInterestAwareFeedCandidates()`, then set `FEED_RANKING_POLICY=interest-pool-v2` on the API Worker.
+- **Activation status (`17 December 2026`):** `db/migrations/0011_feed_policy_v2.sql` is applied and constraint-verified on `br-muddy-bar-zayn69jl` and `br-noisy-poetry-zaka8dav` via `scripts/dev-study-feed-rollout.mjs` (`EXPLAIN ANALYZE` `1.97ms` / `1.35ms`), and `FEED_RANKING_POLICY=interest-pool-v2` is live on `polymatik-api-preview` (`d4680621-2cd7-4d59-a3f9-fef605d02a4d`).

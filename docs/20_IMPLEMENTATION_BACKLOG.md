@@ -4,6 +4,27 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**17 December — Preview deployment, Hermes export & shared-dev `0010`/`0011` Neon rollout verified:**
+owner authorizes executing preview deployment, mobile Hermes export, and
+Neon `0010`/`0011` rollout. Deployed `polymatik-api-preview`
+(`c4f5e3d1-3f1d-4154-bd17-f5825045437c`) and `polymatik-web-preview`
+(`d3c90df4-f8de-43c5-bf8f-4e4bc0e36123`), passing **9/9** live preview smoke
+checks (`scripts/smoke-cloudflare-preview.mjs`) plus mobile PKCE/Bearer auth
+boundary checks (`422` missing mobile start/exchange params, `401` forged
+Bearer). Mobile Hermes export (`expo export --platform ios --platform android`)
+succeeded (`2.8MB` iOS / `2.9MB` Android). Added
+`scripts/dev-study-feed-rollout.mjs` and
+`tests/spikes/dev-study-feed-rollout.test.mjs` (**21/21** rollout operator
+tests passing), then applied and verified `0011` on child
+`br-muddy-bar-zayn69jl` (`EXPLAIN ANALYZE` `1.97ms` exec / `4.64ms` plan) and
+`0010` + `0011` on shared development `br-noisy-poetry-zaka8dav` (`EXPLAIN
+ANALYZE` `1.35ms` exec / `1.06ms` plan, `actual_rows: 101`, restricted login +
+concurrency + fixture cleanup verified, `production_changed: false`). Docs24/70.
+Open gates: flipping `FEED_RANKING_POLICY=interest-pool-v2` on preview API if
+desired, live browser/Expo Go interactive Google sign-in & study/learn
+walkthrough, human curriculum review before hosted `/learn`, and `CD-03b` live
+provider pilot (`docs/67`).
+
 **17 December — M3-02c web review workspace implemented locally:** Learn now has
 flagged/full-path sessions, bounded existing-example checks, on-demand support,
 skip/navigation, a provenance-aware summary and an explicit stale-safe merge

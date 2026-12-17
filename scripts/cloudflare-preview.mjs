@@ -15,11 +15,18 @@ const authBase =
  */
 export function validatePreviewConfig(target, config) {
   const version = config.vars?.PRODUCT_CATALOG_VERSION;
+  const feedPolicy = config.vars?.FEED_RANKING_POLICY;
   const expected = {
     AUTH_PUBLIC_ORIGIN: webOrigin,
     NEON_AUTH_BASE_URL: authBase,
     ...(target === 'api'
-      ? { CATALOG_BACKEND: 'postgres', ALLOWED_ORIGINS: webOrigin }
+      ? {
+          CATALOG_BACKEND: 'postgres',
+          ALLOWED_ORIGINS: webOrigin,
+          ...(feedPolicy !== undefined
+            ? { FEED_RANKING_POLICY: feedPolicy }
+            : {}),
+        }
       : {
           PRODUCT_API_ORIGIN:
             'https://polymatik-api-preview.remyoreo11.workers.dev',
@@ -30,6 +37,9 @@ export function validatePreviewConfig(target, config) {
   if (
     !['api', 'web'].includes(target) ||
     (version !== undefined && (target !== 'web' || version !== 'v2')) ||
+    (feedPolicy !== undefined &&
+      (target !== 'api' ||
+        !['subjects-v1', 'interest-pool-v2'].includes(String(feedPolicy)))) ||
     config.account_id !== account ||
     config.name !== `polymatik-${target}-preview` ||
     Object.keys(vars).length !== Object.keys(expected).length ||

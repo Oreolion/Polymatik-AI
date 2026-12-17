@@ -279,6 +279,26 @@ test('mobile handoff endpoints reject unsafe redirects, tampered codes, missing 
   );
   assert.equal(evilRedirect.status, 502);
 
+  // Neon Auth social/init redirect target on the configured NEON_AUTH_BASE_URL origin is allowed (302).
+  const neonInitRedirect = await handleMobileAuthStart(
+    new Request(
+      `${env.AUTH_PUBLIC_ORIGIN}/api/auth/mobile/start?state=valid_state_12345&code_challenge=${'A'.repeat(43)}&code_challenge_method=S256`,
+    ),
+    env,
+    {
+      fetch: async () =>
+        Response.json(
+          { url: `${env.NEON_AUTH_BASE_URL}/sign-in/social/init?token=tok_1` },
+          { status: 200 },
+        ),
+    },
+  );
+  assert.equal(neonInitRedirect.status, 302);
+  assert.equal(
+    neonInitRedirect.headers.get('location'),
+    `${env.NEON_AUTH_BASE_URL}/sign-in/social/init?token=tok_1`,
+  );
+
   // Complete without signed PKCE cookie fails closed (400/401).
   const noCookie = await handleMobileAuthComplete(
     new Request(

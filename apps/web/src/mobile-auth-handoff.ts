@@ -245,15 +245,18 @@ function neonCookiesFromHeader(raw: string | null): string {
     .join('; ');
 }
 
-function isGoogleAuthorizeUrl(raw: unknown): raw is string {
+function isGoogleAuthorizeUrl(raw: unknown, baseUrl: string): raw is string {
   if (typeof raw !== 'string' || raw.length > 4096) return false;
   try {
     const target = new URL(raw);
+    const authBase = new URL(baseUrl);
+    if (target.protocol !== 'https:' || target.username || target.password) {
+      return false;
+    }
     return (
-      target.protocol === 'https:' &&
-      target.hostname === 'accounts.google.com' &&
-      !target.username &&
-      !target.password
+      target.hostname === 'accounts.google.com' ||
+      (target.origin === authBase.origin &&
+        target.pathname === `${authBase.pathname}/sign-in/social/init`)
     );
   } catch {
     return false;
@@ -324,7 +327,8 @@ export async function handleMobileAuthStart(
     const body: unknown = JSON.parse(decoder.decode(bytes));
     const googleUrl =
       body && typeof body === 'object' && 'url' in body ? body.url : null;
-    if (!isGoogleAuthorizeUrl(googleUrl)) return authFailure(502);
+    if (!isGoogleAuthorizeUrl(googleUrl, settings.baseUrl))
+      return authFailure(502);
 
     const signed = await signPkceCookie(
       { state, code_challenge: challenge, exp: now + PKCE_TTL_MS },

@@ -53,6 +53,21 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 17 December 2026
+- **Preview deployment, Hermes export, `social/init` PKCE fix, `interest-pool-v2` preview activation & shared-dev `0010`/`0011` Neon rollout verified:**
+  deployed `polymatik-api-preview` (`d4680621-2cd7-4d59-a3f9-fef605d02a4d`,
+  `FEED_RANKING_POLICY=interest-pool-v2`) and `polymatik-web-preview`
+  (`df6b47ea-6944-4a0f-8177-cd106dd2bb51` with Neon Auth `social/init`
+  mobile PKCE redirect fix), passing 9/9 live preview smoke checks +
+  mobile PKCE `302` start + auth boundary probes (`422`/`401` `no-store`).
+  Mobile Hermes export (`ios` `2.8MB`, `android` `2.9MB`) passed.
+  Added `scripts/dev-study-feed-rollout.mjs` + `tests/spikes/dev-study-feed-rollout.test.mjs`
+  (21/21 rollout operator tests pass); applied & verified `0011` on child
+  `br-muddy-bar-zayn69jl` (`EXPLAIN ANALYZE` `1.97ms` exec) and `0010`+`0011` on
+  shared development `br-noisy-poetry-zaka8dav` (`EXPLAIN ANALYZE` `1.35ms` exec,
+  restricted login + concurrency + fixture cleanup verified,
+  `production_changed: false`). Open gates: live browser/Expo Go interactive
+  Google sign-in & study/learn walkthrough, human curriculum review, and
+  `CD-03b` pilot (`docs/67`). Docs24/70.
 - **M3-02c web learning review workspace local:** flagged/full-path review freezes
   existing idea selection, reuses bounded numeric checks, reveals support only
   on intent and summarizes check/support order without scoring mastery. Explicit

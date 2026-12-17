@@ -1,5 +1,75 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-17 — Preview mobile PKCE `social/init` fix & live `interest-pool-v2` activation
+
+- **Mobile PKCE handoff live fix (`apps/web/src/mobile-auth-handoff.ts`):**
+  live probing caught `GET /api/auth/mobile/start` returning `502` because
+  Neon Auth `/sign-in/social` returns its own `/neondb/auth/sign-in/social/init?token=...`
+  redirect URL before redirecting to `accounts.google.com`. Updated
+  `isGoogleAuthorizeUrl` to allow `accounts.google.com` or the configured
+  `NEON_AUTH_BASE_URL` `/sign-in/social/init` path, added regression test in
+  `tests/contracts/auth-mobile-handoff.test.mjs` (**3/3** pass), and
+  redeployed `polymatik-web-preview` (`df6b47ea-6944-4a0f-8177-cd106dd2bb51`).
+  Live probe confirmed `302` redirect to `social/init`, `polymatik_mobile_pkce`
+  cookie set, and `cache-control: no-store`.
+- **Preview `interest-pool-v2` activation (`apps/api/deploy/preview/wrangler.json` & `scripts/cloudflare-preview.mjs`):**
+  set `FEED_RANKING_POLICY=interest-pool-v2`, updated preview config validator,
+  and redeployed `polymatik-api-preview` (`d4680621-2cd7-4d59-a3f9-fef605d02a4d`).
+  `node scripts/smoke-cloudflare-preview.mjs` passed **9/9**.
+
+### 2026-12-17 — Preview deployment, Hermes export & shared-dev `0010`/`0011` Neon rollout
+
+Owner authorizes preview deployment, Hermes export check, and Neon
+`0010`/`0011` rollout.
+
+Added:
+- `scripts/dev-study-feed-rollout.mjs`: bounded operator applying pending
+  `0010` (`27579b279e4058f2d48514fb3cfbf4687909a87ffd2d8f9eb9c58bbfafa24b4e`)
+  and `0011` (`048c3c0f2cb4f7b1afabfe76ca966267064052cc74a84c5c9171dbdae54e0b19`)
+  on `rehearsal` (`br-muddy-bar-zayn69jl`) or `development`
+  (`br-noisy-poetry-zaka8dav`) with checksum ledger checks, restricted
+  `polymatik_app` login + concurrent writer verification, `feed_batches_policy_check`
+  verification, and `EXPLAIN (ANALYZE, FORMAT JSON)` on
+  `postgresInterestAwareFeedCandidates`. Production strictly excluded.
+- `tests/spikes/dev-study-feed-rollout.test.mjs`: 2 unit tests covering plan
+  pinning, atomic `0010`+`0011` / `0011`-only application, and constraint
+  verification.
+
+Agent-run Windows checks & live execution (17 Dec 2026):
+- Preview packaging & local `workerd` checkpoint smoke: `node scripts/cloudflare-preview.mjs`
+  passed (with workspace-local `.cache` Wrangler log/config env).
+- Live Cloudflare preview deploy:
+  - `polymatik-api-preview` (`https://polymatik-api-preview.remyoreo11.workers.dev`)
+    deployed (`c4f5e3d1-3f1d-4154-bd17-f5825045437c`).
+  - `polymatik-web-preview` (`https://polymatik-web-preview.remyoreo11.workers.dev`)
+    deployed (`d3c90df4-f8de-43c5-bf8f-4e4bc0e36123`).
+- Live preview smoke: `node scripts/smoke-cloudflare-preview.mjs` passed
+  **9/9** (`api-health`, `api-catalog`, `web-home`, `web-detail`, `api-unsigned`,
+  `web-unsigned`, `web-learn-closed`, `api-videos`, `web-video-detail`), plus
+  mobile auth boundary probes (`/api/auth/mobile/start` `422`, `/exchange` `422`,
+  `/v1/me` forged Bearer `401`, all `cache-control: no-store`).
+- Mobile Hermes export: `expo export --platform ios --platform android --max-workers 2`
+  passed (`2.8MB` iOS / `2.9MB` Android `.hbc` bundles).
+- Rollout unit tests: `node --test tests/spikes/dev-study-feed-rollout.test.mjs tests/spikes/study-rollout.test.mjs`
+  passed **21/21**.
+- Neon child rollout (`--apply-child` on `br-muddy-bar-zayn69jl` / `ep-muddy-brook-za10nkn1`):
+  `commit_state: "committed"`, `migrations_applied: ["0011"]`,
+  `feed_policy_constraint_verified: true`, `study_restricted_login_tested: true`,
+  `study_concurrency_tested: true`, `study_fixtures_removed: true`,
+  `interest_pool_explain`: `pool_count: 100`, `execution_time_ms: 1.97`,
+  `planning_time_ms: 4.64`, `actual_rows: 101`, `production_changed: false`.
+- Neon shared-development rollout (`--apply-development` on `br-noisy-poetry-zaka8dav` / `ep-muddy-lab-za9hvwfl`):
+  `commit_state: "committed"`, `migrations_applied: ["0010", "0011"]`,
+  `feed_policy_constraint_verified: true`, `study_restricted_login_tested: true`,
+  `study_concurrency_tested: true`, `study_fixtures_removed: true`,
+  `interest_pool_explain`: `pool_count: 100`, `execution_time_ms: 1.35`,
+  `planning_time_ms: 1.06`, `actual_rows: 101`, `production_changed: false`.
+
+Open gates: optional `FEED_RANKING_POLICY=interest-pool-v2` activation on
+`polymatik-api-preview`, browser/Expo Go interactive Google sign-in &
+study/learn walkthrough, human curriculum review before hosted `/learn`, and
+`CD-03b` live discovery pilot.
+
 ### 2026-12-17 — M3-02c web learning review workspace
 
 Owner says proceed after the learning desk. Inspected the actual working tree,
