@@ -246,38 +246,56 @@ export default function LearningJourney({
   }
   return (
     <article className="learning-journey" aria-labelledby="learning-title">
-      <header className="learning-intro">
-        <p className="eyebrow">LEARN / A FIRST CONNECTION</p>
-        <h1 id="learning-title">{path.title}</h1>
-        <p className="learning-lead">{path.description}</p>
-        <p className="learning-review" role="note">
-          Editorial preview · {path.version} · human curriculum review pending.
-          This is not a published or approved course.
-        </p>
-        <details>
-          <summary>Before you start</summary>
-          <p>
-            Move at your own pace. No fixed lesson duration is claimed. You can
-            revisit or skip any step.
+      <header className="learning-hero">
+        <div className="learning-intro">
+          <p className="eyebrow">LEARN / A FIRST CONNECTION</p>
+          <h1 id="learning-title">{path.title}</h1>
+          <p className="learning-lead">{path.description}</p>
+          <p className="learning-review" role="note">
+            Editorial preview · {path.version} · human curriculum review
+            pending. This is not a published or approved course.
           </p>
-          <ul>
-            {path.prerequisites.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <p>
-            Need more foundations? Begin with the linked Functions reading;
-            return whenever ready.
-          </p>
-        </details>
-        <details>
-          <summary>What you will explore</summary>
-          <ul>
-            {path.outcomes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </details>
+        </div>
+        <aside className="learning-hero-card" aria-label="Path overview">
+          <div className="learning-hero-meter">
+            <span className="eyebrow">PATH PROGRESS</span>
+            <strong>
+              {completed} of {path.steps.length} steps marked complete
+            </strong>
+            <progress
+              value={completed}
+              max={path.steps.length}
+              aria-label="Steps marked complete"
+            />
+            <p className="learning-caption">
+              {skipped} skipped · self-reported progress, not subject mastery
+            </p>
+          </div>
+          <details>
+            <summary>Before you start</summary>
+            <p>
+              Move at your own pace. No fixed lesson duration is claimed. You
+              can revisit or skip any step.
+            </p>
+            <ul>
+              {path.prerequisites.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p>
+              Need more foundations? Begin with the linked Functions reading;
+              return whenever ready.
+            </p>
+          </details>
+          <details>
+            <summary>What you will explore</summary>
+            <ul>
+              {path.outcomes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </details>
+        </aside>
       </header>
       <LearningDesk
         progress={progress}
@@ -288,93 +306,6 @@ export default function LearningJourney({
           setReview(createLearningReview(progress, notebook.value, mode))
         }
       />
-      <AccountLearn
-        progress={progress}
-        notebook={notebook.value}
-        onApply={(nextProgress, nextNotebook) => {
-          setProgress(nextProgress);
-          notebook.replace(nextNotebook);
-          setDirty(true);
-          setNotice('Loaded path progress into this tab.');
-        }}
-      />
-      <section
-        className="learning-progress"
-        aria-label="Path progress"
-        hidden={review !== null}
-      >
-        <div>
-          <strong>
-            {completed} of {path.steps.length} steps marked complete
-          </strong>
-          <p>{skipped} skipped · self-reported progress, not subject mastery</p>
-        </div>
-        <progress
-          value={completed}
-          max={path.steps.length}
-          aria-label="Steps marked complete"
-        />
-        <p className="video-local-scope">
-          Browser-only. Anyone using this browser can read stored progress,
-          including after sign-out. Answers are not uploaded or used to rank
-          your feed.
-        </p>
-        <div className="video-note-actions">
-          <button
-            type="button"
-            className="detail-save"
-            disabled={!ready || conflict}
-            onClick={persist}
-          >
-            {remember
-              ? 'Save progress / retry'
-              : 'Keep progress in this browser'}
-          </button>
-          {conflict && (
-            <button type="button" className="detail-save" onClick={load}>
-              Replace with stored progress
-            </button>
-          )}
-          <button
-            type="button"
-            className="detail-save"
-            disabled={!ready}
-            onClick={() => {
-              if (
-                !window.confirm(
-                  'Reset this draft path’s step progress in this browser? Your reflection notebook, video notes and Library saves stay unchanged.',
-                )
-              )
-                return;
-              try {
-                const stored = readPathProgress(window.localStorage);
-                if (
-                  savePathProgress(window.localStorage, null, stored.raw) !==
-                  'saved'
-                )
-                  throw new Error();
-                raw.current = null;
-                setProgress(emptyProgress());
-                setRemember(false);
-                setConflict(false);
-                setDirty(false);
-                setAnswer('');
-                setFeedback('');
-                setNotice(
-                  'This draft path was reset. Other browser data was retained.',
-                );
-              } catch {
-                setNotice(
-                  'Could not reset stored progress. Current work is retained.',
-                );
-              }
-            }}
-          >
-            Reset step progress
-          </button>
-        </div>
-        <p role="status">{notice}</p>
-      </section>
       {review ? (
         <LearningReview
           initial={review}
@@ -405,30 +336,44 @@ export default function LearningJourney({
       ) : (
         <div className="learning-layout">
           <nav className="learning-outline" aria-label="Path steps">
+            <div className="learning-outline-header">
+              <p className="eyebrow">PATH SYLLABUS</p>
+              <span>
+                {completed}/{path.steps.length} done
+              </span>
+            </div>
             <ol>
-              {path.steps.map((item, index) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    disabled={!ready}
-                    aria-current={step.id === item.id ? 'step' : undefined}
-                    onClick={() => choose(item.id)}
-                  >
-                    <span className="learning-step-number">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span>
-                      {item.title}
-                      <small>
-                        {progress.steps[item.id]!.status}
-                        {progress.steps[item.id]!.practice === 'correct'
-                          ? ' · example checked'
-                          : ''}
-                      </small>
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {path.steps.map((item, index) => {
+                const itemProgress = progress.steps[item.id]!;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      disabled={!ready}
+                      data-status={itemProgress.status}
+                      aria-current={step.id === item.id ? 'step' : undefined}
+                      onClick={() => choose(item.id)}
+                    >
+                      <span className="learning-step-number">
+                        {itemProgress.status === 'completed'
+                          ? '✓'
+                          : String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="learning-outline-copy">
+                        <strong>{item.title}</strong>
+                        <small>
+                          {itemProgress.status === 'started'
+                            ? 'In progress'
+                            : itemProgress.status}
+                          {itemProgress.practice === 'correct'
+                            ? ' · example checked'
+                            : ''}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
             <p>
               Mathematics → Physics is an application bridge, not a claim that
@@ -439,14 +384,30 @@ export default function LearningJourney({
             className="learning-lesson"
             aria-labelledby="learning-step-title"
           >
-            <p className="eyebrow">
-              STEP {position + 1} / {step.subject.toUpperCase()}
-            </p>
-            <h2 id="learning-step-title" tabIndex={-1} ref={heading}>
-              {step.title}
-            </h2>
-            <p className="learning-objective">{step.objective}</p>
-            <p>{step.explanation}</p>
+            <div className="learning-lesson-header">
+              <div className="learning-lesson-meta">
+                <p className="eyebrow">
+                  STEP {position + 1} OF {path.steps.length} ·{' '}
+                  {step.subject.toUpperCase()}
+                </p>
+                <span
+                  className="learning-status-pill"
+                  data-status={progress.steps[step.id]?.status ?? 'planned'}
+                >
+                  {progress.steps[step.id]?.status === 'started'
+                    ? 'In progress'
+                    : (progress.steps[step.id]?.status ?? 'planned')}
+                </span>
+              </div>
+              <h2 id="learning-step-title" tabIndex={-1} ref={heading}>
+                {step.title}
+              </h2>
+              <div className="learning-objective-card">
+                <span className="eyebrow">LEARNING OBJECTIVE</span>
+                <p className="learning-objective">{step.objective}</p>
+              </div>
+            </div>
+            <p className="learning-explanation">{step.explanation}</p>
             <div className="learning-readings">
               <h3>Follow the source</h3>
               {step.readings.map((source) => (
@@ -543,6 +504,7 @@ export default function LearningJourney({
                 className="detail-primary"
                 type="button"
                 disabled={!ready}
+                aria-pressed={progress.steps[step.id]?.status === 'completed'}
                 onClick={() => record({ status: 'completed' })}
               >
                 Mark this step complete
@@ -551,6 +513,7 @@ export default function LearningJourney({
                 className="detail-save"
                 type="button"
                 disabled={!ready}
+                aria-pressed={progress.steps[step.id]?.status === 'skipped'}
                 onClick={() => record({ status: 'skipped' })}
               >
                 Skip for now
@@ -559,6 +522,7 @@ export default function LearningJourney({
                 className="detail-save"
                 type="button"
                 disabled={!ready}
+                aria-pressed={progress.steps[step.id]?.status === 'started'}
                 onClick={() => record({ status: 'started' })}
               >
                 {progress.steps[step.id]?.status === 'planned'
@@ -585,7 +549,9 @@ export default function LearningJourney({
                   Next step →
                 </button>
               ) : (
-                <a href="/?subject=Physics#discover">Explore Physics →</a>
+                <a className="detail-save" href="/?subject=Physics#discover">
+                  Explore Physics →
+                </a>
               )}
             </div>
             {completed === path.steps.length && (
@@ -601,6 +567,86 @@ export default function LearningJourney({
           </section>
         </div>
       )}
+      <div className="learning-storage-band" hidden={review !== null}>
+        <section className="learning-progress" aria-label="Path progress">
+          <div>
+            <p className="eyebrow">THIS BROWSER</p>
+            <h3>Browser progress storage</h3>
+            <p className="video-local-scope">
+              Browser-only. Anyone using this browser can read stored progress,
+              including after sign-out. Answers are not uploaded or used to rank
+              your feed.
+            </p>
+          </div>
+          <div className="video-note-actions">
+            <button
+              type="button"
+              className="detail-save"
+              disabled={!ready || conflict}
+              onClick={persist}
+            >
+              {remember
+                ? 'Save progress / retry'
+                : 'Keep progress in this browser'}
+            </button>
+            {conflict && (
+              <button type="button" className="detail-save" onClick={load}>
+                Replace with stored progress
+              </button>
+            )}
+            <button
+              type="button"
+              className="detail-save"
+              disabled={!ready}
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    'Reset this draft path’s step progress in this browser? Your reflection notebook, video notes and Library saves stay unchanged.',
+                  )
+                )
+                  return;
+                try {
+                  const stored = readPathProgress(window.localStorage);
+                  if (
+                    savePathProgress(window.localStorage, null, stored.raw) !==
+                    'saved'
+                  )
+                    throw new Error();
+                  raw.current = null;
+                  setProgress(emptyProgress());
+                  setRemember(false);
+                  setConflict(false);
+                  setDirty(false);
+                  setAnswer('');
+                  setFeedback('');
+                  setNotice(
+                    'This draft path was reset. Other browser data was retained.',
+                  );
+                } catch {
+                  setNotice(
+                    'Could not reset stored progress. Current work is retained.',
+                  );
+                }
+              }}
+            >
+              Reset step progress
+            </button>
+          </div>
+          <p className="learning-caption" role="status">
+            {notice}
+          </p>
+        </section>
+        <AccountLearn
+          progress={progress}
+          notebook={notebook.value}
+          onApply={(nextProgress, nextNotebook) => {
+            setProgress(nextProgress);
+            notebook.replace(nextNotebook);
+            setDirty(true);
+            setNotice('Loaded path progress into this tab.');
+          }}
+        />
+      </div>
       <footer className="detail-privacy">
         Sources checked {path.review.checkedAt}. Original activities and
         explanations are editorial drafts. Linked works remain with their

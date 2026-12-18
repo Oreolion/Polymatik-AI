@@ -24,28 +24,32 @@ export default function AccountLearn({
   const [openedOnce, setOpenedOnce] = useState(false);
   return (
     <section
-      className="account-study"
+      className="learning-account-card"
       aria-label="Private account learning sync"
     >
-      <p className="eyebrow">CONTINUE ON ANOTHER DEVICE</p>
-      <h3>Account learning sync</h3>
-      <p>
-        Explicitly save or reload this path&apos;s progress and reflections on
-        your signed-in account so web and mobile stay in sync. Nothing syncs in
-        the background, and progress never scores mastery.
-      </p>
-      <button
-        className="detail-save"
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
-          setOpenedOnce(true);
-          setOpen(!open);
-        }}
-      >
-        {open ? 'Hide account sync' : 'Open account sync'}
-      </button>
-      <div hidden={!open}>
+      <div className="learning-account-copy">
+        <p className="eyebrow">CONTINUE ON ANOTHER DEVICE</p>
+        <h3>Account learning sync</h3>
+        <p>
+          Explicitly save or reload this path&apos;s progress and reflections on
+          your signed-in account so web and mobile stay in sync. Nothing syncs
+          in the background, and progress never scores mastery.
+        </p>
+      </div>
+      <div className="learning-account-toggle">
+        <button
+          className="detail-save"
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            setOpenedOnce(true);
+            setOpen(!open);
+          }}
+        >
+          {open ? 'Hide account sync' : 'Open account sync'}
+        </button>
+      </div>
+      <div className="learning-account-drawer" hidden={!open}>
         {openedOnce && (
           <ManagedLearn
             progress={progress}
@@ -275,44 +279,48 @@ function LearnAccountEditor({
   }
 
   return (
-    <div className="video-note-actions">
-      <button
-        type="button"
-        className="detail-primary"
-        disabled={busy || !sessionReady}
-        onClick={() => void handleSave()}
-      >
-        {busy ? 'Working…' : 'Save to account'}
-      </button>
-      <button
-        type="button"
-        className="detail-save"
-        disabled={busy || !sessionReady}
-        onClick={() => void handleLoad()}
-      >
-        Load from account
-      </button>
-      {conflict && (
+    <div className="learning-account-panel">
+      <div className="video-note-actions">
+        <button
+          type="button"
+          className="detail-primary"
+          disabled={busy || !sessionReady}
+          onClick={() => void handleSave()}
+        >
+          {busy ? 'Working…' : 'Save to account'}
+        </button>
         <button
           type="button"
           className="detail-save"
           disabled={busy || !sessionReady}
           onClick={() => void handleLoad()}
         >
-          Reload account copy
+          Load from account
         </button>
-      )}
-      {hasRecord && (
-        <button
-          type="button"
-          className="detail-save"
-          disabled={busy || !sessionReady}
-          onClick={() => void handleClear()}
-        >
-          Clear account record
-        </button>
-      )}
-      <p role="status">{message}</p>
+        {conflict && (
+          <button
+            type="button"
+            className="detail-save"
+            disabled={busy || !sessionReady}
+            onClick={() => void handleLoad()}
+          >
+            Reload account copy
+          </button>
+        )}
+        {hasRecord && (
+          <button
+            type="button"
+            className="detail-save"
+            disabled={busy || !sessionReady}
+            onClick={() => void handleClear()}
+          >
+            Clear account record
+          </button>
+        )}
+      </div>
+      <p className="learning-caption" role="status">
+        {message}
+      </p>
     </div>
   );
 }

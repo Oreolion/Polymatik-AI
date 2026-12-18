@@ -53,6 +53,23 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 18 December 2026
+- **Web `/learn` UI studio refinement deployed:**
+  owner requests elevating `/learn` UI/UX to match Living Atlas reference pages
+  (Discover, Sign-in, Resource Detail, Library) and modern learning studio
+  standards. Refactored `apps/web/app/learning-journey.tsx`, `learning-desk.tsx`,
+  `account-learn.tsx`, and `globals.css` with an asymmetric editorial hero +
+  elevated Path Progress overview card, pill progress meter, semantic status
+  badges and connected step ribbon, sticky framed Path Syllabus sidebar with
+  circled step numbers & checkmarks, elevated lesson studio sheet (Learning
+  Objective callout, tactile primary-reading cards, pill secant micro-lab
+  controls & readout tiles, framed concept check & reflection studio), and a
+  clean 2-column Storage & Account Sync band placed below the active lesson so
+  learners reach Lesson 1 immediately without scrolling through utility banners.
+  All 21/21 Learn contract tests, built-web `web-runtime.test.mjs` Learn test
+  (`1/1`), `apps/web` + root `tsc --noEmit`, Prettier, and `cloudflare-preview.mjs`
+  real `workerd` checkpoint smoke (`1/1`) pass. Deployed `polymatik-web-preview`
+  (`4e61a2a3-4048-40b2-96c5-41ae9853f513`, `11 ms` startup) and passed **9/9**
+  live preview smoke checks (`web-learn-preview` `200`). Docs24.
 - **Web `/learn` preview enabled (`LEARNING_PATH_PREVIEW=draft-v1`) + Web Account Learn sync live:**
   owner selects Option 2 to enable `/learn` on `polymatik-web-preview` and wire
   cross-platform durable Account sync (`GET/PUT /api/account/v2/learn/paths/[id]`).

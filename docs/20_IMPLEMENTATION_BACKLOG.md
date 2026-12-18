@@ -4,6 +4,22 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**18 December — Web `/learn` UI studio refinement deployed:**
+owner requests refining `/learn` to match the Living Atlas visual bar across
+Discover, Sign-in, Resource Detail, and Library. Rebuilt the `/learn` layout
+hierarchy in `learning-journey.tsx`, `learning-desk.tsx`, `account-learn.tsx`,
+and `globals.css`: asymmetric 2-column editorial hero with an elevated Path
+Progress & overview card, crisp Learning Desk with pill badges and hover-lifted
+5-step journey ribbon, sticky framed Path Syllabus sidebar, elevated lesson
+studio canvas (Learning Objective callout, tactile reading cards, interactive
+secant micro-lab readout tiles, framed practice check & reflection studio), and
+a calm 2-column Browser Storage + Account Sync band placed cleanly below the
+lesson workspace. Verified with 21/21 Learn contracts, built-web `web-runtime`
+Learn test (`1/1`), `apps/web` + root `tsc`, Prettier, and `cloudflare-preview`
+checkpoint smoke (`1/1`), then deployed `polymatik-web-preview`
+(`4e61a2a3-4048-40b2-96c5-41ae9853f513`) and passed **9/9** live preview smoke
+checks. Docs24.
+
 **18 December — Web `/learn` preview enabled (`LEARNING_PATH_PREVIEW=draft-v1`) & cross-platform Account Learn sync deployed:**
 owner authorizes Option 2 (unlock `/learn` on preview + wire web Learn UI to
 `/api/account/v2/learn/paths/[id]`). Added `apps/web/src/account-learn.ts`

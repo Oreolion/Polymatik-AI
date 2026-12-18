@@ -1,5 +1,47 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-18 — Web `/learn` UI Studio Refinement (Living Atlas Alignment)
+
+Owner requests elevating the `/learn` UI/UX to be on par with the Living Atlas
+reference pages across the app (Discover, Sign-in, Resource Detail, Library) and
+modern learning studio standards.
+
+Refined (`apps/web/app/learning-journey.tsx`, `apps/web/app/learning-desk.tsx`,
+`apps/web/app/account-learn.tsx`, `apps/web/app/globals.css`):
+- **Asymmetric Editorial Hero (`learning-hero`):** paired the Source Serif 4
+  title/lead/draft note on the left with a top-accented Path Overview card on
+  the right holding the smooth pill progress meter (`X of 5 steps marked
+  complete`) and collapsible *Before you start* / *What you will explore*
+  disclosures.
+- **Refined Learning Desk & Connected Ribbon (`learning-desk`):** added pill
+  subject/count badges, subtle card framing, semantic completion indicators
+  (`✓ Completed`, `In progress`), and reduced-motion-safe hover lift.
+- **Sticky Framed Path Syllabus & Elevated Lesson Canvas (`learning-layout`):**
+  framed the sticky outline with a header, circular step numbers (`01`–`05` /
+  `✓`), and bold titles; elevated the active lesson into a `--surface` studio
+  sheet with a teal top border, status pill, Learning Objective callout box,
+  comfortable `64ch` reading prose, tactile primary-reading cards, pill controls
+  and metric readout tiles on the Step 3 secant micro-lab, framed practice check
+  with highlighted feedback, and structured reflection studio.
+- **Calm Storage & Account Sync Band (`learning-storage-band`):** relocated
+  Browser progress storage and Account learning sync into a balanced 2-column
+  card band cleanly below the active lesson workspace (fixing button/status
+  alignment and eliminating pre-lesson utility clutter while preserving all
+  privacy, conflict-recovery, and accessibility guarantees).
+
+Agent-run Windows checks & live deploy (18 December 2026):
+- Learn contracts (`catalog-learning-path`, `catalog-learning-desk`,
+  `catalog-learning-review`, `learn-web-account`, `learn-account`): **21/21 passed**.
+- Built-web `web-runtime.test.mjs` (`--test-name-pattern="Learn"` on real
+  `workerd`): **1/1 passed** (`4.26 s`).
+- TypeScript (`apps/web/tsconfig.json` + root `tsconfig.json`) & Prettier: **0 errors**.
+- Preview packaging & real `workerd` checkpoint smoke (`scripts/cloudflare-preview.mjs`):
+  passed (`3808.33 KiB / 715.11 KiB gzip`, `checkpoint smoke 1/1`).
+- Live deploy: `polymatik-web-preview` deployed Version ID
+  `4e61a2a3-4048-40b2-96c5-41ae9853f513` (`11 ms` startup, 6 modified static
+  assets uploaded); `node scripts/smoke-cloudflare-preview.mjs` passed **9/9**
+  (`web-learn-preview` `200`, `808 ms`).
+
 ### 2026-12-18 — Web `/learn` Preview Activation (`draft-v1`) & Web Account Learn Sync (`M3-02d` Web UI)
 
 Owner approves Option 2: enable `/learn` on `polymatik-web-preview` and connect

@@ -128,23 +128,33 @@ export function LearningDesk({
         className="learning-connections"
         aria-label="Connected ideas in this path"
       >
-        {path.steps.map((step, i) => (
-          <button
-            type="button"
-            key={step.id}
-            disabled={!notebook.ready || reviewActive}
-            aria-current={progress.current === step.id ? 'step' : undefined}
-            onClick={() => choose(step.id)}
-          >
-            <span>
-              {String(i + 1).padStart(2, '0')} · {step.subject}
-            </span>
-            <strong>
-              {['Rules', 'Change', 'Limits', 'Accumulation', 'Motion'][i]}
-            </strong>
-            <small>{progress.steps[step.id]!.status}</small>
-          </button>
-        ))}
+        {path.steps.map((step, i) => {
+          const status = progress.steps[step.id]!.status;
+          return (
+            <button
+              type="button"
+              key={step.id}
+              data-status={status}
+              disabled={!notebook.ready || reviewActive}
+              aria-current={progress.current === step.id ? 'step' : undefined}
+              onClick={() => choose(step.id)}
+            >
+              <span>
+                {String(i + 1).padStart(2, '0')} · {step.subject}
+              </span>
+              <strong>
+                {['Rules', 'Change', 'Limits', 'Accumulation', 'Motion'][i]}
+              </strong>
+              <small>
+                {status === 'completed'
+                  ? '✓ Completed'
+                  : status === 'started'
+                    ? 'In progress'
+                    : status}
+              </small>
+            </button>
+          );
+        })}
       </nav>
       <details className="learning-record-tools">
         <summary>
@@ -237,8 +247,7 @@ export function LearningReflection({
         {entry.reflection.length}/2000 ·{' '}
         {notebook.remember
           ? 'Saved to this browser after editing.'
-          : 'In this tab only until you keep or download the notebook.'}{' '}
-        No account sync.
+          : 'In this tab only until you keep, download, or sync the notebook.'}
       </p>
       <fieldset disabled={!notebook.ready}>
         <legend>How does this idea feel right now?</legend>
