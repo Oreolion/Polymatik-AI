@@ -21,6 +21,12 @@ import {
   type QueueUpdate,
 } from '@polymatik/domain-types/study';
 import {
+  learnPathId,
+  learnPathInput,
+  isLearnPathResult,
+  type LearnPathUpdate,
+} from '@polymatik/domain-types/learn-account';
+import {
   feedInput,
   isFeedPageForRequest,
   type FeedPage,
@@ -141,7 +147,8 @@ export function createApiClient(options: ApiClientOptions) {
       | `/v2/feed/dismissals?${string}`
       | `/v2/feed/dismissals/${string}`
       | `/v2/library/${string}`
-      | `/v2/study/notes/${string}`,
+      | `/v2/study/notes/${string}`
+      | `/v2/learn/paths/${string}`,
     validate: (value: unknown) => value is T,
     signal?: AbortSignal,
     token?: string,
@@ -152,7 +159,8 @@ export function createApiClient(options: ApiClientOptions) {
       | FeedRequest
       | EvidenceInput
       | NoteUpdate
-      | QueueUpdate,
+      | QueueUpdate
+      | LearnPathUpdate,
   ): Promise<Result<T>> {
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -241,6 +249,26 @@ export function createApiClient(options: ApiClientOptions) {
         update ? 'PUT' : 'GET',
         update ? studyInput(update, 'queue') : undefined,
       ),
+    learnPath: (
+      id: string,
+      update?: LearnPathUpdate,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!learnPathId(id))
+        throw new TypeError('Invalid learning path identity.');
+      return get(
+        `/v2/learn/paths/${id}`,
+        (
+          v,
+        ): v is import('@polymatik/domain-types/learn-account').LearnPathSnapshot =>
+          isLearnPathResult(v, update),
+        signal,
+        token,
+        update ? 'PUT' : 'GET',
+        update ? learnPathInput(update) : undefined,
+      );
+    },
     feedDismissals: (cursor?: string, token?: string, signal?: AbortSignal) => {
       const params = new URLSearchParams(
         cursor !== undefined ? { cursor } : {},

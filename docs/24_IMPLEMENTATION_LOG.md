@@ -1,5 +1,194 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-18 — `0012` Neon Child & Shared-Dev Rollout, Preview API/Web Deploy & Mobile Hermes Export
+
+Owner authorizes executing the next action list (`0012` Neon child → shared-dev
+rollout, preview API + web deploy, commit & push).
+
+Added:
+- `scripts/dev-learn-rollout.mjs` + `tests/spikes/dev-learn-rollout.test.mjs`:
+  bounded operator pinning `0012_account_learn_paths.sql` SHA-256
+  (`8d11b3c64bdf7ceb3c891a1b14e93b9924e609d61e00b54adad4b7aa8229fb04`), verifying
+  non-default/non-protected branch safety (`production_allowed: false`), applying
+  atomically under advisory lock, validating RLS/policy/grants, running live
+  restricted `polymatik_app` login + cross-tenant RLS isolation + CAS conflict +
+  tombstone + `DELETE` rejection (`42501`) + fixture cleanup.
+
+Agent-run Windows checks & live execution (18 December 2026):
+- Operator unit tests & `--plan`: `node --test tests/spikes/dev-learn-rollout.test.mjs`
+  → **2/2 passed**; ESLint `--max-warnings=0` & Prettier → **0 errors**.
+- Neon child rollout (`node scripts/dev-learn-rollout.mjs --apply-child`):
+  `br-muddy-bar-zayn69jl` (`ep-muddy-brook-za10nkn1`), `commit_state: "committed"`,
+  `migrations_applied: ["0012"]`, `restricted_login_tested: true`,
+  `rls_isolation_tested: true`, `cas_conflict_tested: true`,
+  `tombstone_tested: true`, `delete_rejected: true`, `fixtures_removed: true`,
+  `production_changed: false`.
+- Neon shared development rollout (`node scripts/dev-learn-rollout.mjs --apply-development`):
+  `br-noisy-poetry-zaka8dav` (`ep-muddy-lab-za9hvwfl`), `commit_state: "committed"`,
+  `migrations_applied: ["0012"]`, `restricted_login_tested: true`,
+  `rls_isolation_tested: true`, `cas_conflict_tested: true`,
+  `tombstone_tested: true`, `delete_rejected: true`, `fixtures_removed: true`,
+  `production_changed: false`.
+- Preview packaging & local `workerd` checkpoint smoke (`node scripts/cloudflare-preview.mjs`):
+  passed (`polymatik-api-preview` `323.47 KiB / 66.71 KiB gzip`,
+  `polymatik-web-preview` `3173.32 KiB / 615.46 KiB gzip`, checkpoint smoke `1/1`).
+- Live Cloudflare preview deploy:
+  - `polymatik-api-preview` (`https://polymatik-api-preview.remyoreo11.workers.dev`):
+    deployed Version ID `43d99347-41fc-4577-88fc-650928b82efa` (`10 ms` startup,
+    `FEED_RANKING_POLICY=interest-pool-v2`).
+  - `polymatik-web-preview` (`https://polymatik-web-preview.remyoreo11.workers.dev`):
+    deployed Version ID `6b1cad01-6ce2-4e9b-869d-874c90314af1` (`26 ms` startup,
+    6 modified static assets uploaded).
+- Live preview smoke (`node scripts/smoke-cloudflare-preview.mjs` + Learn/Library probes):
+  **9/9** passed (`api-health`, `api-catalog`, `web-home`, `web-detail`,
+  `api-unsigned`, `web-unsigned`, `web-learn-closed`, `api-videos`,
+  `web-video-detail`) plus **4/4** probes (`api-learn-unsigned` `401 no-store`,
+  `api-learn-forged` `401 no-store`, `web-learn-bff-unsigned` `401 no-store`,
+  `web-library-page` `200 private, no-cache, no-store`).
+- Mobile Hermes bundle export (`expo export --platform ios --platform android`):
+  passed (`2.9MB` Android `entry-80c46e297dcefc3ce297334361642a88.hbc`,
+  `2.8MB` iOS `entry-7fe80b50efaa921bb5d3f23b41a74a4c.hbc`).
+
+Open owner-gated items remain:
+- Provisioning restricted `polymatik_evidence_reader` LOGIN + dedicated
+  `EVIDENCE_HYPERDRIVE` binding + human-reviewed CC-BY 4.0 pilot text (`M2-03`).
+- Live browser & Expo Go interactive walkthroughs + human curriculum review
+  before lifting the hosted `/learn` gate.
+
+### 2026-12-18 — M2-02 / M2-03 Direct PostgreSQL Evidence Reader & Pilot CLI + M3-02d Cross-Platform Durable Account Learn Sync
+
+Owner directs proceeding with items 2 (`M2-02 / M2-03`) and 4 (`M3-02d`).
+Inspected `0007_evidence_storage.sql`, `0008_evidence_query_policy.sql`,
+`0010_account_study.sql`, `apps/api/src/{worker,index,study,evidence-gateway}.ts`,
+`packages/{domain-types,api-client}`, `apps/web/src/study-{api,server}.ts`,
+`apps/mobile/src/{learn,study}.ts`, and `services/agent/src/polymatik_agent/evidence*.py`.
+Preserved all concurrent uncommitted web Watch-later queue shelf files untouched
+and made zero package installs, zero remote SQL executions, zero deployments,
+and zero edits to immutable migrations `0001`–`0011`.
+
+Implemented:
+- **`M2-02 / M2-03` (Direct PostgreSQL Evidence Reader & Rights-Cleared Pilot CLI):**
+  - `apps/api/src/evidence-postgres.ts`: privilege-separated `postgresEvidenceReader`
+    and `workerEvidenceReader` strictly binding to dedicated optional
+    `EVIDENCE_HYPERDRIVE` (`polymatik_evidence_reader` role; never reuses
+    `HYPERDRIVE`). Executes `BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY`,
+    sets `set_config('polymatik.evidence_query', $1, true)`, enforces per-source
+    quotation caps (`<= 5` total, `<= 2` per source, `<= 240` chars/quote,
+    `<= 1000` chars/source), distinguishes `quotation_unavailable` vs `no_evidence`
+    vs `evidence`, and validates via `isEvidenceResponse`.
+  - `apps/api/src/worker.ts`: falls back from `evidenceGateway(env)` to
+    `workerEvidenceReader(env, ctx)` when `EVIDENCE_SERVICE_ORIGIN` is unset.
+  - `services/agent/src/polymatik_agent/evidence_pilot.py`: file-only
+    `PilotCandidate`, `build_pilot_package`, `inspect_pilot_package`, and
+    `--plan` CLI compatible with `evidence_cli.validate_package` and
+    `EvidenceEditor` (fails closed on pending rights or checksum tamper; zero DB writes).
+  - Tests: `tests/contracts/evidence-postgres.test.mjs` (3 tests),
+    `services/agent/tests/test_evidence_pilot.py` (2 tests).
+- **`M3-02d` (Cross-Platform Durable Account Learn Sync):**
+  - `packages/domain-types/src/learn-account.ts` (+ `./learn-account` export in
+    `packages/domain-types/package.json`): bounded `LearnPathRecord` (<= 20 steps,
+    <= 2,000-char reflection, <= 32 KiB JSONB), `LearnPathSnapshot`, `LearnPathUpdate`,
+    `learnPathTarget`, `learnPathBody`, and strict validators.
+  - `db/migrations/0012_account_learn_paths.sql` (local-only, unapplied):
+    `polymatik.learning_path_records` with forced RLS `own_learning_path_records`,
+    50-path slot cap (`0..49`), 32 KiB JSONB cap, tombstone NULL record CHECK,
+    and limited `SELECT, INSERT, UPDATE` grant to `polymatik_app`.
+  - `apps/api/src/learn-storage.ts`, `apps/api/src/index.ts`, `apps/api/src/worker.ts`:
+    `postgresLearnStorage` + `workerLearnStorage` and authenticated
+    `GET/PUT /v2/learn/paths/{id}` (`library:read`/`library:write`, `409 learn_conflict`
+    CAS, `409 learn_limit` at 50 paths, tombstone support, `no-store`).
+  - `packages/api-client/src/index.ts`: typed `learnPath(id, update?, token?, signal?)`.
+  - `apps/web/src/learn-api.ts`, `apps/web/src/learn-server.ts`,
+    `apps/web/app/api/account/v2/learn/paths/[id]/route.ts`: same-origin cookie +
+    `x-polymatik-account` BFF proxy (zero edits to concurrent web UI files).
+  - `apps/mobile/src/learn-account.ts`, `apps/mobile/src/components/discovery-session.tsx`,
+    `apps/mobile/src/components/learn-workspace.tsx`: explicit signed-in
+    **Account sync** card in `Notes & Review` (`Save to account`, `Load from account`,
+    `Clear account record`, and draft-preserving `409 learn_conflict` →
+    `Reload account copy`; zero background writes; zero mastery scoring).
+  - Tests: `tests/contracts/learn-account.test.mjs` (4 tests) and 3rd Expo Router
+    test in `apps/mobile/tests/mobile-learn.test.tsx`.
+
+Agent-run Windows checks (18 December 2026):
+- Node contracts: `node --test tests/contracts/evidence-postgres.test.mjs tests/contracts/evidence-workspace.test.mjs tests/contracts/learn-account.test.mjs tests/contracts/learn-mobile.test.mjs tests/contracts/api-client.test.mjs tests/contracts/study-mobile.test.mjs tests/contracts/study-storage.test.mjs tests/contracts/study-api.test.mjs tests/contracts/study-web.test.mjs` → **31/31 passed** (`23.7s`).
+- OpenAPI drift check: `node scripts/generate-api.mjs --check` → `OpenAPI generation is current.`
+- Miniflare API Worker runtime: `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/api-runtime.test.mjs` → **7/7 passed** (`4.16s`).
+- Python evidence pilot & suites: `..\..\.venv\Scripts\python.exe -m pytest --basetemp ../../.cache/pytest-tmp tests/test_evidence_pilot.py tests/test_evidence.py tests/test_evidence_editor.py tests/test_evidence_postgres.py` → **49/49 passed** (`1.37s`); Ruff `check` & `format --check` → **0 errors**.
+- TypeScript (`tsc --noEmit`): `packages/domain-types`, `packages/api-client`, `apps/api`, `apps/web`, `apps/mobile`, and root `tsconfig.json` → **0 errors** across all 6 configs (also fixing the 4 JSDoc errors in `tests/contracts/evidence-postgres.test.mjs`).
+- ESLint (`--max-warnings=0` on new `.mjs` tests) & Prettier → **0 errors**.
+- Mobile Jest Expo (all 8 suites): `node node_modules/jest/bin/jest.js --runInBand --watchman=false --cacheDirectory ../../.cache/jest-mobile-v3 --forceExit` → **8/8 suites, 32/32 tests passed** (`142.88s`).
+
+Open owner-gated steps:
+- Provisioning restricted `polymatik_evidence_reader` LOGIN + dedicated `EVIDENCE_HYPERDRIVE` binding + human-reviewed CC-BY 4.0 OpenStax pilot text for live `M2-03` indexing.
+- Explicit owner SQL approval to apply & verify `db/migrations/0012_account_learn_paths.sql` on Neon child → shared-dev, plus optional preview deploy & human curriculum review before hosted `/learn`.
+
+### 2026-12-18 — M1-05e account Library Continue learning shelf
+
+Owner directs proceeding after the Learn desk/review checkpoint. Inspected the
+clean working tree, README/source of truth, backlog, architecture, accepted
+shared-development0010/0011 receipts, existing Library/session controls,
+account-study adapters, queue contracts, metadata resolver and Worker fixtures.
+Used the frontend-design skill to preserve the current visual language. Plan:
+reuse account Watch later in Library, test explicit reads, revisions, identity,
+cancellation and metadata recovery before implementation, then built Worker
+integration and rendered review. Scope/alternatives/files/risks/rollback: docs76.
+
+Implemented an account-bound shelf/controller, explicit Open/Hide, ordered
+resume links, reorder/removal and recovery. Canonical metadata never rewrites
+stored identities. No optimistic writes or automatic retry after conflict or
+uncertain acknowledgement. Session change clears private rows; late results
+cannot restore disposed state. No note reads, automatic completion, playback
+history, browser persistence, ranking or curriculum change. Shared contracts,
+immutable SQL and lockfiles are unchanged.
+
+Agent-run Windows / Node24.22.1 checks (18 December):
+
+- TDD missing-module failure captured in `.cache/library-queue-red.txt`.
+  Focused controller/actual-component checks initially **8/8**, then added the
+  in-flight Hide/write/reopen check; final study contracts **24/24** via
+  `node --test tests/contracts/study*.test.mjs`,
+  `.cache/library-queue-study-tests.txt`.
+- The initial root `node node_modules/typescript/bin/tsc -p tsconfig.json` and
+  web workspace TypeScript check pass; captured
+  `.cache/library-queue-final-types.txt` and
+  `.cache/library-queue-final-web-types.txt`. Adding the cancellation test exposed
+  TypeScript's retained null narrowing across an awaited method; the assertion
+  now checks the complete reopened snapshot. Final root rerun has no shelf
+  errors, but fails on four typing errors in concurrently added
+  `tests/contracts/evidence-postgres.test.mjs` (untyped `passageRows` default and
+  resulting `never[]`). Captured `.cache/library-queue-close-types.txt`.
+  This separate work is preserved; the whole-repository type gate stays open.
+- Repository ESLint passes (`node node_modules/eslint/bin/eslint.js .
+  --max-warnings 0`), `.cache/library-queue-final-eslint.txt`. Final affected
+  format/diff checks: `.cache/library-queue-close-style.txt`. Markdown is
+  intentionally excluded by the repository's existing `.prettierignore`.
+- Actual web `vite build` passes, `.cache/library-queue-build.txt`.
+  Initial built-worker check failed because the resource-to-Library link was
+  inside a client-only editor; moved it into the visible study section and
+  rebuilt. No assertion was removed or deadline changed. Final
+  `POLYMATIK_RUNTIME=miniflare node --test tests/contracts/web-runtime.test.mjs`
+  passes **21/21**, `.cache/library-queue-runtime.txt`.
+  Shelf integration uses actual adapters/BFF/API and deterministic Neon/storage
+  doubles, proving accepted removal preserves the independent note/tombstone
+  and a mismatched expected account exposes no private rows. This is not live
+  Neon/Google/browser acceptance.
+- `node tests/helpers/library-queue-browser.mjs --build-only` passes actual
+  component bundle/startup preflight, `.cache/library-queue-bundle.txt`.
+  Initial helper accessed `window.fetch` too early for that preflight; moved
+  capture into the browser effect. No shim bypass or rendered claim.
+
+Computer Use attempted `cua.getState()`: native pipe missing and browser access
+host unavailable. No browser surfaces, screenshot or keyboard/responsive/live
+queue walkthrough were available. Synthetic review command is in docs76
+(`http://127.0.0.1:5194/`); actual signed-in development route is `/library`.
+Rendered/live acceptance stays open. No AI/evaluation delta applies. No SQL,
+provider, install, Git write/push or deployment ran for this ticket. Concurrent
+evidence-reader/Python pilot edits appeared during verification and are preserved
+outside this ticket; no completion or deployment claim is made for that work.
+
+Next: rendered Library → video → notes → Library acceptance and existing Learn
+curriculum review, then separately scope durable account path progress.
+
 ### 2026-12-17 — Preview mobile PKCE `social/init` fix & live `interest-pool-v2` activation
 
 - **Mobile PKCE handoff live fix (`apps/web/src/mobile-auth-handoff.ts`):**

@@ -12,6 +12,12 @@ import {
 import { startWranglerWorker } from '../helpers/worker-harness.mjs';
 import { startExpandedCatalog } from '../helpers/expanded-catalog.mjs';
 import { startAccountWebWorker } from '../helpers/account-web-worker.mjs';
+import {
+  AccountQueueShelf,
+  queueLessonHref,
+} from '../../apps/web/src/account-queue-shelf.ts';
+import { accountQueue } from '../../apps/web/src/account-study.ts';
+import { resolveDeviceResources } from '../../apps/web/src/catalog-browser.ts';
 
 let base = new URL(
   process.env.POLYMATIK_WEB_BASE_URL ?? 'http://127.0.0.1:8787',
@@ -198,6 +204,10 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
     ])
       assert.ok(libraryHtml.includes(text), text);
     assert.ok(!libraryHtml.includes('alice@example.test'));
+    assert.ok(
+      !libraryHtml.includes('Open next lesson'),
+      'private queue is not embedded in the anonymous server shell',
+    );
     const accountDetail = await (
       await fetch(`${fixture.origin}/resource/fixture-0?from=account-library`)
     ).text();
@@ -309,7 +319,64 @@ test('configured expanded account BFF uses the real built Worker and mocked Neon
       await fetch(`${fixture.origin}/resource/${studyVideo.id}`)
     ).text();
     assert.ok(videoStudyHtml.includes('Private account study'));
+    assert.ok(videoStudyHtml.includes('Open Watch later in Library'));
     assert.ok(!videoStudyHtml.includes(studyNote.text));
+    /** @type {typeof fetch} */
+    const shelfFetch = (input, init) => {
+      assert.equal(typeof input, 'string');
+      assert.ok(
+        typeof input === 'string' &&
+          input.startsWith('/') &&
+          !input.startsWith('//'),
+      );
+      const headers = new Headers(init?.headers);
+      if (String(input).startsWith('/api/account/')) {
+        headers.set('cookie', '__Secure-neon-auth.session_token=alice');
+        headers.set('origin', fixture.origin);
+      }
+      return fetch(new URL(String(input), fixture.origin), {
+        ...init,
+        headers,
+      });
+    };
+    const services = {
+      queue: (
+        /** @type {import('../../packages/domain-types/src/study.ts').QueueUpdate | undefined} */ update,
+        /** @type {Parameters<typeof accountQueue>[1]} */ options,
+      ) => accountQueue(update, { ...options, fetch: shelfFetch }),
+      resolve: (
+        /** @type {readonly string[]} */ ids,
+        /** @type {AbortSignal | undefined} */ signal,
+      ) => resolveDeviceResources(ids, signal, shelfFetch),
+    };
+    const shelf = new AccountQueueShelf('alice', () => {}, services);
+    const wrongAccount = new AccountQueueShelf('bob', () => {}, services);
+    try {
+      await shelf.load();
+      assert.equal(shelf.snapshot.phase, 'ready');
+      assert.equal(shelf.snapshot.rows[0]?.resource?.id, studyVideo.id);
+      const row = shelf.snapshot.rows[0];
+      assert.ok(row);
+      assert.equal(
+        queueLessonHref(row),
+        `/resource/${studyVideo.id}?from=account-library#resource-video`,
+      );
+      const priorNote = await (await call(studyPath)).json();
+      await shelf.change(studyVideo.id, 'remove');
+      assert.deepEqual(shelf.snapshot.queue?.ids, []);
+      assert.deepEqual(
+        await (await call(studyPath)).json(),
+        priorNote,
+        'queue removal must preserve the independently stored note/tombstone',
+      );
+      await wrongAccount.load();
+      assert.equal(wrongAccount.snapshot.phase, 'blocked');
+      assert.equal(wrongAccount.snapshot.queue, null);
+      assert.deepEqual(wrongAccount.snapshot.rows, []);
+    } finally {
+      shelf.dispose();
+      wrongAccount.dispose();
+    }
     assert.equal(auth.status, 200);
     assert.equal((await auth.json()).user.id, 'alice');
     const me = await call('/api/account/me');

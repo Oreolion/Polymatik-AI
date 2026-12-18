@@ -3568,6 +3568,137 @@ h1,
   padding-top: 24px;
   border-top: 1px solid var(--rule);
 }
+.account-watch-later {
+  margin: 32px 0 48px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--teal);
+  background: var(--surface);
+  scroll-margin-top: 24px;
+}
+.account-watch-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.account-watch-header h2 {
+  font: 400 clamp(1.9rem, 4vw, 2.7rem) / 1.15 var(--serif);
+  margin: 12px 0 16px;
+}
+.account-watch-header p:last-child {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 58ch;
+}
+.account-watch-scope {
+  color: var(--teal);
+  font-size: 0.8rem;
+  padding-block: 8px;
+}
+.account-watch-closed,
+.account-watch-empty {
+  background: var(--wash);
+  padding: 24px;
+  line-height: 1.8;
+}
+.account-watch-closed > button,
+.account-watch-empty > a {
+  margin-top: 20px;
+}
+.account-watch-empty h3 {
+  font: 400 1.5rem / 1.4 var(--serif);
+  margin-bottom: 12px;
+}
+.account-watch-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 24px;
+}
+.account-watch-toolbar > span {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.account-watch-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.account-watch-list > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px;
+  padding-block: 28px;
+  border-top: 1px solid var(--rule);
+}
+.account-watch-position {
+  color: var(--teal);
+  font: 400 1.6rem var(--serif);
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.account-watch-lesson {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-watch-lesson h3 {
+  font: 400 clamp(1.25rem, 2.5vw, 1.6rem) / 1.4 var(--serif);
+  margin: 8px 0;
+}
+.account-watch-attribution,
+.account-watch-lesson > small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+.account-watch-description,
+.account-watch-lesson > p:not([class]) {
+  line-height: 1.75;
+  margin-top: 12px;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.account-watch-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  text-underline-offset: 4px;
+}
+.account-watch-status,
+.account-watch-privacy {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-top: 20px;
+}
+.account-watch-later h2:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .account-watch-list > li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .account-watch-actions {
+    grid-column: 2;
+    justify-content: start;
+  }
+  .account-watch-toolbar > span {
+    flex-basis: 100%;
+  }
+  .account-watch-closed,
+  .account-watch-empty {
+    padding: 20px 16px;
+  }
+}
 .account-study-editor {
   display: grid;
   gap: 16px;

@@ -1,6 +1,7 @@
 'use client';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
+import AccountWatchLater from './account-watch-later';
 
 type Props = {
   deviceIds: readonly string[];
@@ -60,13 +61,16 @@ function LibrarySession({ client, ...props }: Props & { client: AuthClient }) {
       </div>
     );
   return (
-    <AccountLibrary
-      key={data.user.id}
-      accountId={data.user.id}
-      deviceIds={props.deviceIds}
-      storageReady={props.storageReady}
-      disabled={false}
-      expanded={props.expanded}
-    />
+    <div key={data.user.id}>
+      <AccountWatchLater accountId={data.user.id} />
+      <AccountLibrary
+        key={data.user.id}
+        accountId={data.user.id}
+        deviceIds={props.deviceIds}
+        storageReady={props.storageReady}
+        disabled={false}
+        expanded={props.expanded}
+      />
+    </div>
   );
 }

@@ -27,6 +27,14 @@ import type { LibraryRepository } from './library';
 import type { InterestsRepository, InterestsV2Repository } from './interests';
 import type { LibraryV2Repository } from './library-v2';
 import { StudyError, type StudyRepository } from './study.ts';
+import { LearnError, type LearnRepository } from './learn-storage.ts';
+import {
+  learnPathTarget,
+  learnPathBody,
+  isLearnPathSnapshot,
+  type LearnPathSnapshot,
+  type LearnPathUpdate,
+} from '@polymatik/domain-types/learn-account';
 import {
   studyTarget,
   studyBody,
@@ -100,6 +108,7 @@ type Options = {
   library?: LibraryRepository;
   libraryV2?: LibraryV2Repository;
   study?: StudyRepository;
+  learn?: LearnRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
   feedPolicy?: FeedRankingPolicy;
@@ -134,6 +143,8 @@ export function createApi(options: Options = {}) {
       const interestsV2Route = url.pathname === '/v2/interests';
       const study = studyTarget(url.pathname, '/v2/study');
       const studyRoute = study.kind !== 'missing';
+      const learn = learnPathTarget(url.pathname, '/v2/learn');
+      const learnRoute = learn.kind !== 'missing';
       const feedRoute = url.pathname === '/v2/feed';
       const evidenceRoute = url.pathname === '/v2/evidence/search';
       const dismissal = libraryTarget(url.pathname, '/v2/feed/dismissals');
@@ -142,24 +153,26 @@ export function createApi(options: Options = {}) {
         url.pathname === '/v1/interests' || interestsV2Route;
       const privateRoute =
         studyRoute ||
+        learnRoute ||
         libraryRoute ||
         interestsRoute ||
         feedRoute ||
         dismissalRoute ||
         evidenceRoute;
-      const methods = studyRoute
-        ? ['GET', 'PUT']
-        : feedRoute || evidenceRoute
-          ? ['POST']
-          : dismissalRoute
-            ? dismissal.kind === 'list'
-              ? ['GET']
-              : ['PUT', 'DELETE']
-            : interestsRoute
-              ? ['GET', 'PUT', 'DELETE']
-              : library.kind === 'item' || library.kind === 'invalid'
-                ? ['PUT', 'DELETE']
-                : ['GET'];
+      const methods =
+        studyRoute || learnRoute
+          ? ['GET', 'PUT']
+          : feedRoute || evidenceRoute
+            ? ['POST']
+            : dismissalRoute
+              ? dismissal.kind === 'list'
+                ? ['GET']
+                : ['PUT', 'DELETE']
+              : interestsRoute
+                ? ['GET', 'PUT', 'DELETE']
+                : library.kind === 'item' || library.kind === 'invalid'
+                  ? ['PUT', 'DELETE']
+                  : ['GET'];
       const knownRoute =
         ['/v1/health', '/v1/me', '/v1/resources'].includes(url.pathname) ||
         resourceMatch !== null ||
@@ -196,6 +209,7 @@ export function createApi(options: Options = {}) {
           | EvidenceResponse
           | StudySnapshot
           | QueueSnapshot
+          | LearnPathSnapshot
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -300,7 +314,7 @@ export function createApi(options: Options = {}) {
                   ? request.method === 'GET'
                     ? 'interests:read'
                     : 'interests:write'
-                  : !libraryRoute && !studyRoute
+                  : !libraryRoute && !studyRoute && !learnRoute
                     ? 'profile:read'
                     : request.method === 'GET'
                       ? 'library:read'
@@ -381,6 +395,55 @@ export function createApi(options: Options = {}) {
               503,
               'study_unavailable',
               'Account study access could not be completed.',
+              true,
+            );
+          }
+        }
+        if (learnRoute && principal) {
+          if (learn.kind === 'invalid' || url.searchParams.size)
+            return error(
+              422,
+              'validation_error',
+              'Use a supported learning path route without query parameters.',
+            );
+          const parsed =
+            request.method === 'PUT'
+              ? await learnPathBody(request)
+              : { error: await libraryBodyError(request) };
+          if (parsed.error)
+            return error(
+              parsed.error,
+              'validation_error',
+              'Use the supported bounded learning path format.',
+            );
+          if (!options.learn)
+            return error(
+              503,
+              'learn_unavailable',
+              'Account learning path storage is not configured yet.',
+              true,
+            );
+          try {
+            const result = await options.learn.path(
+              principal.userId,
+              learn.id,
+              'value' in parsed ? (parsed.value as LearnPathUpdate) : undefined,
+            );
+            if (!isLearnPathSnapshot(result)) throw new TypeError();
+            return json(result);
+          } catch (failure) {
+            if (failure instanceof LearnError)
+              return error(
+                409,
+                failure.code,
+                failure.code === 'learn_conflict'
+                  ? 'Learning path progress changed. Your draft should be retained; reload the account copy before trying again.'
+                  : 'Account learning records support up to 50 learning paths.',
+              );
+            return error(
+              503,
+              'learn_unavailable',
+              'Account learning path access could not be completed.',
               true,
             );
           }

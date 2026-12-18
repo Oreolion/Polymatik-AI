@@ -44,6 +44,9 @@ export default function AccountStudy({
         Save lesson notes and Watch later to your signed-in account. Browser
         notes stay separate. Nothing is copied when you sign in.
       </p>
+      <a className="detail-save" href="/library#watch-later">
+        Open Watch later in Library →
+      </a>
       <button
         className="detail-save"
         type="button"

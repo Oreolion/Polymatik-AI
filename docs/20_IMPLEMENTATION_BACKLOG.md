@@ -4,6 +4,74 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**18 December — `0012` Neon child & shared-dev rollout, live preview API/Web deploy & mobile Hermes export verified:**
+owner authorizes executing the `0012` rollout, preview deploy, commit, and push.
+Added `scripts/dev-learn-rollout.mjs` and `tests/spikes/dev-learn-rollout.test.mjs`
+(**2/2** unit tests + `--plan` pass, pinned checksum
+`8d11b3c64bdf7ceb3c891a1b14e93b9924e609d61e00b54adad4b7aa8229fb04`), and applied
++ verified `0012_account_learn_paths.sql` on child `br-muddy-bar-zayn69jl`
+(`ep-muddy-brook-za10nkn1`) and shared development `br-noisy-poetry-zaka8dav`
+(`ep-muddy-lab-za9hvwfl`) — both `committed`, `restricted_login_tested`,
+`rls_isolation_tested`, `cas_conflict_tested`, `tombstone_tested`,
+`delete_rejected`, `fixtures_removed: true`, `production_changed: false`.
+Ran `node scripts/cloudflare-preview.mjs` (local `workerd` checkpoint smoke
+passed), deployed `polymatik-api-preview` (`43d99347-41fc-4577-88fc-650928b82efa`)
+and `polymatik-web-preview` (`6b1cad01-6ce2-4e9b-869d-874c90314af1`), verified
+**9/9** live preview smoke checks + **4/4** Learn/Library boundary probes
+(`401 no-store` on unsigned/forged Learn API/BFF, `200` on `/library`), and
+verified iOS (`2.8MB`) & Android (`2.9MB`) mobile Hermes exports. Open gates:
+`polymatik_evidence_reader` LOGIN + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot text
+(`M2-03`), live browser/Expo Go interactive walkthroughs, and human curriculum
+review for hosted `/learn`. Docs24.
+
+**18 December — M2-02 / M2-03 direct PostgreSQL evidence reader & rights-cleared pilot CLI + M3-02d cross-platform durable Account Learn sync complete locally:**
+owner directs proceeding with priorities 2 (`M2-02 / M2-03`) and 4 (`M3-02d`).
+- **`M2-02 / M2-03`:** added privilege-separated, read-only PostgreSQL evidence
+  adapter (`apps/api/src/evidence-postgres.ts`, mounted as fallback in
+  `apps/api/src/worker.ts` when `EVIDENCE_SERVICE_ORIGIN` is unset) strictly
+  requiring a dedicated `EVIDENCE_HYPERDRIVE` binding (`polymatik_evidence_reader`
+  role, never reusing `HYPERDRIVE`), setting `polymatik.evidence_query` under
+  `REPEATABLE READ READ ONLY`, enforcing quotation caps (`<= 5` total, `<= 2`
+  per source, `<= 240` chars/quote, `<= 1000` chars/source), distinguishing
+  `quotation_unavailable` vs `no_evidence` vs `evidence`, and validating via
+  `isEvidenceResponse`. Added file-only Python pilot package builder & verifier
+  (`services/agent/src/polymatik_agent/evidence_pilot.py` + `test_evidence_pilot.py`),
+  compatible with `evidence_cli` and `EvidenceEditor` (fails closed on pending
+  rights or checksum tamper; zero DB writes).
+- **`M3-02d`:** added shared `@polymatik/domain-types/learn-account` contract
+  (`packages/domain-types/src/learn-account.ts`), local-only additive migration
+  `db/migrations/0012_account_learn_paths.sql` (forced RLS `own_learning_path_records`,
+  50-path cap, 32 KiB JSONB cap, tombstone NULL record, limited `SELECT, INSERT, UPDATE`
+  grant to `polymatik_app`, preserving `0001`–`0011`), API storage & routes
+  (`apps/api/src/learn-storage.ts`, `GET/PUT /v2/learn/paths/{id}` in `index.ts`/
+  `worker.ts`), `@polymatik/api-client` (`learnPath`), Web BFF
+  (`apps/web/src/learn-api.ts`, `learn-server.ts`,
+  `apps/web/app/api/account/v2/learn/paths/[id]/route.ts`), and explicit signed-in
+  mobile **Account sync** (`apps/mobile/src/learn-account.ts`,
+  `discovery-session.tsx`, `learn-workspace.tsx`) with `409 learn_conflict` draft
+  preservation and on-demand reload (zero background sync, zero mastery scoring,
+  zero edits to concurrent web Watch-later shelf files).
+- **Verification (18 Dec 2026):** Node contracts **31/31** (`evidence-postgres`
+  3/3, `learn-account` 4/4, `evidence-workspace` 5/5, `learn-mobile` 2/2,
+  `api-client` 8/8, `study*` 9/9), OpenAPI `--check` current, Miniflare API
+  runtime **7/7**, Python `pytest` **49/49** + Ruff check/format clean, all 6
+  `tsc --noEmit` projects (`domain-types`, `api-client`, `api`, `web`, `mobile`,
+  root `tsconfig.json` — also resolving the 4 `evidence-postgres.test.mjs` JSDoc
+  errors), ESLint `--max-warnings=0`, Prettier, and full 8-suite mobile Jest
+  Expo **32/32** pass. Open owner-gated steps: provisioning restricted
+  `polymatik_evidence_reader` LOGIN + `EVIDENCE_HYPERDRIVE` + human-approved
+  CC-BY 4.0 pilot text for `M2-03`; applying `0012_account_learn_paths.sql` on
+  Neon child → shared-dev and human curriculum review for hosted `/learn`. Docs24.
+
+**18 December — M1-05e account Library Continue learning shelf local:** reuses
+the existing account Watch later contract with explicit opening, canonical video
+links, accepted-revision reorder/removal, outage/missing distinctions and
+conflict/uncertain-write recovery. Identity changes clear private state. Notes,
+bookmarks, browser queue and curriculum progress remain independent. No SQL,
+provider, install or deployment. Checks and acceptance limits: docs24/76.
+Next: rendered Library → video → notes → Library walkthrough and the existing
+Learn curriculum review before separately scoping account path progress.
+
 **17 December — Preview deployment, Hermes export & shared-dev `0010`/`0011` Neon rollout verified:**
 owner authorizes executing preview deployment, mobile Hermes export, and
 Neon `0010`/`0011` rollout. Deployed `polymatik-api-preview`

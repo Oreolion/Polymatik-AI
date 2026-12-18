@@ -228,4 +228,112 @@ describe('mobile state-of-the-art Learn & Study workspace (M3-02m)', () => {
       expect(queueIds).toEqual(['p-relativity', 'm-calculus']),
     );
   });
+
+  it('syncs signed-in Learn progress explicitly, preserves local draft on 409 conflict, and reloads the account copy on demand', async () => {
+    process.env.EXPO_PUBLIC_API_ORIGIN = 'https://api.test';
+    process.env.EXPO_PUBLIC_AUTH_ORIGIN = 'https://web.test';
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
+      'verified_mobile_token_123',
+    );
+    (SecureStore.deleteItemAsync as jest.Mock).mockResolvedValue(undefined);
+
+    const serverRecord = {
+      version: 'draft-1',
+      current: 'functions',
+      steps: {
+        functions: { status: 'completed', practice: 'correct' },
+        'average-change': { status: 'planned', practice: 'not-tried' },
+        'limiting-rate': { status: 'planned', practice: 'not-tried' },
+        accumulation: { status: 'planned', practice: 'not-tried' },
+        motion: { status: 'planned', practice: 'not-tried' },
+      },
+      notebook: {
+        functions: {
+          reflection: 'Synced from web desk.',
+          confidence: 'comfortable',
+          revisit: false,
+        },
+        'average-change': {
+          reflection: '',
+          confidence: 'unset',
+          revisit: false,
+        },
+        'limiting-rate': {
+          reflection: '',
+          confidence: 'unset',
+          revisit: false,
+        },
+        accumulation: { reflection: '', confidence: 'unset', revisit: false },
+        motion: { reflection: '', confidence: 'unset', revisit: false },
+      },
+    };
+    let conflictOnPut = true;
+
+    globalThis.fetch = jest.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url = new URL(
+          typeof input === 'string' ? input : input.toString(),
+        );
+        const method = init?.method ?? 'GET';
+        if (url.pathname === '/v1/me') {
+          return jsonResponse({ user_id: 'user-mobile-1' });
+        }
+        if (url.pathname === '/v2/interests') {
+          return jsonResponse({ status: 'selected', subjects: ['Physics'] });
+        }
+        if (url.pathname === '/v2/library') {
+          return jsonResponse({ items: [], next_cursor: null });
+        }
+        if (url.pathname === '/v2/study/queue') {
+          return jsonResponse({ revision: null, ids: [] });
+        }
+        if (url.pathname === '/v2/learn/paths/functions-to-motion') {
+          if (method === 'PUT' && conflictOnPut) {
+            conflictOnPut = false;
+            return jsonResponse(
+              {
+                error: {
+                  code: 'learn_conflict',
+                  message: 'Learning path progress changed.',
+                  request_id: REV_1,
+                  retryable: false,
+                },
+              },
+              409,
+            );
+          }
+          return jsonResponse({ revision: REV_2, record: serverRecord });
+        }
+        return jsonResponse({ items: [], next_cursor: null });
+      },
+    ) as typeof fetch;
+
+    await renderRouter('./src/app', { initialUrl: '/learn' });
+    const learn = within(await screen.findByTestId('page-learn'));
+
+    // Author a local draft note before syncing.
+    await fireEvent.changeText(
+      learn.getByLabelText('Lesson reflection notes'),
+      'Local mobile draft note.',
+    );
+
+    // Switch to Notes & Review and explicitly save -> server returns 409 learn_conflict.
+    await fireEvent.press(learn.getByRole('tab', { name: 'Notes & Review' }));
+    await fireEvent.press(
+      await learn.findByRole('button', { name: 'Save path to account' }),
+    );
+
+    expect(
+      await learn.findByText(/Your account copy changed elsewhere/i),
+    ).toBeVisible();
+    // Local draft must remain preserved on conflict!
+    expect(learn.getByText('Local mobile draft note.')).toBeVisible();
+
+    // User explicitly clicks Reload account copy -> server state replaces local draft.
+    await fireEvent.press(
+      learn.getByRole('button', { name: 'Reload account path copy' }),
+    );
+    expect(await learn.findByText('Synced from web desk.')).toBeVisible();
+    expect(learn.getByText('1 of 5 lessons completed')).toBeVisible();
+  });
 });

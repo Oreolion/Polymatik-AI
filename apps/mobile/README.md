@@ -4,6 +4,15 @@ Expo Router and React Native presentation for Polymatik AI. M0-03 prepares the
 canonical Discover / Search / Library / Learn / Profile native tabs, a separate
 sign-in placeholder, unknown-route recovery and shared light/dark tokens.
 
+**M3-02d:** Signed-in **Learn** (`Notes & Review` tab) now includes an explicit
+**Account sync** panel backed by `GET/PUT /v2/learn/paths/{id}` via
+`@polymatik/api-client`, `@polymatik/domain-types/learn-account`, and
+`apps/mobile/src/learn-account.ts`. Signed-in users can explicitly **Save to
+account**, **Load from account**, or **Clear account record** (tombstone) with
+optimistic-revision `409 learn_conflict` draft preservation and on-demand
+**Reload account copy** recovery. Zero silent background sync; progress never
+scores mastery; signed-out sessions remain strictly local.
+
 **M3-02m:** The **Learn** tab (`/(tabs)/learn`) now provides a focused mobile
 Learn & Study workspace modeled on Udemy and DeepLearning.AI mobile patterns:
 top course progress bar (`X of 5 lessons completed`), smart **Continue /

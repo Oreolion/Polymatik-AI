@@ -70,8 +70,15 @@ and per-lesson download/removal. The owner verified migration0010 on the isolate
 child, including real restricted logins, concurrent writers, fixture removal and
 source/private preservation. The matching retry skipped migration DDL. See the
 [accepted child receipt](docs/68_ACCOUNT_STUDY_CHILD_ROLLOUT.md).
-Shared-development account study remains unavailable until a separately reviewed
-rollout. Browser notes remain independent.
+Shared-development migration0010 has since been applied and verified, including
+restricted-login isolation, concurrent writers and fixture cleanup (docs24).
+Browser notes remain independent.
+
+The local [Continue learning shelf](docs/76_LIBRARY_CONTINUE_LEARNING.md) brings
+account Watch later into **Library**: explicitly open your ordered queue, resume
+a video with its notes, reorder lessons or remove a queue entry. Conflicts require
+a fresh read; removing a queue entry preserves notes. Visual/live walkthrough
+acceptance remains open; this addition has not been deployed.
 For the earlier catalog expansion, the owner verified the isolated
 rollback-only rehearsal and subsequent permanent child rollout, including the
 restricted login and private preservation on both targets. Rendered and hosted

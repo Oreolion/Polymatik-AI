@@ -2,6 +2,16 @@
 
 ## Architecture style
 
+**18 December — account Library resume shelf:** the existing account study queue
+is read only after an explicit Open action, using the fixed expected account and
+existing BFF/API session checks. The client resolves public metadata separately
+with bounded concurrency; it never loads lesson notes or playback history.
+Reorder/removal uses accepted revisions; conflicts and uncertain writes require
+an explicit refresh. Account changes/unmount invalidate late responses and clear
+private state. No schema, provider, progress authority or ranking signal is
+introduced. Shared-development0010 was already verified; this ticket runs no SQL.
+Built-worker evidence and rendered/live limitations: docs76/24.
+
 **17 December — local learning desk:** path content and progress contracts remain
 unchanged. The web-only notebook binds the exact draft path/version, bounds five
 plain-text reflection records, and uses a separate opt-in browser key with stale

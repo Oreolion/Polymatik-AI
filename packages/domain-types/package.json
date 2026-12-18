@@ -20,6 +20,7 @@
     "./account-v2": "./src/account-v2.ts",
     "./feed": "./src/feed.ts",
     "./evidence": "./src/evidence.ts",
-    "./study": "./src/study.ts"
+    "./study": "./src/study.ts",
+    "./learn-account": "./src/learn-account.ts"
   }
 }

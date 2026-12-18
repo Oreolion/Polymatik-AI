@@ -15,6 +15,7 @@ import type {
 } from '@polymatik/domain-types/account-v2';
 import type { EvidenceInput } from '@polymatik/domain-types/evidence';
 import type { FeedRequest } from '@polymatik/domain-types/feed';
+import type { LearnPathUpdate } from '@polymatik/domain-types/learn-account';
 import type { NoteUpdate, QueueUpdate } from '@polymatik/domain-types/study';
 import type { ThemePreference } from '@polymatik/ui-tokens';
 import {
@@ -69,6 +70,11 @@ import {
   type MobileStudyNoteResult,
   type MobileStudyQueueResult,
 } from '../study';
+import {
+  loadMobileLearnPath,
+  saveMobileLearnPath,
+  type MobileLearnPathResult,
+} from '../learn-account';
 
 const MAX_REMEMBERED_RESOURCES = 256;
 
@@ -129,6 +135,15 @@ export type MobileAccountSession = {
     update: QueueUpdate,
     signal?: AbortSignal,
   ) => Promise<MobileStudyQueueResult>;
+  loadLearnPath: (
+    pathId: string,
+    signal?: AbortSignal,
+  ) => Promise<MobileLearnPathResult>;
+  saveLearnPath: (
+    pathId: string,
+    update: LearnPathUpdate,
+    signal?: AbortSignal,
+  ) => Promise<MobileLearnPathResult>;
 };
 
 export type MobileLearnSession = {
@@ -137,6 +152,10 @@ export type MobileLearnSession = {
   setActiveLesson: (id: string) => void;
   updateStep: (id: string, patch: Partial<MobileStepProgress>) => void;
   editReflection: (id: string, patch: Partial<MobileLessonReflection>) => void;
+  replaceState: (
+    progress: MobilePathProgress,
+    notebook: MobileLearningNotebook,
+  ) => void;
   resetProgress: () => void;
   clearNotebook: () => void;
 };
@@ -664,6 +683,48 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
     [apiConfig, handleSessionExpired],
   );
 
+  const loadLearnPath = useCallback(
+    async (
+      pathId: string,
+      signal?: AbortSignal,
+    ): Promise<MobileLearnPathResult> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await loadMobileLearnPath(
+        apiConfig,
+        tokenRef.current,
+        pathId,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const saveLearnPath = useCallback(
+    async (
+      pathId: string,
+      update: LearnPathUpdate,
+      signal?: AbortSignal,
+    ): Promise<MobileLearnPathResult> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await saveMobileLearnPath(
+        apiConfig,
+        tokenRef.current,
+        pathId,
+        update,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
   const toggleSave = useCallback((id: string, resource?: MobileResource) => {
     if (resource && isMobileResource(resource)) {
       setKnownResources((current) => ({ ...current, [resource.id]: resource }));
@@ -727,6 +788,8 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       saveStudyNote,
       loadStudyQueue,
       saveStudyQueue,
+      loadLearnPath,
+      saveLearnPath,
     }),
     [
       signedIn,
@@ -746,6 +809,8 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       saveStudyNote,
       loadStudyQueue,
       saveStudyQueue,
+      loadLearnPath,
+      saveLearnPath,
     ],
   );
 
@@ -769,6 +834,14 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
     [],
   );
 
+  const replaceLearnState = useCallback(
+    (progress: MobilePathProgress, notebook: MobileLearningNotebook) => {
+      setLearnProgress(progress);
+      setLearnNotebook(notebook);
+    },
+    [],
+  );
+
   const resetLearnProgress = useCallback(() => {
     setLearnProgress(createEmptyProgress());
   }, []);
@@ -784,6 +857,7 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       setActiveLesson,
       updateStep: updateLearnStep,
       editReflection: editLearnReflection,
+      replaceState: replaceLearnState,
       resetProgress: resetLearnProgress,
       clearNotebook: clearLearnNotebook,
     }),
@@ -793,6 +867,7 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       setActiveLesson,
       updateLearnStep,
       editLearnReflection,
+      replaceLearnState,
       resetLearnProgress,
       clearLearnNotebook,
     ],

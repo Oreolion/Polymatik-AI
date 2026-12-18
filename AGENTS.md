@@ -52,7 +52,59 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 17 December 2026
+## Current checkpoint — 18 December 2026
+- **`0012` Neon child & shared-dev rollout + preview API/Web deploy + Hermes export verified:**
+  owner authorizes executing the next action list, commit, and push. Added
+  `scripts/dev-learn-rollout.mjs` + `tests/spikes/dev-learn-rollout.test.mjs`
+  (`2/2` unit tests + `--plan` pass, pinned `0012` checksum
+  `8d11b3c64bdf7ceb3c891a1b14e93b9924e609d61e00b54adad4b7aa8229fb04`), then
+  applied and verified `0012_account_learn_paths.sql` on child
+  `br-muddy-bar-zayn69jl` (`ep-muddy-brook-za10nkn1`) and shared development
+  `br-noisy-poetry-zaka8dav` (`ep-muddy-lab-za9hvwfl`) — both `committed`,
+  `migrations_applied: ["0012"]`, `restricted_login_tested`,
+  `rls_isolation_tested`, `cas_conflict_tested`, `tombstone_tested`,
+  `delete_rejected`, `fixtures_removed: true`, `production_changed: false`.
+  Packaged (`scripts/cloudflare-preview.mjs` passed including local `workerd`
+  checkpoint smoke) and deployed `polymatik-api-preview`
+  (`43d99347-41fc-4577-88fc-650928b82efa`, `FEED_RANKING_POLICY=interest-pool-v2`,
+  `10 ms` startup) and `polymatik-web-preview`
+  (`6b1cad01-6ce2-4e9b-869d-874c90314af1`, `26 ms` startup). Live smoke passed
+  **9/9** (`scripts/smoke-cloudflare-preview.mjs`) plus **4/4** Learn/Library
+  boundary probes (`api-learn-unsigned` `401 no-store`, `api-learn-forged`
+  `401 no-store`, `web-learn-bff-unsigned` `401 no-store`, `web-library-page`
+  `200`). Mobile Hermes export passed (`ios` `2.8MB`, `android` `2.9MB`). Open
+  owner gates: `polymatik_evidence_reader` LOGIN + `EVIDENCE_HYPERDRIVE` +
+  CC-BY 4.0 pilot text (`M2-03`), live Expo Go/browser walkthroughs, and human
+  curriculum review before hosted `/learn`. Docs24.
+- **M2-02 / M2-03 direct PostgreSQL evidence reader & pilot CLI + M3-02d cross-platform durable Account Learn sync complete locally:**
+  owner selects items 2 and 4. Added privilege-separated `apps/api/src/evidence-postgres.ts`
+  (strictly requires dedicated `EVIDENCE_HYPERDRIVE` for `polymatik_evidence_reader`,
+  never reuses `HYPERDRIVE`; `REPEATABLE READ READ ONLY` + `polymatik.evidence_query`
+  policy + per-source quotation caps; mounted as fallback in `worker.ts`) and
+  file-only `services/agent/src/polymatik_agent/evidence_pilot.py` (`--plan` CLI,
+  fail-closed rights/checksum verification). Added `@polymatik/domain-types/learn-account`,
+  local-only additive `db/migrations/0012_account_learn_paths.sql` (forced RLS,
+  50-path cap, 32 KiB JSONB, tombstone NULL, limited `polymatik_app` grant,
+  preserving `0001`–`0011`), `apps/api/src/learn-storage.ts`, `GET/PUT /v2/learn/paths/{id}`,
+  `@polymatik/api-client` (`learnPath`), Web BFF (`/api/account/v2/learn/paths/[id]`),
+  and explicit signed-in mobile **Account sync** in `LearnWorkspace` (draft-preserving
+  `409 learn_conflict` reload, zero background sync, zero mastery claims; all
+  concurrent web Watch-later shelf edits preserved). Contracts 31/31, OpenAPI
+  check, Miniflare API runtime 7/7, Python pytest 49/49 + Ruff, all 6 `tsc`
+  configs (including root `tsconfig.json`), ESLint, Prettier, and mobile Jest
+  Expo 32/32 (8/8 suites) pass. Open owner gates: `polymatik_evidence_reader`
+  LOGIN + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot text (`M2-03`); `0012` Neon
+  child → shared-dev apply, preview deploy, and human curriculum review. Docs24.
+- **M1-05e account Library Continue learning shelf local:** explicit account
+  queue opening, canonical lesson resume, revisioned reorder/removal, distinct
+  metadata outage/missing states and mandatory refresh after conflict or an
+  uncertain write. Late responses and account switches cannot restore stale
+  private rows; notes and browser queues remain separate. Existing shared-dev
+  0010/0011 acceptance preserved; no SQL, install, Git write or deployment.
+  Verification and remaining rendered/live acceptance: docs24/76. Computer Use
+  native pipe/browser access host unavailable; no interactive success claim.
+  Study24/24, built-web21/21, web types/build, ESLint and format pass. Final root
+  types blocked by four concurrent evidence-postgres test errors; no shelf errors.
 - **Preview deployment, Hermes export, `social/init` PKCE fix, `interest-pool-v2` preview activation & shared-dev `0010`/`0011` Neon rollout verified:**
   deployed `polymatik-api-preview` (`d4680621-2cd7-4d59-a3f9-fef605d02a4d`,
   `FEED_RANKING_POLICY=interest-pool-v2`) and `polymatik-web-preview`

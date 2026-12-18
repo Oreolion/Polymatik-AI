@@ -21,11 +21,13 @@ import {
   computeCompletionSummary,
   computeLearningReview,
   computeNextLesson,
+  createEmptyLearnState,
   mobileStarterPath,
   rateWindowSample,
   type MobileConfidence,
   type MobileLessonStatus,
 } from '../learn';
+import { mergeLearnPathRecord, toLearnPathRecord } from '../learn-account';
 import { MAX_WATCH_QUEUE_SIZE, moveQueueId } from '../study';
 import { DiscoveryIcon } from './discovery-icon';
 import { useDiscoverySession } from './discovery-session';
@@ -71,6 +73,7 @@ export function LearnWorkspace() {
     setActiveLesson,
     updateStep,
     editReflection,
+    replaceState,
     resetProgress,
     clearNotebook,
   } = session.learn;
@@ -101,6 +104,26 @@ export function LearnWorkspace() {
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueFeedback, setQueueFeedback] = useState<string | null>(null);
   const [queueReloadTick, setQueueReloadTick] = useState(0);
+
+  // Explicit signed-in Account Learn sync state (zero background writes).
+  const loadLearnPath = session.account.loadLearnPath;
+  const saveLearnPath = session.account.saveLearnPath;
+  const [learnRevision, setLearnRevision] = useState<string | null>(null);
+  const [hasAccountRecord, setHasAccountRecord] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState<{
+    tone: 'neutral' | 'error' | 'conflict';
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setLearnRevision(null);
+      setHasAccountRecord(false);
+      setSyncBusy(false);
+      setSyncFeedback(null);
+    }
+  }, [signedIn]);
 
   useEffect(() => {
     if (!signedIn) {
@@ -158,6 +181,122 @@ export function LearnWorkspace() {
   function openLesson(id: string) {
     setActiveLesson(id);
     setTab('lesson');
+  }
+
+  async function handleLoadAccountPath() {
+    if (!signedIn || syncBusy) return;
+    setSyncBusy(true);
+    setSyncFeedback(null);
+    const result = await loadLearnPath(mobileStarterPath.id);
+    setSyncBusy(false);
+    if (result.status === 'ready') {
+      setLearnRevision(result.snapshot.revision);
+      if (result.snapshot.record) {
+        const merged = mergeLearnPathRecord(
+          createEmptyLearnState(),
+          result.snapshot.record,
+        );
+        replaceState(merged.progress, merged.notebook);
+        setHasAccountRecord(true);
+        setSyncFeedback({
+          tone: 'neutral',
+          message: 'Loaded your saved learning path from your account.',
+        });
+        AccessibilityInfo.announceForAccessibility(
+          'Loaded saved learning path from your account.',
+        );
+      } else {
+        setHasAccountRecord(false);
+        setSyncFeedback({
+          tone: 'neutral',
+          message:
+            'No saved learning path record is stored on your account yet.',
+        });
+      }
+    } else if (
+      result.status !== 'aborted' &&
+      result.status !== 'unauthenticated'
+    ) {
+      setSyncFeedback({
+        tone: 'error',
+        message: 'Could not load your account learning path right now.',
+      });
+    }
+  }
+
+  async function handleSaveAccountPath() {
+    if (!signedIn || syncBusy) return;
+    setSyncBusy(true);
+    setSyncFeedback(null);
+    const result = await saveLearnPath(mobileStarterPath.id, {
+      expected_revision: learnRevision,
+      record: toLearnPathRecord({ progress, notebook }),
+    });
+    setSyncBusy(false);
+    if (result.status === 'ready') {
+      setLearnRevision(result.snapshot.revision);
+      setHasAccountRecord(result.snapshot.record !== null);
+      setSyncFeedback({
+        tone: 'neutral',
+        message: 'Saved path progress and reflections to your account.',
+      });
+      AccessibilityInfo.announceForAccessibility(
+        'Saved learning path to your account.',
+      );
+    } else if (result.status === 'conflict') {
+      setSyncFeedback({
+        tone: 'conflict',
+        message:
+          'Your account copy changed elsewhere. Your local edits are kept; reload the account copy before saving again.',
+      });
+    } else if (result.status === 'limit') {
+      setSyncFeedback({
+        tone: 'error',
+        message: 'Account learning records support up to 50 learning paths.',
+      });
+    } else if (
+      result.status !== 'aborted' &&
+      result.status !== 'unauthenticated'
+    ) {
+      setSyncFeedback({
+        tone: 'error',
+        message: 'Could not save your learning path right now.',
+      });
+    }
+  }
+
+  async function handleClearAccountPath() {
+    if (!signedIn || syncBusy || !hasAccountRecord) return;
+    setSyncBusy(true);
+    setSyncFeedback(null);
+    const result = await saveLearnPath(mobileStarterPath.id, {
+      expected_revision: learnRevision,
+      record: null,
+    });
+    setSyncBusy(false);
+    if (result.status === 'ready') {
+      setLearnRevision(result.snapshot.revision);
+      setHasAccountRecord(false);
+      setSyncFeedback({
+        tone: 'neutral',
+        message:
+          'Cleared the saved path record from your account. Local session progress stays here until reset.',
+      });
+    } else if (result.status === 'conflict') {
+      setSyncFeedback({
+        tone: 'conflict',
+        message:
+          'Your account copy changed elsewhere. Reload the account copy before clearing.',
+      });
+    } else if (
+      result.status !== 'aborted' &&
+      result.status !== 'unauthenticated'
+    ) {
+      setSyncFeedback({
+        tone: 'error',
+        message: 'Could not clear the saved account learning path right now.',
+      });
+    }
   }
 
   function handleCheckPractice() {
@@ -1245,6 +1384,133 @@ export function LearnWorkspace() {
         {/* TAB 3: NOTES & REVIEW */}
         {tab === 'review' && (
           <View style={styles.tabContent}>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.controlBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                Account sync
+              </Text>
+              {!signedIn ? (
+                <Text style={[styles.metadata, { color: colors.muted }]}>
+                  Sign in on Profile to explicitly save or load your learning
+                  path progress and reflections across devices. Progress stays
+                  session-only while signed out.
+                </Text>
+              ) : (
+                <>
+                  <Text style={[styles.metadata, { color: colors.muted }]}>
+                    Explicitly save or reload this learning path on your
+                    account. Nothing syncs in the background, and progress never
+                    scores mastery.
+                  </Text>
+                  <View style={styles.chipRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Save path to account"
+                      disabled={syncBusy}
+                      onPress={() => void handleSaveAccountPath()}
+                      style={[
+                        styles.secondaryButton,
+                        {
+                          borderColor: colors.accent,
+                          backgroundColor: colors.accent,
+                          opacity: syncBusy ? 0.6 : 1,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.buttonLabel, { color: colors.onAccent }]}
+                      >
+                        {syncBusy ? 'Working…' : 'Save to account'}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Load path from account"
+                      disabled={syncBusy}
+                      onPress={() => void handleLoadAccountPath()}
+                      style={[
+                        styles.secondaryButton,
+                        {
+                          borderColor: colors.controlBorder,
+                          backgroundColor: colors.canvas,
+                          opacity: syncBusy ? 0.6 : 1,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.buttonLabel, { color: colors.ink }]}>
+                        Load from account
+                      </Text>
+                    </Pressable>
+                    {hasAccountRecord && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Clear account path record"
+                        disabled={syncBusy}
+                        onPress={() => void handleClearAccountPath()}
+                        style={[
+                          styles.secondaryButton,
+                          {
+                            borderColor: colors.error,
+                            backgroundColor: colors.canvas,
+                            opacity: syncBusy ? 0.6 : 1,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[styles.buttonLabel, { color: colors.error }]}
+                        >
+                          Clear account record
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  {syncFeedback && (
+                    <Text
+                      style={[
+                        styles.metadata,
+                        {
+                          color:
+                            syncFeedback.tone === 'neutral'
+                              ? colors.teal
+                              : colors.error,
+                        },
+                      ]}
+                    >
+                      {syncFeedback.message}
+                    </Text>
+                  )}
+                  {syncFeedback?.tone === 'conflict' && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Reload account path copy"
+                      disabled={syncBusy}
+                      onPress={() => void handleLoadAccountPath()}
+                      style={[
+                        styles.secondaryButton,
+                        {
+                          borderColor: colors.accent,
+                          backgroundColor: colors.surface,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.buttonLabel, { color: colors.accent }]}
+                      >
+                        Reload account copy
+                      </Text>
+                    </Pressable>
+                  )}
+                </>
+              )}
+            </View>
+
             <View
               style={[
                 styles.card,
