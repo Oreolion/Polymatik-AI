@@ -57,11 +57,13 @@ function networkReason(error) {
  * @param {typeof fetch} [transport]
  * @param {(diagnostic: PreviewSmokeDiagnostic) => void} [report]
  * @param {'v1'|'v2'} [catalogVersion]
+ * @param {boolean} [learnPreview]
  */
 export async function smokePreview(
   transport = fetch,
   report = () => {},
   catalogVersion = 'v1',
+  learnPreview = false,
 ) {
   if (!['v1', 'v2'].includes(catalogVersion))
     throw new PreviewSmokeError('Unknown catalog mode.');
@@ -194,7 +196,22 @@ export async function smokePreview(
   );
   await check('api-unsigned', `${api}/v1/me`, 401, 8192);
   await check('web-unsigned', `${web}/api/account/me`, 401, 8192);
-  await check('web-learn-closed', `${web}/learn`, 404, 524288);
+  if (learnPreview) {
+    await check(
+      'web-learn-preview',
+      `${web}/learn`,
+      200,
+      524288,
+      (body) =>
+        body.includes('From a rule to a moving world') &&
+        body.includes('human curriculum review pending') &&
+        body.includes('Open account sync') &&
+        /name="robots"[^>]*content="[^"]*noindex/.test(body) &&
+        !body.includes('<iframe'),
+    );
+  } else {
+    await check('web-learn-closed', `${web}/learn`, 404, 524288);
+  }
   if (catalogVersion === 'v2') {
     /** @type {{id:string,title:string} | undefined} */
     let video;
@@ -242,9 +259,11 @@ if (
     'utf8',
   )
     .then((raw) => {
-      const version = JSON.parse(raw).vars?.PRODUCT_CATALOG_VERSION;
+      const vars = JSON.parse(raw).vars ?? {};
+      const version = vars.PRODUCT_CATALOG_VERSION;
       if (version !== undefined && version !== 'v2')
         throw new PreviewSmokeError('Unknown catalog mode.');
+      const learnPreview = vars.LEARNING_PATH_PREVIEW === 'draft-v1';
       return smokePreview(
         fetch,
         (diagnostic) =>
@@ -252,12 +271,13 @@ if (
             JSON.stringify({ event: 'preview_smoke', ...diagnostic }),
           ),
         version ?? 'v1',
+        learnPreview,
       );
     })
     .then(
       () =>
         console.log(
-          'Preview catalog/detail, format/video workspace, unsigned-account and closed-Learn checks passed. Interactive playback and Google sign-in still need browser checks.',
+          'Preview catalog/detail, format/video workspace, unsigned-account and Learn preview checks passed. Interactive playback and Google sign-in still need browser checks.',
         ),
       (error) => {
         console.error(

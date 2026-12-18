@@ -16,6 +16,7 @@ const authBase =
 export function validatePreviewConfig(target, config) {
   const version = config.vars?.PRODUCT_CATALOG_VERSION;
   const feedPolicy = config.vars?.FEED_RANKING_POLICY;
+  const learnPreview = config.vars?.LEARNING_PATH_PREVIEW;
   const expected = {
     AUTH_PUBLIC_ORIGIN: webOrigin,
     NEON_AUTH_BASE_URL: authBase,
@@ -31,12 +32,17 @@ export function validatePreviewConfig(target, config) {
           PRODUCT_API_ORIGIN:
             'https://polymatik-api-preview.remyoreo11.workers.dev',
           ...(version === 'v2' ? { PRODUCT_CATALOG_VERSION: 'v2' } : {}),
+          ...(learnPreview === 'draft-v1'
+            ? { LEARNING_PATH_PREVIEW: 'draft-v1' }
+            : {}),
         }),
   };
   const vars = config.vars ?? {};
   if (
     !['api', 'web'].includes(target) ||
     (version !== undefined && (target !== 'web' || version !== 'v2')) ||
+    (learnPreview !== undefined &&
+      (target !== 'web' || learnPreview !== 'draft-v1')) ||
     (feedPolicy !== undefined &&
       (target !== 'api' ||
         !['subjects-v1', 'interest-pool-v2'].includes(String(feedPolicy)))) ||

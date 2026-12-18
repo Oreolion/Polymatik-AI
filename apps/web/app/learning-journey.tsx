@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { LearningDesk, LearningReflection } from './learning-desk';
+import AccountLearn from './account-learn';
 import { useLearningNotebook } from './use-learning-notebook';
 import LearningReview from './learning-review';
 import {
@@ -286,6 +287,16 @@ export default function LearningJourney({
         onReview={(mode) =>
           setReview(createLearningReview(progress, notebook.value, mode))
         }
+      />
+      <AccountLearn
+        progress={progress}
+        notebook={notebook.value}
+        onApply={(nextProgress, nextNotebook) => {
+          setProgress(nextProgress);
+          notebook.replace(nextNotebook);
+          setDirty(true);
+          setNotice('Loaded path progress into this tab.');
+        }}
       />
       <section
         className="learning-progress"

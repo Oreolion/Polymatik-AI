@@ -16,7 +16,7 @@ test('isolated deployment artifact passes checkpoint smoke with real workerd, bo
     await readFile(new URL('wrangler.json', artifactDir), 'utf8'),
   );
   validatePreviewConfig('web', config);
-  assert.equal(config.vars.LEARNING_PATH_PREVIEW, undefined);
+  assert.equal(config.vars.LEARNING_PATH_PREVIEW, 'draft-v1');
   const localVars = await stat(new URL('.dev.vars', artifactDir)).catch(
     (error) => {
       if (error.code === 'ENOENT') return null;
@@ -45,7 +45,10 @@ test('isolated deployment artifact passes checkpoint smoke with real workerd, bo
   try {
     web = await startWebWorker(
       api.origin,
-      { PRODUCT_API_ORIGIN: config.vars.PRODUCT_API_ORIGIN },
+      {
+        PRODUCT_API_ORIGIN: config.vars.PRODUCT_API_ORIGIN,
+        LEARNING_PATH_PREVIEW: config.vars.LEARNING_PATH_PREVIEW,
+      },
       {
         artifactDir,
         serviceBindings: {
@@ -85,6 +88,7 @@ test('isolated deployment artifact passes checkpoint smoke with real workerd, bo
       },
       (event) => diagnostics.push(event),
       'v2',
+      true,
     );
     assert.equal(diagnostics.length, 9);
     assert.ok(diagnostics.every((event) => event.outcome === 'passed'));

@@ -1,5 +1,52 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-18 — Web `/learn` Preview Activation (`draft-v1`) & Web Account Learn Sync (`M3-02d` Web UI)
+
+Owner approves Option 2: enable `/learn` on `polymatik-web-preview` and connect
+the web Learn workspace to `/api/account/v2/learn/paths/[id]` so signed-in web
+and mobile share the exact same durable `functions-to-motion` progress and
+reflections.
+
+Implemented:
+- `apps/web/src/account-learn.ts`: same-origin browser BFF client
+  (`accountLearnPath`, `AccountLearnError`, bounded `49152`-byte read,
+  `x-polymatik-account` header, `isLearnPathResult` validation) plus pure
+  `toLearnPathRecord` / `mergeLearnPathRecord` converters across all 5 shared
+  step IDs (`functions`, `average-change`, `smaller-windows`, `accumulation`,
+  `motion`).
+- `apps/web/app/account-learn.tsx`, `apps/web/app/use-learning-notebook.ts`,
+  `apps/web/app/learning-journey.tsx`: opt-in collapsible `Open account sync`
+  panel (`Save to account`, `Load from account`, `Clear account record`,
+  draft-preserving `409 LEARN_CONFLICT` → `Reload account copy`); zero
+  background requests or mastery claims; `noindex` and human-review-pending
+  draft banner preserved.
+- `apps/web/deploy/preview/wrangler.json`, `scripts/cloudflare-preview.mjs`,
+  `scripts/smoke-cloudflare-preview.mjs`: enabled `LEARNING_PATH_PREVIEW="draft-v1"`
+  on `polymatik-web-preview` only (default remains closed `404` when unset; API
+  or unknown values rejected), and upgraded preview smoke to verify
+  `web-learn-preview` (`200`, `noindex`, `Open account sync`, no `<iframe>`).
+- Tests: `tests/contracts/learn-web-account.test.mjs` (2 tests), updated
+  `tests/contracts/web-config.test.mjs`, `tests/contracts/web-runtime.test.mjs`,
+  and `tests/integration/preview-checkpoint.test.mjs`.
+
+Agent-run Windows checks & live deployment (18 December 2026):
+- Contracts: `learn-web-account.test.mjs` **2/2**, `learn-account.test.mjs` **4/4**,
+  `catalog-learning-path.test.mjs` **5/5**, and preview config tests in
+  `web-config.test.mjs` passed (note: 1 existing Windows sandbox symlink test in
+  `web-config.test.mjs` hits sandbox `EPERM` on `AppData\Local\Temp`).
+- TypeScript (`apps/web/tsconfig.json` + root `tsconfig.json`), ESLint
+  (`--max-warnings=0`), and Prettier: **0 errors**.
+- Preview packaging & real `workerd` checkpoint smoke (`node scripts/cloudflare-preview.mjs`):
+  passed (`3490.00 KiB / 665.24 KiB gzip`, `env.LEARNING_PATH_PREVIEW="draft-v1"`,
+  checkpoint smoke `1/1`).
+- Live Cloudflare deploy: `polymatik-web-preview`
+  (`https://polymatik-web-preview.remyoreo11.workers.dev`) deployed Version ID
+  `099928ba-1cbf-401f-990b-689161b988fa` (`12 ms` startup, 5 modified static
+  assets uploaded).
+- Live preview smoke (`node scripts/smoke-cloudflare-preview.mjs`): **9/9**
+  passed including `web-learn-preview` (`200`, `665 ms`); live homepage probe
+  confirmed `{"has_learn_link":true,"has_coming_later":false}`.
+
 ### 2026-12-18 — `0012` Neon Child & Shared-Dev Rollout, Preview API/Web Deploy & Mobile Hermes Export
 
 Owner authorizes executing the next action list (`0012` Neon child → shared-dev

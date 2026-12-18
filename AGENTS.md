@@ -53,6 +53,30 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 18 December 2026
+- **Web `/learn` preview enabled (`LEARNING_PATH_PREVIEW=draft-v1`) + Web Account Learn sync live:**
+  owner selects Option 2 to enable `/learn` on `polymatik-web-preview` and wire
+  cross-platform durable Account sync (`GET/PUT /api/account/v2/learn/paths/[id]`).
+  Added `apps/web/src/account-learn.ts` (same-origin BFF client + bidirectional
+  5-step `LearnPathRecord` mappers), `apps/web/app/account-learn.tsx` (opt-in
+  collapsible `Open account sync` panel with `Save to account`, `Load from
+  account`, `Clear account record`, and draft-preserving `409 LEARN_CONFLICT` →
+  `Reload account copy`; zero background sync or mastery scoring), and `replace`
+  hook in `use-learning-notebook.ts` + `learning-journey.tsx`. Enabled
+  `LEARNING_PATH_PREVIEW="draft-v1"` in `apps/web/deploy/preview/wrangler.json`
+  (preserving `noindex` and `human curriculum review pending` draft banner;
+  default remains closed when unset), updated `scripts/cloudflare-preview.mjs`,
+  `scripts/smoke-cloudflare-preview.mjs`, `web-config.test.mjs`,
+  `preview-checkpoint.test.mjs`, and `web-runtime.test.mjs`, and added
+  `tests/contracts/learn-web-account.test.mjs` (`2/2` pass). Web/root `tsc`,
+  ESLint `--max-warnings=0`, Prettier, and `scripts/cloudflare-preview.mjs`
+  (including real `workerd` checkpoint smoke) passed. Deployed
+  `polymatik-web-preview` (`099928ba-1cbf-401f-990b-689161b988fa`, `12 ms`
+  startup); live smoke passed **9/9** (`web-learn-preview` `200`, `noindex`,
+  `Open account sync`, zero `<iframe>`) and homepage confirmed
+  `has_learn_link: true`, `has_coming_later: false`. Open gates: `M2-03`
+  `polymatik_evidence_reader` LOGIN + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot
+  text, interactive browser/Expo Go walkthroughs, and human curriculum review.
+  Docs24.
 - **`0012` Neon child & shared-dev rollout + preview API/Web deploy + Hermes export verified:**
   owner authorizes executing the next action list, commit, and push. Added
   `scripts/dev-learn-rollout.mjs` + `tests/spikes/dev-learn-rollout.test.mjs`

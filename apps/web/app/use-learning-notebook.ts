@@ -109,6 +109,11 @@ export function useLearningNotebook() {
           : 'Writing retained in this tab. Keep or download it before leaving.',
     );
   }
+  function replace(next: ReturnType<typeof emptyNotebook>) {
+    setValue(next);
+    setDirty(true);
+    setNotice('Loaded reflections into this tab.');
+  }
   function reset() {
     if (
       !window.confirm(
@@ -140,6 +145,7 @@ export function useLearningNotebook() {
     conflict,
     notice,
     edit,
+    replace,
     save,
     reset,
     load,

@@ -720,6 +720,7 @@ test('Learn stays unpublished by default and a server-enabled draft renders sour
       'Reset step progress',
       'Review flagged ideas',
       'Review whole path',
+      'Open account sync',
       'Mathematics',
       'Physics',
     ])

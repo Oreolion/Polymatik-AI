@@ -105,7 +105,7 @@ test('preview packaging refuses a different account, database binding, local ori
       c.vars.SPIKE_FIXTURE = 'local-only-fixture';
     },
     (c) => {
-      c.vars.LEARNING_PATH_PREVIEW = 'draft-v1';
+      c.vars.LEARNING_PATH_PREVIEW = 'published';
     },
   ];
   for (const target of ['api', 'web']) {
@@ -122,6 +122,12 @@ test('preview packaging refuses a different account, database binding, local ori
   api.hyperdrive[0].id = '00000000000000000000000000000000';
   assert.throws(
     () => validatePreviewConfig('api', api),
+    /preview configuration/i,
+  );
+  const apiWithLearn = previewConfig('api');
+  apiWithLearn.vars.LEARNING_PATH_PREVIEW = 'draft-v1';
+  assert.throws(
+    () => validatePreviewConfig('api', apiWithLearn),
     /preview configuration/i,
   );
   const web = previewConfig('web');

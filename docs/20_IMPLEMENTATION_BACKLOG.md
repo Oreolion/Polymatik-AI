@@ -4,6 +4,24 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**18 December — Web `/learn` preview enabled (`LEARNING_PATH_PREVIEW=draft-v1`) & cross-platform Account Learn sync deployed:**
+owner authorizes Option 2 (unlock `/learn` on preview + wire web Learn UI to
+`/api/account/v2/learn/paths/[id]`). Added `apps/web/src/account-learn.ts`
+(same-origin browser BFF client + 5-step `LearnPathRecord` converters matching
+mobile `functions-to-motion`), `apps/web/app/account-learn.tsx` (opt-in
+collapsible `Open account sync` panel with `Save to account`, `Load from
+account`, `Clear account record`, and `409 LEARN_CONFLICT` draft-preserving
+reload; zero background sync/mastery claims), and wired it into
+`use-learning-notebook.ts` and `learning-journey.tsx`. Enabled
+`LEARNING_PATH_PREVIEW="draft-v1"` in `apps/web/deploy/preview/wrangler.json`
+(preserving `robots: noindex, nofollow` and draft banner), updated preview
+config validator/smoke/tests (`learn-web-account.test.mjs` **2/2**, web/root
+`tsc`, ESLint, Prettier, `scripts/cloudflare-preview.mjs` real `workerd`
+checkpoint smoke pass), and deployed `polymatik-web-preview`
+(`099928ba-1cbf-401f-990b-689161b988fa`). Live preview smoke passed **9/9**
+(`web-learn-preview` `200`, `has_learn_link: true`, `has_coming_later: false`).
+Docs24.
+
 **18 December — `0012` Neon child & shared-dev rollout, live preview API/Web deploy & mobile Hermes export verified:**
 owner authorizes executing the `0012` rollout, preview deploy, commit, and push.
 Added `scripts/dev-learn-rollout.mjs` and `tests/spikes/dev-learn-rollout.test.mjs`
