@@ -27,6 +27,25 @@ import {
   type LearnPathUpdate,
 } from '@polymatik/domain-types/learn-account';
 import {
+  isMemoryDeleteResult,
+  isMemoryItem,
+  isMemoryListSnapshot,
+  isMemorySettingsSnapshot,
+  memoryCreateInput,
+  memoryDeleteInput,
+  memoryId,
+  memoryPatchInput,
+  memorySettingsInput,
+  type MemoryCreateInput,
+  type MemoryDeleteInput,
+  type MemoryDeleteResult,
+  type MemoryItem,
+  type MemoryListSnapshot,
+  type MemoryPatchInput,
+  type MemorySettingsSnapshot,
+  type MemorySettingsUpdate,
+} from '@polymatik/domain-types/memory';
+import {
   feedInput,
   isFeedPageForRequest,
   type FeedPage,
@@ -148,11 +167,15 @@ export function createApiClient(options: ApiClientOptions) {
       | `/v2/feed/dismissals/${string}`
       | `/v2/library/${string}`
       | `/v2/study/notes/${string}`
-      | `/v2/learn/paths/${string}`,
+      | `/v2/learn/paths/${string}`
+      | '/v2/memory'
+      | '/v2/memory/settings'
+      | '/v2/memory/items'
+      | `/v2/memory/items/${string}`,
     validate: (value: unknown) => value is T,
     signal?: AbortSignal,
     token?: string,
-    method: 'GET' | 'PUT' | 'DELETE' | 'POST' = 'GET',
+    method: 'GET' | 'PUT' | 'DELETE' | 'POST' | 'PATCH' = 'GET',
     body?:
       | InterestUpdate
       | InterestUpdateV2
@@ -160,7 +183,11 @@ export function createApiClient(options: ApiClientOptions) {
       | EvidenceInput
       | NoteUpdate
       | QueueUpdate
-      | LearnPathUpdate,
+      | LearnPathUpdate
+      | MemorySettingsUpdate
+      | MemoryCreateInput
+      | MemoryPatchInput
+      | MemoryDeleteInput,
   ): Promise<Result<T>> {
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -267,6 +294,71 @@ export function createApiClient(options: ApiClientOptions) {
         token,
         update ? 'PUT' : 'GET',
         update ? learnPathInput(update) : undefined,
+      );
+    },
+    memoryList: (token?: string, signal?: AbortSignal) =>
+      get(
+        '/v2/memory',
+        (v): v is MemoryListSnapshot => isMemoryListSnapshot(v),
+        signal,
+        token,
+      ),
+    updateMemorySettings: (
+      update: MemorySettingsUpdate,
+      token?: string,
+      signal?: AbortSignal,
+    ) =>
+      get(
+        '/v2/memory/settings',
+        (v): v is MemorySettingsSnapshot => isMemorySettingsSnapshot(v),
+        signal,
+        token,
+        'PUT',
+        memorySettingsInput(update),
+      ),
+    createMemoryItem: (
+      input: MemoryCreateInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) =>
+      get(
+        '/v2/memory/items',
+        (v): v is MemoryItem => isMemoryItem(v),
+        signal,
+        token,
+        'POST',
+        memoryCreateInput(input),
+      ),
+    patchMemoryItem: (
+      id: string,
+      input: MemoryPatchInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!memoryId(id)) throw new TypeError('Invalid memory identity.');
+      return get(
+        `/v2/memory/items/${id}`,
+        (v): v is MemoryItem => isMemoryItem(v),
+        signal,
+        token,
+        'PATCH',
+        memoryPatchInput(input),
+      );
+    },
+    deleteMemoryItem: (
+      id: string,
+      input: MemoryDeleteInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!memoryId(id)) throw new TypeError('Invalid memory identity.');
+      return get(
+        `/v2/memory/items/${id}`,
+        (v): v is MemoryDeleteResult => isMemoryDeleteResult(v),
+        signal,
+        token,
+        'DELETE',
+        memoryDeleteInput(input),
       );
     },
     feedDismissals: (cursor?: string, token?: string, signal?: AbortSignal) => {

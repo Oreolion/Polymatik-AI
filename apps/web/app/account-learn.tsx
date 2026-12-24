@@ -262,15 +262,20 @@ function LearnAccountEditor({
       );
     } catch (error) {
       if (signal.aborted) return;
-      if (
-        error instanceof AccountLearnError &&
-        error.code === 'LEARN_CONFLICT'
-      ) {
-        setConflict(true);
-        setMessage(
-          'Your account copy changed elsewhere. Reload the account copy before clearing.',
-        );
-        return;
+      if (error instanceof AccountLearnError) {
+        if (error.code === 'LEARN_CONFLICT') {
+          setConflict(true);
+          setMessage(
+            'Your account copy changed elsewhere. Reload the account copy before clearing.',
+          );
+          return;
+        }
+        if (error.code === 'UNAUTHORIZED' || error.code === 'ACCOUNT_CHANGED') {
+          setMessage(
+            'Your session changed. Reload this page or sign in again before clearing.',
+          );
+          return;
+        }
       }
       setMessage('Could not clear the saved account learning path right now.');
     } finally {
@@ -284,7 +289,7 @@ function LearnAccountEditor({
         <button
           type="button"
           className="detail-primary"
-          disabled={busy || !sessionReady}
+          disabled={busy || !sessionReady || conflict}
           onClick={() => void handleSave()}
         >
           {busy ? 'Working…' : 'Save to account'}
@@ -295,23 +300,13 @@ function LearnAccountEditor({
           disabled={busy || !sessionReady}
           onClick={() => void handleLoad()}
         >
-          Load from account
+          {conflict ? 'Reload account copy' : 'Load from account'}
         </button>
-        {conflict && (
-          <button
-            type="button"
-            className="detail-save"
-            disabled={busy || !sessionReady}
-            onClick={() => void handleLoad()}
-          >
-            Reload account copy
-          </button>
-        )}
         {hasRecord && (
           <button
             type="button"
             className="detail-save"
-            disabled={busy || !sessionReady}
+            disabled={busy || !sessionReady || conflict}
             onClick={() => void handleClear()}
           >
             Clear account record

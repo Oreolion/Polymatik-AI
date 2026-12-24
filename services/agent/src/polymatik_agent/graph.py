@@ -11,6 +11,11 @@ from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict
 
+from polymatik_agent.memory import (
+    MemoryContextProvider,
+    format_memory_context_block,
+    select_agent_memory_context,
+)
 from polymatik_agent.tracing import TraceRecord, TraceSink
 
 GRAPH_VERSION = "m0-05-v1"
@@ -21,6 +26,8 @@ logger = logging.getLogger(__name__)
 class GraphState(TypedDict):
     question: str
     user_id: str
+    memory_context: str
+    memory_count: int
     answer: str
     steps: int
 
@@ -43,21 +50,40 @@ class GraphRunner:
         *,
         timeout_seconds: float = 2.0,
         trace_sink: TraceSink | None = None,
+        memory_provider: MemoryContextProvider | None = None,
     ) -> None:
         if not 0 < timeout_seconds <= 30:
             raise ValueError("timeout must be between 0 and 30 seconds")
         self.timeout_seconds = timeout_seconds
         self.trace_sink = trace_sink
+        self.memory_provider = memory_provider
 
-        def prepare(state: GraphState) -> dict:
+        async def prepare(state: GraphState) -> dict:
             question = state["question"].strip()
             if not question or len(question) > 4096:
                 raise ValueError("question must contain 1 to 4096 characters")
-            return {"question": question, "steps": 1}
+            memory_context = ""
+            memory_count = 0
+            if memory_provider is not None:
+                bundle = await memory_provider(state["user_id"])
+                snippets = select_agent_memory_context(bundle, expected_user_id=state["user_id"])
+                memory_context = format_memory_context_block(snippets)
+                memory_count = len(snippets)
+            return {
+                "question": question,
+                "memory_context": memory_context,
+                "memory_count": memory_count,
+                "steps": 1,
+            }
 
         async def respond(state: GraphState) -> dict:
-            # The adapter receives only question data, never identity or tool authority.
-            answer = await model(state["question"])
+            # Adapter receives only question + bounded profile data, never identity or tools.
+            prompt = (
+                f"{state['memory_context']}\n\nQuestion: {state['question']}"
+                if state["memory_context"]
+                else state["question"]
+            )
+            answer = await model(prompt)
             if not isinstance(answer, str) or not answer.strip() or len(answer) > 4096:
                 raise ValueError("invalid model output")
             return {"answer": answer, "steps": 2}
@@ -78,17 +104,37 @@ class GraphRunner:
             with tracing_context(enabled=False):
                 async with asyncio.timeout(self.timeout_seconds):
                     state = await self.graph.ainvoke(
-                        {"question": question, "user_id": user_id, "answer": "", "steps": 0},
+                        {
+                            "question": question,
+                            "user_id": user_id,
+                            "memory_context": "",
+                            "memory_count": 0,
+                            "answer": "",
+                            "steps": 0,
+                        },
                         config={"recursion_limit": 4, "max_concurrency": 1},
                     )
+            if self.memory_provider is None:
+                limitations = [
+                    "Baseline only: no retrieval, source verification or persisted memory."
+                ]
+            elif state["memory_count"] > 0:
+                limitations = [
+                    (
+                        f"Bounded profile context applied ({state['memory_count']} items); "
+                        "inferred signals are probabilistic and never prove mastery."
+                    )
+                ]
+            else:
+                limitations = [
+                    "Memory context paused or empty; response uses only the current question."
+                ]
             result = RunResult(
                 request_id=request_id,
                 graph_version=GRAPH_VERSION,
                 answer=state["answer"],
                 citations=[],
-                limitations=[
-                    "Baseline only: no retrieval, source verification or persisted memory."
-                ],
+                limitations=limitations,
                 steps=state["steps"],
             )
             status = "completed"

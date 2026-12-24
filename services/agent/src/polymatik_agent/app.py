@@ -25,6 +25,7 @@ from polymatik_agent.evidence_service import (
 )
 from polymatik_agent.graph import GraphRunner, Model
 from polymatik_agent.json_input import strict_json
+from polymatik_agent.memory import MemoryContextProvider
 from polymatik_agent.tracing import TraceSink
 
 logger = logging.getLogger(__name__)
@@ -56,10 +57,16 @@ def create_app(
     timeout_seconds: float = 2.0,
     trace_sink: TraceSink | None = None,
     evidence_reader: EvidenceReader | None = None,
+    memory_provider: MemoryContextProvider | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Polymatik Agent Baseline", docs_url=None, redoc_url=None, openapi_url=None)
     runner = (
-        GraphRunner(model, timeout_seconds=timeout_seconds, trace_sink=trace_sink)
+        GraphRunner(
+            model,
+            timeout_seconds=timeout_seconds,
+            trace_sink=trace_sink,
+            memory_provider=memory_provider,
+        )
         if model
         else None
     )

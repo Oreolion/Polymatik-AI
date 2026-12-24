@@ -4,6 +4,47 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**24 December — `M3-01` + `M3-01m` Explicit & Inferred Memory (Web + Mobile + Python) & Neon `0013` Rollout Verified:**
+added `@polymatik/domain-types/memory` (`selectAgentMemoryContext` with
+confirmed precedence, expiry, consent scope, and `<=8` / `<=1600`-char caps),
+additive `db/migrations/0013_account_memory.sql` (forced RLS, 100-item cap,
+tombstone-only `polymatik_app` grants, preserving `0001`–`0012`), API storage &
+`/v2/memory/**` routes (`memory-storage.ts`, `index.ts`, `worker.ts`,
+`@polymatik/api-client`), Web BFF (`/api/account/v2/memory/**`) + opt-in
+`Profile → Memory` UI (`account-memory.tsx`), mobile `Profile → Memory` parity
+(`apps/mobile/src/memory.ts`, `account-memory.tsx`, `discovery-session.tsx`,
+`profile.tsx`), profile-aware Python agent context (`polymatik_agent/memory.py`,
+`graph.py`, `app.py`), and `scripts/dev-memory-rollout.mjs` (pinned `0013`
+SHA-256 `4a078575b7ec0cb8c50d93801d6c625a0c6e6fcc4e49ac7d4e80d51df7c7bce9`).
+Applied & verified `0013` on Neon child `br-muddy-bar-zayn69jl` and shared
+development `br-noisy-poetry-zaka8dav` (both `committed`,
+`restricted_login_tested`, `rls_isolation_tested`, `cas_conflict_tested`,
+`tombstone_tested`, `delete_rejected`, `fixtures_removed: true`,
+`production_changed: false`). Memory/rollout contracts `8/8`, built `workerd`
+API+Web `28/28`, mobile Jest Expo `34/34` (`9/9` suites), Python `pytest`
+`176/176` + Ruff clean, offline eval `run_memory_eval.py` `7/7` (`+3` over
+static baseline `4/7`, `model_calls: 0`), `run_baseline.py` `10/10`, `pnpm lint`,
+`pnpm typecheck`, `pnpm check:api`, and `pnpm build:web` pass. Docs24.
+
+**24 December — `M3-02d` & `M1-05e` headless Chrome rendered acceptance + Account Learn conflict hardening:**
+cleaned accidental local npm `wrangler`/`package-lock.json` (installed `wrangler`
+and `pnpm@10.34.2` globally; restored frozen pnpm workspace), hardened
+`AccountLearn` conflict freezing & `LearningJourney` stale-answer reset on
+`Load from account`, and added reproducible headless Chrome CDP verification
+(`tests/helpers/learn-account-browser.mjs` +
+`tests/helpers/verify-m3-02d-m1-05e-browser.mjs`). Real Chrome `158.0.8127.108`
+passed all `M3-02d` (5-step path, micro-lab, review, cross-device Save/Load,
+`409` draft preservation, tombstone, `alice`/`bob` isolation), `M1-05e`
+(Watch later shelf reorder/remove/conflict/outage/focus/isolation), and live
+preview unauthenticated `/learn` & `/library` checks with `0px` overflow across
+`1440/768/360/320px` light & dark and `0` console/page errors; screenshots
+visually inspected under `.cache/verification/m3-02d-m1-05e/`. Root contracts
+`470/470`, built-web `workerd` `21/21`, mobile Jest Expo `32/32`, live preview
+smoke `9/9`, `pnpm lint`, and `pnpm typecheck` pass. Remaining open gates:
+live signed-in Google OAuth web + physical Expo Go walkthrough, human
+curriculum approval before lifting `/learn` `noindex`, preview deploy of the
+two Learn conflict fixes, and owner-gated `M2-03` / `CD-03b`. Docs24.
+
 **18 December — Web `/learn` UI studio refinement deployed:**
 owner requests refining `/learn` to match the Living Atlas visual bar across
 Discover, Sign-in, Resource Detail, and Library. Rebuilt the `/learn` layout

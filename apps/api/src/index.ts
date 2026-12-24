@@ -28,6 +28,27 @@ import type { InterestsRepository, InterestsV2Repository } from './interests';
 import type { LibraryV2Repository } from './library-v2';
 import { StudyError, type StudyRepository } from './study.ts';
 import { LearnError, type LearnRepository } from './learn-storage.ts';
+import { MemoryError, type MemoryRepository } from './memory-storage.ts';
+import {
+  isMemoryDeleteResult,
+  isMemoryItem,
+  isMemoryListSnapshot,
+  isMemorySettingsSnapshot,
+  memoryBody,
+  memoryCreateInput,
+  memoryDeleteInput,
+  memoryPatchInput,
+  memorySettingsInput,
+  memoryTarget,
+  type MemoryCreateInput,
+  type MemoryDeleteInput,
+  type MemoryDeleteResult,
+  type MemoryItem,
+  type MemoryListSnapshot,
+  type MemoryPatchInput,
+  type MemorySettingsSnapshot,
+  type MemorySettingsUpdate,
+} from '@polymatik/domain-types/memory';
 import {
   learnPathTarget,
   learnPathBody,
@@ -109,6 +130,7 @@ type Options = {
   libraryV2?: LibraryV2Repository;
   study?: StudyRepository;
   learn?: LearnRepository;
+  memory?: MemoryRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
   feedPolicy?: FeedRankingPolicy;
@@ -145,6 +167,8 @@ export function createApi(options: Options = {}) {
       const studyRoute = study.kind !== 'missing';
       const learn = learnPathTarget(url.pathname, '/v2/learn');
       const learnRoute = learn.kind !== 'missing';
+      const memory = memoryTarget(url.pathname, '/v2/memory');
+      const memoryRoute = memory.kind !== 'missing';
       const feedRoute = url.pathname === '/v2/feed';
       const evidenceRoute = url.pathname === '/v2/evidence/search';
       const dismissal = libraryTarget(url.pathname, '/v2/feed/dismissals');
@@ -154,6 +178,7 @@ export function createApi(options: Options = {}) {
       const privateRoute =
         studyRoute ||
         learnRoute ||
+        memoryRoute ||
         libraryRoute ||
         interestsRoute ||
         feedRoute ||
@@ -162,17 +187,27 @@ export function createApi(options: Options = {}) {
       const methods =
         studyRoute || learnRoute
           ? ['GET', 'PUT']
-          : feedRoute || evidenceRoute
-            ? ['POST']
-            : dismissalRoute
-              ? dismissal.kind === 'list'
-                ? ['GET']
-                : ['PUT', 'DELETE']
-              : interestsRoute
-                ? ['GET', 'PUT', 'DELETE']
-                : library.kind === 'item' || library.kind === 'invalid'
-                  ? ['PUT', 'DELETE']
-                  : ['GET'];
+          : memoryRoute
+            ? memory.kind === 'list'
+              ? ['GET']
+              : memory.kind === 'settings'
+                ? ['PUT']
+                : memory.kind === 'items'
+                  ? ['POST']
+                  : memory.kind === 'item'
+                    ? ['PATCH', 'DELETE']
+                    : ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+            : feedRoute || evidenceRoute
+              ? ['POST']
+              : dismissalRoute
+                ? dismissal.kind === 'list'
+                  ? ['GET']
+                  : ['PUT', 'DELETE']
+                : interestsRoute
+                  ? ['GET', 'PUT', 'DELETE']
+                  : library.kind === 'item' || library.kind === 'invalid'
+                    ? ['PUT', 'DELETE']
+                    : ['GET'];
       const knownRoute =
         ['/v1/health', '/v1/me', '/v1/resources'].includes(url.pathname) ||
         resourceMatch !== null ||
@@ -210,6 +245,10 @@ export function createApi(options: Options = {}) {
           | StudySnapshot
           | QueueSnapshot
           | LearnPathSnapshot
+          | MemoryListSnapshot
+          | MemorySettingsSnapshot
+          | MemoryItem
+          | MemoryDeleteResult
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -304,7 +343,7 @@ export function createApi(options: Options = {}) {
           }
           const scope = evidenceRoute
             ? 'research:read'
-            : dismissalRoute
+            : dismissalRoute || memoryRoute
               ? request.method === 'GET'
                 ? 'interests:read'
                 : 'interests:write'
@@ -444,6 +483,112 @@ export function createApi(options: Options = {}) {
               503,
               'learn_unavailable',
               'Account learning path access could not be completed.',
+              true,
+            );
+          }
+        }
+        if (memoryRoute && principal) {
+          if (memory.kind === 'invalid' || url.searchParams.size)
+            return error(
+              422,
+              'validation_error',
+              'Use a supported memory route without query parameters.',
+            );
+          if (!options.memory)
+            return error(
+              503,
+              'memory_unavailable',
+              'Account memory storage is not configured yet.',
+              true,
+            );
+          try {
+            if (memory.kind === 'list') {
+              const bodyError = await libraryBodyError(request);
+              if (bodyError)
+                return error(
+                  bodyError,
+                  'validation_error',
+                  'Memory list requests require an empty body.',
+                );
+              const result = await options.memory.list(principal.userId);
+              if (!isMemoryListSnapshot(result)) throw new TypeError();
+              return json(result);
+            }
+            if (memory.kind === 'settings') {
+              const parsed = await memoryBody(request, memorySettingsInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Use the supported memory settings format.',
+                );
+              const result = await options.memory.updateSettings(
+                principal.userId,
+                parsed.value as MemorySettingsUpdate,
+              );
+              if (!isMemorySettingsSnapshot(result)) throw new TypeError();
+              return json(result);
+            }
+            if (memory.kind === 'items') {
+              const parsed = await memoryBody(request, memoryCreateInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Use the supported bounded memory format.',
+                );
+              const result = await options.memory.create(
+                principal.userId,
+                parsed.value as MemoryCreateInput,
+              );
+              if (!isMemoryItem(result)) throw new TypeError();
+              return json(result, 201);
+            }
+            if (request.method === 'PATCH') {
+              const parsed = await memoryBody(request, memoryPatchInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Use the supported bounded memory update format.',
+                );
+              const result = await options.memory.patch(
+                principal.userId,
+                memory.id,
+                parsed.value as MemoryPatchInput,
+              );
+              if (!isMemoryItem(result)) throw new TypeError();
+              return json(result);
+            }
+            const parsed = await memoryBody(request, memoryDeleteInput);
+            if (parsed.error || !parsed.value)
+              return error(
+                parsed.error ?? 422,
+                'validation_error',
+                'Memory deletion requires the current revision.',
+              );
+            const result = await options.memory.remove(
+              principal.userId,
+              memory.id,
+              parsed.value as MemoryDeleteInput,
+            );
+            if (!isMemoryDeleteResult(result)) throw new TypeError();
+            return json(result);
+          } catch (failure) {
+            if (failure instanceof MemoryError)
+              return error(
+                failure.code === 'not_found' ? 404 : 409,
+                failure.code,
+                failure.code === 'memory_conflict'
+                  ? 'Memory changed elsewhere. Reload your account memory before retrying.'
+                  : failure.code === 'memory_limit'
+                    ? 'Account memory supports up to 100 active items.'
+                    : 'Memory item not found.',
+              );
+            return error(
+              503,
+              'memory_unavailable',
+              'Account memory access could not be completed.',
               true,
             );
           }
@@ -888,21 +1033,31 @@ export function createApi(options: Options = {}) {
           ? study.kind === 'queue'
             ? '/v2/study/queue'
             : '/v2/study/notes/{id}'
-          : libraryRoute
-            ? library.kind === 'list'
-              ? libraryV2Route
-                ? '/v2/library'
-                : '/v1/library'
-              : libraryV2Route
-                ? '/v2/library/{id}'
-                : '/v1/library/{id}'
-            : resourceV2Match
-              ? '/v2/resources/{id}'
-              : resourceMatch
-                ? '/v1/resources/{id}'
-                : knownRoute
-                  ? url.pathname
-                  : 'unmatched',
+          : learnRoute
+            ? '/v2/learn/paths/{id}'
+            : memoryRoute
+              ? memory.kind === 'list'
+                ? '/v2/memory'
+                : memory.kind === 'settings'
+                  ? '/v2/memory/settings'
+                  : memory.kind === 'items'
+                    ? '/v2/memory/items'
+                    : '/v2/memory/items/{id}'
+              : libraryRoute
+                ? library.kind === 'list'
+                  ? libraryV2Route
+                    ? '/v2/library'
+                    : '/v1/library'
+                  : libraryV2Route
+                    ? '/v2/library/{id}'
+                    : '/v1/library/{id}'
+                : resourceV2Match
+                  ? '/v2/resources/{id}'
+                  : resourceMatch
+                    ? '/v1/resources/{id}'
+                    : knownRoute
+                      ? url.pathname
+                      : 'unmatched',
         status: response.status,
         duration_ms: Date.now() - started,
       };

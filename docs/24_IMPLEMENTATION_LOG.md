@@ -1,5 +1,163 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-24 — `M3-01m` Mobile Profile Memory Parity & `0013` Neon Child + Shared-Dev Rollout Verified
+
+Owner approves finishing `M3-01m` mobile controls, executing the guarded `0013`
+Neon rollout on child and shared development, and pushing the milestone.
+
+Implemented & verified:
+- **Mobile `Profile → Memory` parity (`apps/mobile/src/memory.ts`, `apps/mobile/src/components/account-memory.tsx`, `discovery-session.tsx`, `apps/mobile/src/app/(tabs)/profile.tsx`):**
+  encapsulated Bearer calls (`loadMemory`, `updateMemorySettings`,
+  `createMemoryItem`, `patchMemoryItem`, `deleteMemoryItem`) in
+  `DiscoverySession` with automatic `401` session wipe and zero raw tokens in UI.
+  Mounted opt-in collapsible `PERSONAL MEMORY` controls on signed-in `Profile`
+  (zero implicit mount fetch; pause/resume agent memory, add confirmed memory,
+  `Confirmed` vs `Inferred (%)` badges + provenance, `Confirm`, inline
+  `Correct`, `Disable/Enable for agent`, `Delete` confirmation, and `409`
+  conflict → `Reload account memory` recovery; zero new packages).
+- **Guarded `0013` rollout operator (`scripts/dev-memory-rollout.mjs`, `tests/spikes/dev-memory-rollout.test.mjs`):**
+  during isolated child rehearsal, real PostgreSQL caught `position(chr(0) in
+  value) = 0` (`SQLSTATE 54000: null character not permitted` on first INSERT);
+  removed redundant `chr(0)` from `db/migrations/0013_account_memory.sql`
+  (PostgreSQL `text` natively forbids NUL bytes), reset the empty rehearsal
+  tables on `br-muddy-bar-zayn69jl`, re-pinned `CHECKSUM_0013`
+  (`4a078575b7ec0cb8c50d93801d6c625a0c6e6fcc4e49ac7d4e80d51df7c7bce9`), and
+  executed both rollouts cleanly:
+  - **Child rehearsal (`dev-catalog-expansion` / `br-muddy-bar-zayn69jl`, `ep-muddy-brook-za10nkn1`):**
+    `committed`, `migrations_applied: ["0013"]`, `restricted_login_tested: true`,
+    `rls_isolation_tested: true`, `cas_conflict_tested: true`,
+    `tombstone_tested: true`, `delete_rejected: true`, `fixtures_removed: true`,
+    `production_changed: false`.
+  - **Shared development (`dev-auth-working` / `br-noisy-poetry-zaka8dav`, `ep-muddy-lab-za9hvwfl`):**
+    `committed`, `migrations_applied: ["0013"]`, `restricted_login_tested: true`,
+    `rls_isolation_tested: true`, `cas_conflict_tested: true`,
+    `tombstone_tested: true`, `delete_rejected: true`, `fixtures_removed: true`,
+    `production_changed: false`.
+- **Tests & checks (24 December 2026, Node `v24.16.0`, Python `3.12.16`):**
+  - Memory + mobile memory + rollout tests (`memory*.test.mjs`, `dev-memory-rollout.test.mjs`): **8/8 passed**.
+  - Mobile Jest Expo (`pnpm test:mobile`, including new `mobile-memory.test.tsx`): **9/9 suites, 34/34 tests passed**.
+  - `pnpm lint`, `pnpm typecheck` (all 7 configs), `pnpm check:api`: **0 errors**.
+
+### 2026-12-24 — `M3-01` Explicit & Inferred Memory Schema, Approval/Correction/Delete & Profile-Aware Agent Context (Local)
+
+Owner directs proceeding with the next unblocked backlog implementation (`M3-01`,
+governed by `docs/09_MEMORY_AND_PERSONAL_INTELLECTUAL_MODEL.md`).
+
+Implemented locally (no remote SQL rollout, provider change, package install, or deploy):
+- **Shared memory contract (`packages/domain-types/src/memory.ts`, exported as `@polymatik/domain-types/memory`):**
+  bounded `MemoryItem`, `MemoryListSnapshot`, `MemoryCreateInput`,
+  `MemoryPatchInput`, `MemoryDeleteInput`, `MemorySettingsUpdate`, and
+  `AgentMemorySnippet` (never exposes `user_id` in client JSON; max 100 active
+  items, 240-char values, 120-char `source_ref`, control-char rejection).
+  Added deterministic `selectAgentMemoryContext()` enforcing global
+  `memory_enabled`, `agent_context` scope, expiration, snippet/char budgets
+  (`<= 8` snippets / `<= 1600` chars), and strict confirmed precedence over
+  unconfirmed inferred items of the same kind.
+- **Local-only additive SQL (`db/migrations/0013_account_memory.sql`):**
+  creates `polymatik.user_memory_settings` and `polymatik.user_memories` with
+  forced RLS (`ENABLE` + `FORCE ROW LEVEL SECURITY`), 100-slot cap (`0..99`),
+  soft-delete tombstones releasing slots (`deleted_at`), invariant
+  `origin = 'inferred' OR confirmed = true`, `REVOKE ALL FROM PUBLIC`, and
+  tombstone-only `GRANT SELECT,INSERT,UPDATE TO polymatik_app` (preserving
+  `0001`–`0012` untouched).
+- **Product API, Worker & shared client (`apps/api/src/memory-storage.ts`, `apps/api/src/index.ts`, `apps/api/src/worker.ts`, `packages/api-client/src/index.ts`):**
+  transaction-local RLS (`polymatik.auth_subject`), advisory lock, revision CAS
+  (`409 memory_conflict`), 100-item `409 memory_limit`, `user_corrected`
+  upgrade on value correction, and soft-delete tombstones across
+  `GET /v2/memory`, `PUT /v2/memory/settings`, `POST /v2/memory/items`, and
+  `PATCH`/`DELETE /v2/memory/items/{id}` with route-template-only logging.
+- **Web BFF & `Profile → Memory` controls (`apps/web/src/memory-api.ts`, `memory-server.ts`, `account-memory.ts`, `apps/web/app/api/account/v2/memory/**`, `apps/web/app/account-memory.tsx`, `profile-view.tsx`, `globals.css`):**
+  same-origin cookie/Origin/`x-polymatik-account` BFF routes and opt-in
+  collapsible `04 / PERSONAL MEMORY` controls in Profile (zero implicit fetch on
+  mount; supports pause/resume global agent memory, add explicit memory,
+  `Confirmed` vs `Inferred` badges + provenance, `Confirm`, inline `Correct`,
+  per-item `Disable/Enable for agent`, `Delete`, `Export JSON`, and `409
+  MEMORY_CONFLICT` reload recovery).
+- **Profile-aware Python agent context & deterministic offline evaluation (`services/agent/src/polymatik_agent/memory.py`, `graph.py`, `app.py`, `services/agent/tests/test_memory.py`, `tests/evaluation/memory-fixtures.json`, `tests/evaluation/run_memory_eval.py`):**
+  optional `memory_provider` wired into `GraphRunner` and `create_app` using
+  only the verified `Principal.user_id` (never client JSON or tool args),
+  fail-closed `MemoryIsolationError` on cross-user contamination, prompt
+  injection filtering, bounded non-instructional data framing, and full
+  usability when memory is disabled.
+
+Agent-run macOS checks (24 December 2026, Node `v24.16.0`, Python `3.12.16`):
+- Memory & API contracts (`tests/contracts/memory.test.mjs`, `api.test.mjs`, `api-client.test.mjs`): **21/21 passed** (`memory.test.mjs` 4/4, registered in root `pnpm test`).
+- Built API + Web `wrangler`/`workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`): **28/28 passed** (API 7/7 + Web 21/21, `first SSR: 19ms`).
+- Python agent `pytest` (`services/agent/tests`): **176/176 passed** (`5.30s`), Ruff check + format clean.
+- Deterministic offline evaluation (`tests/evaluation/run_memory_eval.py`, fixture SHA-256 `ee2fcb7436812d02c840b2a80d7d17e1d0d7d411f2f9209d15b5b5280707191d`): **7/7 passed** vs static no-memory baseline **4/7** (`delta: +3`, `model_calls: 0`); `tests/evaluation/run_baseline.py` **10/10 passed** (`decision: "pass"`).
+- `pnpm lint` (ESLint `--max-warnings=0` + Prettier), `pnpm typecheck` (all 7 configs), `pnpm check:api`, and `pnpm build:web`: **0 errors**.
+
+Remaining gates for `M3-01`:
+- Reviewed Neon child → shared-dev rollout & restricted-login verification of
+  `db/migrations/0013_account_memory.sql` (explicit owner SQL approval required).
+- Rendered browser walkthrough of `Profile → Memory` against real preview after
+  rollout + deployment.
+
+### 2026-12-24 — `M3-02d` & `M1-05e` Headless Chrome Rendered Acceptance, Account Learn Conflict Hardening & macOS Workspace Recovery
+
+Owner requests cleaning up accidental local npm `wrangler` / `package-lock.json`
+artifacts (installing `wrangler` globally instead) and proceeding with the
+recommended `M3-02d` / `M1-05e` browser acceptance work.
+
+Workspace cleanup & code fixes:
+- Restored `package.json`, removed untracked `package-lock.json` and stale flat
+  npm `node_modules`, installed `wrangler` and `pnpm@10.34.2` globally, and
+  restored workspace dependencies with `pnpm install --frozen-lockfile --ignore-scripts`.
+- `apps/web/app/learning-journey.tsx`: hardened `AccountLearn` `onApply` so
+  explicitly loading or reloading an account snapshot clears stale per-step
+  `answer`/`feedback`, exits any active review overlay, and syncs the URL
+  `?step=<current>` parameter.
+- `apps/web/app/account-learn.tsx`: froze `Save to account` and `Clear account
+  record` while `conflict` is active until explicit `Reload account copy`
+  completes (eliminating duplicate Load/Reload buttons), and added explicit
+  `UNAUTHORIZED` / `ACCOUNT_CHANGED` messaging on `handleClear`.
+- Added `tests/helpers/learn-account-browser.mjs` (synthetic loopback harness
+  mounting the real `LearningJourney` + `AccountLearn` components with `alice` /
+  `bob` / `signed-out` sessions, CAS revisions, remote-update conflict injection,
+  and fresh-device simulation; no live auth or DB) and
+  `tests/helpers/verify-m3-02d-m1-05e-browser.mjs` (Node 24 built-in WebSocket +
+  local Chrome CDP runner; zero new packages).
+
+Agent-run macOS checks (24 December 2026, Node `v24.16.0`, Chrome `158.0.8127.108`):
+- Headless Chrome CDP (`node tests/helpers/verify-m3-02d-m1-05e-browser.mjs --preview`):
+  - **`M3-02d` Learn Studio + Account Sync (synthetic loopback):** passed across
+    `1440×900`, `768×1024`, `360×800`, `320×640` in light & dark themes (`0px`
+    horizontal overflow, `0` iframes, `0` console/page errors). Verified 5-step
+    *From a rule to a moving world* path, Step 3 secant micro-lab (`h = 1, 0.5,
+    0.1, 0.01` → `5, 4.5, 4.1, 4.01` vs limiting rate `4`), invalid/valid
+    practice checks without auto-completion, reflections/confidence/revisit,
+    `LearningReview` hidden-support & keep-checks flow, keyboard focus movement
+    to `#learning-step-title`, cross-device `alice` Save/Load with stale-input
+    clearing, `409 LEARN_CONFLICT` draft preservation + Save freeze + `Reload
+    account copy`, tombstone `Clear account record`, `alice`/`bob` isolation,
+    and zero-request `signed-out` state.
+  - **`M1-05e` Account Library Continue learning shelf (synthetic loopback):**
+    passed across all 4 viewports × light/dark (`0px` overflow, `0` console/page
+    errors). Verified explicit open, canonical links + distinct `missing-video`
+    state, reorder, removal (focus → `#account-watch-title`), conflict freeze &
+    refresh recovery, `metadata-outage` distinction, `Hide queue` (focus → `Open
+    account Watch later`), and `alice` → `bob` private row clearing.
+  - **Live Cloudflare preview rendered check (`https://polymatik-web-preview.remyoreo11.workers.dev/learn` & `/library`, unauthenticated):**
+    passed (`robots: noindex, nofollow`, Step 3 live readout `4.01`, signed-out
+    `Open account sync` prompt, `0` console/page errors, `0px` overflow at
+    `1440px` & `360px`). Screenshots visually inspected under ignored
+    `.cache/verification/m3-02d-m1-05e/`.
+- Live Cloudflare preview HTTP smoke (`node scripts/smoke-cloudflare-preview.mjs`): **9/9 passed**.
+- Learn + Study contracts (`catalog-learning-*`, `learn-*`, `study*`): **47/47 passed**.
+- Full root contracts (`pnpm test` 469/470 in sandbox + `resource-detail.test.mjs` loopback 3/3): **470/470 passed**.
+- Built-web Worker runtime (`pnpm build:web` + `node --test tests/contracts/web-runtime.test.mjs` on real `wrangler`/`workerd`): **21/21 passed** (`first SSR: 19ms`, `repeat SSR: 17ms`).
+- Mobile Jest Expo (`pnpm test:mobile`): **8/8 suites, 32/32 tests passed**.
+- `pnpm lint` (ESLint `--max-warnings=0` + Prettier) and `pnpm typecheck` (all 7 configs): **0 errors**.
+
+Remaining open gates (not replaced by synthetic/unauthenticated Chrome checks):
+- Interactive signed-in Google OAuth browser session & physical Expo Go
+  cross-device walkthrough against deployed preview (`M3-02d` / `M1-05e`).
+- Human curriculum sign-off before lifting `/learn`'s `draft-1` / `noindex` gate.
+- Owner-gated `M2-03` (`polymatik_evidence_reader` LOGIN + `EVIDENCE_HYPERDRIVE`
+  + CC-BY 4.0 pilot text) and `CD-03b` live discovery pilot (`docs/67`).
+- Deploying the two local `learning-journey.tsx` / `account-learn.tsx` conflict
+  hardening fixes to `polymatik-web-preview` (no deploy or Git write ran here).
+
 ### 2026-12-18 — Web `/learn` UI Studio Refinement (Living Atlas Alignment)
 
 Owner requests elevating the `/learn` UI/UX to be on par with the Living Atlas

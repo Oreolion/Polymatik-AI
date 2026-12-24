@@ -6,6 +6,7 @@ import { beginGoogleSignIn } from '../src/auth-entry';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
 import AccountInterests from './account-interests';
+import AccountMemory from './account-memory';
 import GoogleSignInButton from './google-sign-in-button';
 import ActionIcon from './action-icon';
 
@@ -264,11 +265,18 @@ function ProfileContent({
               expanded={expandedCatalog}
             />
           )}
+          {user && !isPending && expandedCatalog && (
+            <AccountMemory
+              key={`memory:${user.id}`}
+              accountId={user.id}
+              disabled={Boolean(busy)}
+            />
+          )}
           <section
             className="profile-section"
             aria-labelledby="profile-appearance-title"
           >
-            <p className="eyebrow">04 / YOUR READING SPACE</p>
+            <p className="eyebrow">05 / YOUR READING SPACE</p>
             <h2 id="profile-appearance-title">Set the mood.</h2>
             <p>Choose an appearance, or follow your device.</p>
             <fieldset className="profile-appearance">

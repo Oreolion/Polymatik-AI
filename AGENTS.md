@@ -52,7 +52,53 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 18 December 2026
+## Current checkpoint — 24 December 2026
+- **`M3-01` & `M3-01m` Explicit & Inferred Memory (Web + Mobile + Python) + Neon `0013` child & shared-dev rollout verified:**
+  added `@polymatik/domain-types/memory` (`selectAgentMemoryContext` enforcing
+  confirmed precedence, expiry, consent scope, and `<=8` / `<=1600`-char
+  budget), additive `db/migrations/0013_account_memory.sql` (forced RLS,
+  100-item slot cap, tombstone-only `polymatik_app` grants, preserving
+  `0001`–`0012`), API storage + `/v2/memory/**` routes (`memory-storage.ts`,
+  `index.ts`, `worker.ts`, `@polymatik/api-client`), Web BFF
+  (`/api/account/v2/memory/**`) + opt-in `Profile → Memory` UI
+  (`account-memory.tsx` in `profile-view.tsx`), mobile `Profile → Memory` parity
+  (`apps/mobile/src/memory.ts`, `account-memory.tsx`, `discovery-session.tsx`,
+  `profile.tsx`), profile-aware Python agent context (`polymatik_agent/memory.py`,
+  `graph.py`, `app.py`), and `scripts/dev-memory-rollout.mjs` (pinned `0013`
+  SHA-256 `4a078575b7ec0cb8c50d93801d6c625a0c6e6fcc4e49ac7d4e80d51df7c7bce9`).
+  Applied & verified `0013` on Neon child `br-muddy-bar-zayn69jl` and shared
+  development `br-noisy-poetry-zaka8dav` (both `committed`,
+  `restricted_login_tested`, `rls_isolation_tested`, `cas_conflict_tested`,
+  `tombstone_tested`, `delete_rejected`, `fixtures_removed: true`,
+  `production_changed: false`). Verified: memory/rollout contracts `8/8`,
+  real `workerd` API+Web runtime `28/28`, mobile Jest Expo `34/34` (`9/9`
+  suites), Python `pytest` `176/176` + Ruff clean, offline eval
+  `run_memory_eval.py` `7/7` (`+3` over static baseline `4/7`, `model_calls: 0`,
+  `ee2fcb7436812d02c840b2a80d7d17e1d0d7d411f2f9209d15b5b5280707191d`),
+  `run_baseline.py` `10/10`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`,
+  and `pnpm build:web` pass. Open gates: live signed-in preview deploy/smoke &
+  walkthrough, human curriculum sign-off for `/learn`, `M2-03` evidence reader
+  LOGIN + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot, `CD-03b` (`docs/67`), and
+  next ticket `M3-04` External Connector Feasibility ADR. Docs24.
+- **`M3-02d` & `M1-05e` headless Chrome rendered acceptance + Account Learn conflict hardening (macOS):**
+  cleaned accidental local npm `wrangler`/`package-lock.json` (installed
+  `wrangler` + `pnpm@10.34.2` globally; restored frozen pnpm workspace). Hardened
+  `apps/web/app/learning-journey.tsx` (clear stale `answer`/`feedback`, close
+  review, sync `?step=` on `Load from account`) and `apps/web/app/account-learn.tsx`
+  (freeze Save/Clear on `409 LEARN_CONFLICT` until explicit `Reload account copy`,
+  handle auth error on Clear). Added `tests/helpers/learn-account-browser.mjs`
+  and `tests/helpers/verify-m3-02d-m1-05e-browser.mjs` (zero new packages). Real
+  Chrome `158.0.8127.108` CDP passed all `M3-02d` Learn + Account Sync, `M1-05e`
+  Library Watch later shelf, and live preview unauthenticated `/learn` +
+  `/library` checks across `1440/768/360/320px` light/dark (`0px` overflow, `0`
+  iframes, `0` console/page errors; screenshots visually inspected under
+  `.cache/verification/m3-02d-m1-05e/`). Root contracts `470/470`, built-web
+  `workerd` `21/21`, mobile Jest Expo `32/32`, live preview smoke `9/9`, `pnpm
+  lint`, and `pnpm typecheck` pass. Open gates: live signed-in Google OAuth web
+  + Expo Go walkthrough, human curriculum sign-off before lifting `/learn`
+  `noindex`, preview deploy of the local Learn conflict fixes, and owner-gated
+  `M2-03` (`polymatik_evidence_reader` + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot)
+  / `CD-03b` (`docs/67`). Docs24.
 - **Web `/learn` UI studio refinement deployed:**
   owner requests elevating `/learn` UI/UX to match Living Atlas reference pages
   (Discover, Sign-in, Resource Detail, Library) and modern learning studio

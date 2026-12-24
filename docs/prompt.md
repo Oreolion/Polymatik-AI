@@ -11,3 +11,5 @@
 - users can also share their assets and resources collection base on their domain and topic and can choose to share with the topic or not. with the option to connect x bookmarks, which is where the x bookmarks ingestion comes into play
 
 - also we need to mark features that will be paid features.
+
+- **Next (23 December 2026) — M3-02d live Learn acceptance.** The 18 December commits `fc2d857` and `94096da` shipped the draft Learn studio and account sync, with migration `0012` verified and preview smoke checks passing. Complete the signed-in browser and Expo Go walkthrough of the five-step Functions to Motion path, including lesson practice, reflection, review, explicit save/load across devices, conflict recovery and private account isolation. Capture responsive/accessibility evidence and obtain human curriculum approval before lifting the draft/noindex gate. Record results in `24_IMPLEMENTATION_LOG.md`. Follow with `M2-03` grounded research pilot once the owner approves the restricted `polymatik_evidence_reader` login, dedicated `EVIDENCE_HYPERDRIVE` and rights-cleared pilot text.

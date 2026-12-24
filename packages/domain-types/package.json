@@ -21,6 +21,7 @@
     "./feed": "./src/feed.ts",
     "./evidence": "./src/evidence.ts",
     "./study": "./src/study.ts",
-    "./learn-account": "./src/learn-account.ts"
+    "./learn-account": "./src/learn-account.ts",
+    "./memory": "./src/memory.ts"
   }
 }

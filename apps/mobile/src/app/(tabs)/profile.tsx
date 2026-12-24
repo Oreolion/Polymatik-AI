@@ -12,6 +12,7 @@ import {
   maxInterestSubjects,
   type PersistedSubject,
 } from '../../account';
+import { MobileAccountMemory } from '../../components/account-memory';
 import { DiscoveryIcon } from '../../components/discovery-icon';
 import { useDiscoverySession } from '../../components/discovery-session';
 import { Page } from '../../components/page';
@@ -279,6 +280,8 @@ export default function Profile() {
           </View>
         </View>
       )}
+
+      {signedIn && <MobileAccountMemory />}
 
       {signedIn ? (
         <Pressable

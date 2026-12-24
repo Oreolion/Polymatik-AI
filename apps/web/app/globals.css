@@ -4291,3 +4291,73 @@ button[aria-busy='true'] {
     flex: 1 1 180px;
   }
 }
+.account-memory-body {
+  margin-top: 20px;
+  display: grid;
+  gap: 20px;
+}
+.account-memory-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.account-memory-form select,
+.account-memory-form input,
+.account-memory-edit input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.account-memory-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.account-memory-item {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+}
+.account-memory-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.account-memory-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  background: var(--wash);
+  color: var(--ink);
+}
+.account-memory-badge[data-confirmed='true'] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.account-memory-value {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.account-memory-edit {
+  display: grid;
+  gap: 10px;
+}

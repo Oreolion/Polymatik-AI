@@ -16,6 +16,16 @@ import type {
 import type { EvidenceInput } from '@polymatik/domain-types/evidence';
 import type { FeedRequest } from '@polymatik/domain-types/feed';
 import type { LearnPathUpdate } from '@polymatik/domain-types/learn-account';
+import type {
+  MemoryCreateInput,
+  MemoryDeleteInput,
+  MemoryDeleteResult,
+  MemoryItem,
+  MemoryListSnapshot,
+  MemoryPatchInput,
+  MemorySettingsSnapshot,
+  MemorySettingsUpdate,
+} from '@polymatik/domain-types/memory';
 import type { NoteUpdate, QueueUpdate } from '@polymatik/domain-types/study';
 import type { ThemePreference } from '@polymatik/ui-tokens';
 import {
@@ -75,6 +85,14 @@ import {
   saveMobileLearnPath,
   type MobileLearnPathResult,
 } from '../learn-account';
+import {
+  createMobileMemoryItem,
+  deleteMobileMemoryItem,
+  loadMobileMemory,
+  patchMobileMemoryItem,
+  updateMobileMemorySettings,
+  type MobileMemoryResult,
+} from '../memory';
 
 const MAX_REMEMBERED_RESOURCES = 256;
 
@@ -144,6 +162,27 @@ export type MobileAccountSession = {
     update: LearnPathUpdate,
     signal?: AbortSignal,
   ) => Promise<MobileLearnPathResult>;
+  loadMemory: (
+    signal?: AbortSignal,
+  ) => Promise<MobileMemoryResult<MemoryListSnapshot>>;
+  updateMemorySettings: (
+    update: MemorySettingsUpdate,
+    signal?: AbortSignal,
+  ) => Promise<MobileMemoryResult<MemorySettingsSnapshot>>;
+  createMemoryItem: (
+    input: MemoryCreateInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileMemoryResult<MemoryItem>>;
+  patchMemoryItem: (
+    id: string,
+    input: MemoryPatchInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileMemoryResult<MemoryItem>>;
+  deleteMemoryItem: (
+    id: string,
+    input: MemoryDeleteInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileMemoryResult<MemoryDeleteResult>>;
 };
 
 export type MobileLearnSession = {
@@ -725,6 +764,108 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
     [apiConfig, handleSessionExpired],
   );
 
+  const loadMemory = useCallback(
+    async (
+      signal?: AbortSignal,
+    ): Promise<MobileMemoryResult<MemoryListSnapshot>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await loadMobileMemory(
+        apiConfig,
+        tokenRef.current,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const updateMemorySettings = useCallback(
+    async (
+      update: MemorySettingsUpdate,
+      signal?: AbortSignal,
+    ): Promise<MobileMemoryResult<MemorySettingsSnapshot>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await updateMobileMemorySettings(
+        apiConfig,
+        tokenRef.current,
+        update,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const createMemoryItem = useCallback(
+    async (
+      input: MemoryCreateInput,
+      signal?: AbortSignal,
+    ): Promise<MobileMemoryResult<MemoryItem>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await createMobileMemoryItem(
+        apiConfig,
+        tokenRef.current,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const patchMemoryItem = useCallback(
+    async (
+      id: string,
+      input: MemoryPatchInput,
+      signal?: AbortSignal,
+    ): Promise<MobileMemoryResult<MemoryItem>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await patchMobileMemoryItem(
+        apiConfig,
+        tokenRef.current,
+        id,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const deleteMemoryItem = useCallback(
+    async (
+      id: string,
+      input: MemoryDeleteInput,
+      signal?: AbortSignal,
+    ): Promise<MobileMemoryResult<MemoryDeleteResult>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await deleteMobileMemoryItem(
+        apiConfig,
+        tokenRef.current,
+        id,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
   const toggleSave = useCallback((id: string, resource?: MobileResource) => {
     if (resource && isMobileResource(resource)) {
       setKnownResources((current) => ({ ...current, [resource.id]: resource }));
@@ -790,6 +931,11 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       saveStudyQueue,
       loadLearnPath,
       saveLearnPath,
+      loadMemory,
+      updateMemorySettings,
+      createMemoryItem,
+      patchMemoryItem,
+      deleteMemoryItem,
     }),
     [
       signedIn,
@@ -811,6 +957,11 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       saveStudyQueue,
       loadLearnPath,
       saveLearnPath,
+      loadMemory,
+      updateMemorySettings,
+      createMemoryItem,
+      patchMemoryItem,
+      deleteMemoryItem,
     ],
   );
 

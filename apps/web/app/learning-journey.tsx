@@ -640,8 +640,16 @@ export default function LearningJourney({
           progress={progress}
           notebook={notebook.value}
           onApply={(nextProgress, nextNotebook) => {
+            setReview(null);
             setProgress(nextProgress);
             notebook.replace(nextNotebook);
+            window.history.replaceState(
+              window.history.state,
+              '',
+              `/learn?step=${encodeURIComponent(nextProgress.current)}`,
+            );
+            setAnswer('');
+            setFeedback('');
             setDirty(true);
             setNotice('Loaded path progress into this tab.');
           }}
