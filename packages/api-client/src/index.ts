@@ -46,6 +46,15 @@ import {
   type MemorySettingsUpdate,
 } from '@polymatik/domain-types/memory';
 import {
+  ACCOUNT_EXPORT_MAX_BYTES,
+  accountDeleteInput,
+  isAccountExportArchive,
+  isAccountPurgeResult,
+  type AccountDeleteInput,
+  type AccountExportArchive,
+  type AccountPurgeResult,
+} from '@polymatik/domain-types/privacy';
+import {
   feedInput,
   isFeedPageForRequest,
   type FeedPage,
@@ -171,7 +180,9 @@ export function createApiClient(options: ApiClientOptions) {
       | '/v2/memory'
       | '/v2/memory/settings'
       | '/v2/memory/items'
-      | `/v2/memory/items/${string}`,
+      | `/v2/memory/items/${string}`
+      | '/v2/account/export'
+      | '/v2/account/delete',
     validate: (value: unknown) => value is T,
     signal?: AbortSignal,
     token?: string,
@@ -187,7 +198,9 @@ export function createApiClient(options: ApiClientOptions) {
       | MemorySettingsUpdate
       | MemoryCreateInput
       | MemoryPatchInput
-      | MemoryDeleteInput,
+      | MemoryDeleteInput
+      | AccountDeleteInput,
+    maxBytes = 64 * 1024,
   ): Promise<Result<T>> {
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -221,7 +234,7 @@ export function createApiClient(options: ApiClientOptions) {
       if (!response.body) throw new TypeError('Missing API response body.');
       const value: unknown = JSON.parse(
         new TextDecoder().decode(
-          await readBoundedBody(response.body, 64 * 1024, controller.signal),
+          await readBoundedBody(response.body, maxBytes, controller.signal),
         ),
       );
       if (response.ok && validate(value)) return { data: value };
@@ -361,6 +374,29 @@ export function createApiClient(options: ApiClientOptions) {
         memoryDeleteInput(input),
       );
     },
+    exportAccount: (token?: string, signal?: AbortSignal) =>
+      get(
+        '/v2/account/export',
+        (v): v is AccountExportArchive => isAccountExportArchive(v),
+        signal,
+        token,
+        'GET',
+        undefined,
+        ACCOUNT_EXPORT_MAX_BYTES,
+      ),
+    deleteAccount: (
+      input: AccountDeleteInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) =>
+      get(
+        '/v2/account/delete',
+        (v): v is AccountPurgeResult => isAccountPurgeResult(v),
+        signal,
+        token,
+        'POST',
+        accountDeleteInput(input),
+      ),
     feedDismissals: (cursor?: string, token?: string, signal?: AbortSignal) => {
       const params = new URLSearchParams(
         cursor !== undefined ? { cursor } : {},

@@ -706,7 +706,7 @@ test('Learn stays unpublished by default and a server-enabled draft renders sour
     const html = await response.text();
     for (const label of [
       'From a rule to a moving world',
-      'human curriculum review pending',
+      'Sources checked',
       'Follow the source',
       'A small check, not a score',
       'Keep progress in this browser',

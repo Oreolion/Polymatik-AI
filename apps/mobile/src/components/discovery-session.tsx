@@ -26,6 +26,10 @@ import type {
   MemorySettingsSnapshot,
   MemorySettingsUpdate,
 } from '@polymatik/domain-types/memory';
+import type {
+  AccountExportArchive,
+  AccountPurgeResult,
+} from '@polymatik/domain-types/privacy';
 import type { NoteUpdate, QueueUpdate } from '@polymatik/domain-types/study';
 import type { ThemePreference } from '@polymatik/ui-tokens';
 import {
@@ -93,6 +97,11 @@ import {
   updateMobileMemorySettings,
   type MobileMemoryResult,
 } from '../memory';
+import {
+  deleteMobileAccountData,
+  exportMobileAccountData,
+  type MobilePrivacyResult,
+} from '../privacy';
 
 const MAX_REMEMBERED_RESOURCES = 256;
 
@@ -183,6 +192,13 @@ export type MobileAccountSession = {
     input: MemoryDeleteInput,
     signal?: AbortSignal,
   ) => Promise<MobileMemoryResult<MemoryDeleteResult>>;
+  exportAccountData: (
+    signal?: AbortSignal,
+  ) => Promise<MobilePrivacyResult<AccountExportArchive>>;
+  deleteAccountData: (
+    confirm: string,
+    signal?: AbortSignal,
+  ) => Promise<MobilePrivacyResult<AccountPurgeResult>>;
 };
 
 export type MobileLearnSession = {
@@ -866,6 +882,50 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
     [apiConfig, handleSessionExpired],
   );
 
+  const exportAccountData = useCallback(
+    async (
+      signal?: AbortSignal,
+    ): Promise<MobilePrivacyResult<AccountExportArchive>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await exportMobileAccountData(
+        apiConfig,
+        tokenRef.current,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const deleteAccountData = useCallback(
+    async (
+      confirm: string,
+      signal?: AbortSignal,
+    ): Promise<MobilePrivacyResult<AccountPurgeResult>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const currentToken = tokenRef.current;
+      const result = await deleteMobileAccountData(
+        apiConfig,
+        currentToken,
+        confirm,
+        signal,
+      );
+      if (result.status === 'unauthenticated') {
+        void handleSessionExpired();
+      } else if (result.status === 'ready') {
+        if (authConfig) {
+          await revokeMobileSession(authConfig, currentToken).catch(() => {});
+        }
+        await handleSessionExpired();
+      }
+      return result;
+    },
+    [apiConfig, authConfig, handleSessionExpired],
+  );
+
   const toggleSave = useCallback((id: string, resource?: MobileResource) => {
     if (resource && isMobileResource(resource)) {
       setKnownResources((current) => ({ ...current, [resource.id]: resource }));
@@ -936,6 +996,8 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       createMemoryItem,
       patchMemoryItem,
       deleteMemoryItem,
+      exportAccountData,
+      deleteAccountData,
     }),
     [
       signedIn,
@@ -962,6 +1024,8 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       createMemoryItem,
       patchMemoryItem,
       deleteMemoryItem,
+      exportAccountData,
+      deleteAccountData,
     ],
   );
 

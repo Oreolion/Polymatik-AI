@@ -4,6 +4,34 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**26 December — `M6-04a` Account Data Export & Atomic Privacy Purge + Neon `0014` Rollout + Production UI Polish + Handoff V2 Imported:**
+closed the MVP privacy-deletion release blocker (`docs/16`, GDPR Art. 17/20,
+Apple App Store 5.1.1(v)) without weakening `polymatik_app` table privileges.
+Added `@polymatik/domain-types/privacy`, additive
+`db/migrations/0014_account_privacy_purge.sql` (zero-arg `SECURITY DEFINER`
+`polymatik.purge_own_account()`, pinned SHA-256
+`56e40e94ef260eea7daf94e2a5ca19e89f5b42c205cf0a2ef736d31f417089d2`), API
+`GET /v2/account/export` & `POST /v2/account/delete`, Web BFF + `Profile →
+Data & Privacy` UI (`account-privacy.tsx`), Mobile `Profile → Data & Privacy`
+parity (`apps/mobile/src/privacy.ts`, `account-privacy.tsx`,
+`discovery-session.tsx`, `profile.tsx`), `scripts/dev-privacy-rollout.mjs`, and
+added `run_memory_eval.py` to `.github/workflows/ci.yml`. Applied and verified
+`0014` on Neon child `br-muddy-bar-zayn69jl` and shared development
+`br-noisy-poetry-zaka8dav` (both `committed`, `restricted_login_tested`,
+`subject_guard_tested`, `export_tested`, `purge_isolation_tested`,
+`fixtures_removed: true`, `production_changed: false`). Removed user-facing
+preview/draft notes and badges across Web (`discover-client.tsx`,
+`learn/page.tsx`, `learning-journey.tsx`, `resource-state-view.tsx`,
+`globals.css`) and Mobile (`learn-workspace.tsx`, `discovery-screen.tsx`,
+`profile.tsx`) for production readiness. Imported
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md` for the upcoming
+Bookshelves + learning-loop workstream (next ticket: Order 0 save→study→return
+reproduction & gap inventory). Root contracts/spikes `484/484`, real `workerd`
+API+Web runtime `28/28`, mobile Jest Expo `36/36` (`10/10` suites), headless
+Chrome CDP (`1440/768/360/320px` light/dark, `0px` overflow), Python `pytest`
+`176/176` + `run_memory_eval.py` `7/7`, `pnpm lint`, `pnpm typecheck`,
+`pnpm check:api`, and `pnpm build:web` pass. Docs24.
+
 **24 December — `M3-01` + `M3-01m` Explicit & Inferred Memory (Web + Mobile + Python) & Neon `0013` Rollout Verified:**
 added `@polymatik/domain-types/memory` (`selectAgentMemoryContext` with
 confirmed precedence, expiry, consent scope, and `<=8` / `<=1600`-char caps),

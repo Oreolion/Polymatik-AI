@@ -13,6 +13,7 @@ import {
   type PersistedSubject,
 } from '../../account';
 import { MobileAccountMemory } from '../../components/account-memory';
+import { MobileAccountPrivacy } from '../../components/account-privacy';
 import { DiscoveryIcon } from '../../components/discovery-icon';
 import { useDiscoverySession } from '../../components/discovery-session';
 import { Page } from '../../components/page';
@@ -111,7 +112,9 @@ export default function Profile() {
       description={
         signedIn
           ? 'Your account session is verified with the server and stored securely on this device.'
-          : 'Your interests, saved resources and memory belong to you. Sign-in is not available yet; no account information is collected here.'
+          : session.auth.configured
+            ? 'Sign in to sync your interests, Library, study notes, learning paths, and personal memory across devices.'
+            : 'Your interests, saved resources, and memory belong to you.'
       }
     >
       <View
@@ -130,13 +133,13 @@ export default function Profile() {
               ? 'Signed in (verified)'
               : session.auth.configured
                 ? 'Not signed in'
-                : 'Sign-in unavailable in preview'}
+                : 'Sign-in unavailable'}
           </Text>
         </View>
         <View style={styles.row}>
           <Text style={[styles.label, { color: colors.muted }]}>Catalog</Text>
           <Text selectable style={[styles.value, { color: colors.ink }]}>
-            {connected ? 'Connected public catalog' : 'Offline 4-item preview'}
+            {connected ? 'Connected public catalog' : 'Offline sample catalog'}
           </Text>
         </View>
         <View style={styles.row}>
@@ -282,6 +285,8 @@ export default function Profile() {
       )}
 
       {signedIn && <MobileAccountMemory />}
+
+      {signedIn && <MobileAccountPrivacy />}
 
       {signedIn ? (
         <Pressable

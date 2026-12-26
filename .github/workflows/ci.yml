@@ -69,6 +69,8 @@ jobs:
         run: uv run --locked python tests/evaluation/run_discovery_contract.py --output .cache/discovery-contract-eval.json
       - name: Evaluate offline LangGraph discovery workflow without keys
         run: uv run --locked python tests/evaluation/run_discovery_graph.py --output .cache/discovery-graph-eval.json
+      - name: Evaluate offline M3-01 memory context and isolation without keys
+        run: uv run --locked python tests/evaluation/run_memory_eval.py
 
   deploy-preview:
     name: Deploy Cloudflare development preview

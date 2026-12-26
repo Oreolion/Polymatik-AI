@@ -1,5 +1,93 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-26 — `M6-04a` Self-Service Account Data Export & Atomic Privacy Purge (Web + Mobile + API + Additive `0014` SQL + CI Eval Gate)
+
+Owner directs proceeding with the next meaningful production-readiness
+implementation. Addressed the explicit MVP privacy-deletion release blocker in
+`docs/16_SECURITY_PRIVACY_AND_COMPLIANCE.md` (GDPR Art. 17/20, Apple App Store
+Guideline 5.1.1(v), Google Play Data Safety) locally with zero new packages and
+zero remote DB writes.
+
+Implemented locally:
+- **Shared privacy contract (`packages/domain-types/src/privacy.ts`, exported as `@polymatik/domain-types/privacy`):**
+  bounded `AccountExportArchive` (`account-export-v1`, max 256 KiB, never
+  exposes internal `user_id` or auth credentials), strict `AccountDeleteInput`
+  requiring exact confirmation phrase `DELETE MY ACCOUNT`, and
+  `AccountPurgeResult` with per-table row counts.
+- **Local-only additive SQL (`db/migrations/0014_account_privacy_purge.sql`, SHA-256 `56e40e94ef260eea7daf94e2a5ca19e89f5b42c205cf0a2ef736d31f417089d2`):**
+  defines zero-argument `SECURITY DEFINER` function `polymatik.purge_own_account()`
+  with `SET search_path = pg_catalog, polymatik`. Reads only transaction-local
+  `current_setting('polymatik.auth_subject', true)` (raises `42501` if unset),
+  acquires per-subject advisory lock, deletes all private child rows across all
+  11 product tables (`saved_items`, `user_interests`, `feed_batch_items`,
+  `feed_batches`, `feed_dismissals`, `video_queue_items`, `video_queues`,
+  `video_notes`, `learning_path_records`, `user_memories`,
+  `user_memory_settings`), marks `polymatik.users.deleted_at = now()`,
+  `REVOKE ALL FROM PUBLIC`, and `GRANT EXECUTE TO polymatik_app` — preserving
+  `0001`–`0013` and keeping `polymatik_app` free of raw `DELETE`/`UPDATE` on
+  `users` and tombstone tables.
+- **Product API, Worker & shared client (`apps/api/src/privacy-storage.ts`, `index.ts`, `worker.ts`, `packages/api-client/src/index.ts`):**
+  added `GET /v2/account/export` (`profile:read`, `BEGIN READ ONLY` under RLS)
+  and `POST /v2/account/delete` (`library:write` + `interests:write`, CSRF
+  origin / native Bearer mutation guard, `x-polymatik-account`, confirmation
+  phrase validation) with route-template-only logging.
+- **Web BFF & `Profile → Data & Privacy` (`apps/web/src/privacy-api.ts`, `privacy-server.ts`, `account-privacy.ts`, `apps/web/app/api/account/v2/privacy/{export,delete}/route.ts`, `apps/web/app/account-privacy.tsx`, `profile-view.tsx`, `globals.css`):**
+  opt-in `05 / DATA & PRIVACY` section on signed-in Profile supporting portable
+  JSON export (`polymatik-account-export.json`) and a collapsible permanent
+  deletion danger zone requiring `DELETE MY ACCOUNT` + confirm dialog, then
+  invoking `signOut()` automatically.
+- **Mobile `Profile → Data & Privacy` parity (`apps/mobile/src/privacy.ts`, `apps/mobile/src/components/account-privacy.tsx`, `discovery-session.tsx`, `profile.tsx`, `apps/mobile/tests/mobile-privacy.test.tsx`):**
+  encapsulated `exportAccountData` and `deleteAccountData` on `session.account`
+  (automatic Neon session revocation + `SecureStore` wipe after purge), native
+  `Share.share` export + confirmation-gated in-app deletion.
+- **Guarded `0014` rollout operator & CI hardening (`scripts/dev-privacy-rollout.mjs`, `tests/spikes/dev-privacy-rollout.test.mjs`, `.github/workflows/ci.yml`):**
+  pinned `0014` rollout script (`--plan`, `--apply-child`, `--apply-development`,
+  two-user purge isolation + `42501` subject-guard probe, production excluded)
+  and added `tests/evaluation/run_memory_eval.py` to GitHub Actions CI.
+
+Agent-run macOS Neon `0014` rollout & production UI polish (26 December 2026, Node `v24.16.0`):
+- **Neon `0014` child rehearsal (`node scripts/dev-privacy-rollout.mjs --apply-child`):**
+  `br-muddy-bar-zayn69jl` (`ep-muddy-brook-za10nkn1`) — `commit_state: "committed"`,
+  `migrations_applied: ["0014"]`, `restricted_login_tested: true`,
+  `subject_guard_tested: true`, `export_tested: true`,
+  `purge_isolation_tested: true`, `fixtures_removed: true`,
+  `production_changed: false`.
+- **Neon `0014` shared development (`node scripts/dev-privacy-rollout.mjs --apply-development`):**
+  `br-noisy-poetry-zaka8dav` (`ep-muddy-lab-za9hvwfl`) — `commit_state: "committed"`,
+  `migrations_applied: ["0014"]`, `restricted_login_tested: true`,
+  `subject_guard_tested: true`, `export_tested: true`,
+  `purge_isolation_tested: true`, `fixtures_removed: true`,
+  `production_changed: false`.
+- **Production UI preview-note removal (Web + Mobile):**
+  removed `EARLY PREVIEW` badge, Learn `<small>Preview</small>`, Discover
+  `"A small window into Polymatik AI"` callout (in expanded catalog mode),
+  `"THE PREVIEW COLLECTION"` → `"THE COLLECTION"`, `"Editorial preview · human
+  curriculum review pending"` banner and draft wording in `learning-journey.tsx`,
+  `Learn preview — Polymatik AI` → `Learn — Polymatik AI` (keeping `noindex`
+  until human curriculum review), mobile `Draft preview` badge in
+  `learn-workspace.tsx`, signed-in mobile `previewNote` callout and
+  `"Search the preview collection"` → `"Search the catalog"` in
+  `discovery-screen.tsx`, and preview-era copy in `apps/mobile/src/app/(tabs)/profile.tsx`.
+  Updated matching assertions in `tests/contracts/web-runtime.test.mjs`,
+  `scripts/smoke-cloudflare-preview.mjs`, and `apps/mobile/tests/discovery.test.tsx`.
+- **Handoff V2 imported:** copied `POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`
+  into `docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`.
+- **Full verification after UI polish:**
+  - Root contract & spike tests (`pnpm test`): **484/484 passed**.
+  - Real `wrangler`/`workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`): **28/28 passed** (`first SSR: 20ms`, `repeat SSR: 19ms`).
+  - Mobile Jest Expo (`pnpm test:mobile`): **10/10 suites, 36/36 tests passed**.
+  - Headless Chrome CDP (`node tests/helpers/verify-m3-02d-m1-05e-browser.mjs`): **passed** across `1440/768/360/320px` light & dark (`0px` overflow, `0` console/page errors).
+  - Python (`pytest` + `run_memory_eval.py`): **176/176 passed**, memory eval **7/7** (`+3` over static baseline `4/7`, `model_calls: 0`).
+  - `pnpm format`, `pnpm lint` (ESLint `--max-warnings=0` + Prettier), `pnpm typecheck` (all 7 configs), `pnpm check:api`, and `pnpm build:web`: **0 errors**.
+
+Remaining owner-gated steps:
+- Verify GitHub Actions preview deploy smoke after push; run live signed-in
+  walkthrough of export + delete on a disposable test account.
+- Human curriculum sign-off before lifting `/learn` `noindex`; `M2-03` evidence
+  reader LOGIN + `EVIDENCE_HYPERDRIVE` + CC-BY 4.0 pilot; `CD-03b` (`docs/67`).
+- Next ticket: **Order 0** from `docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`
+  (reproduce signed-in save → study → return flow and record exact gaps).
+
 ### 2026-12-24 — `M3-01m` Mobile Profile Memory Parity & `0013` Neon Child + Shared-Dev Rollout Verified
 
 Owner approves finishing `M3-01m` mobile controls, executing the guarded `0013`

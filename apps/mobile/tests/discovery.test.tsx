@@ -33,7 +33,7 @@ describe('native discovery preview', () => {
     const rendered = await renderRouter('./src/app', { initialUrl: '/search' });
     expect(rendered.getPathname()).toBe('/search');
     const tab = await view('search');
-    const search = await tab.findByLabelText('Search the preview collection');
+    const search = await tab.findByLabelText('Search the catalog');
     await fireEvent.press(tab.getByRole('button', { name: 'Computing' }));
     await fireEvent.changeText(search, 'browser');
     expect(

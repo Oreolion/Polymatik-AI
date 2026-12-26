@@ -29,6 +29,16 @@ import type { LibraryV2Repository } from './library-v2';
 import { StudyError, type StudyRepository } from './study.ts';
 import { LearnError, type LearnRepository } from './learn-storage.ts';
 import { MemoryError, type MemoryRepository } from './memory-storage.ts';
+import type { PrivacyRepository } from './privacy-storage.ts';
+import {
+  ACCOUNT_EXPORT_MAX_BYTES,
+  accountDeleteBody,
+  isAccountExportArchive,
+  isAccountPurgeResult,
+  privacyTarget,
+  type AccountExportArchive,
+  type AccountPurgeResult,
+} from '@polymatik/domain-types/privacy';
 import {
   isMemoryDeleteResult,
   isMemoryItem,
@@ -131,6 +141,7 @@ type Options = {
   study?: StudyRepository;
   learn?: LearnRepository;
   memory?: MemoryRepository;
+  privacy?: PrivacyRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
   feedPolicy?: FeedRankingPolicy;
@@ -169,6 +180,8 @@ export function createApi(options: Options = {}) {
       const learnRoute = learn.kind !== 'missing';
       const memory = memoryTarget(url.pathname, '/v2/memory');
       const memoryRoute = memory.kind !== 'missing';
+      const privacy = privacyTarget(url.pathname, '/v2/account');
+      const privacyRoute = privacy.kind !== 'missing';
       const feedRoute = url.pathname === '/v2/feed';
       const evidenceRoute = url.pathname === '/v2/evidence/search';
       const dismissal = libraryTarget(url.pathname, '/v2/feed/dismissals');
@@ -179,6 +192,7 @@ export function createApi(options: Options = {}) {
         studyRoute ||
         learnRoute ||
         memoryRoute ||
+        privacyRoute ||
         libraryRoute ||
         interestsRoute ||
         feedRoute ||
@@ -187,27 +201,31 @@ export function createApi(options: Options = {}) {
       const methods =
         studyRoute || learnRoute
           ? ['GET', 'PUT']
-          : memoryRoute
-            ? memory.kind === 'list'
+          : privacyRoute
+            ? privacy.kind === 'export'
               ? ['GET']
-              : memory.kind === 'settings'
-                ? ['PUT']
-                : memory.kind === 'items'
-                  ? ['POST']
-                  : memory.kind === 'item'
-                    ? ['PATCH', 'DELETE']
-                    : ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
-            : feedRoute || evidenceRoute
-              ? ['POST']
-              : dismissalRoute
-                ? dismissal.kind === 'list'
-                  ? ['GET']
-                  : ['PUT', 'DELETE']
-                : interestsRoute
-                  ? ['GET', 'PUT', 'DELETE']
-                  : library.kind === 'item' || library.kind === 'invalid'
-                    ? ['PUT', 'DELETE']
-                    : ['GET'];
+              : ['POST']
+            : memoryRoute
+              ? memory.kind === 'list'
+                ? ['GET']
+                : memory.kind === 'settings'
+                  ? ['PUT']
+                  : memory.kind === 'items'
+                    ? ['POST']
+                    : memory.kind === 'item'
+                      ? ['PATCH', 'DELETE']
+                      : ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+              : feedRoute || evidenceRoute
+                ? ['POST']
+                : dismissalRoute
+                  ? dismissal.kind === 'list'
+                    ? ['GET']
+                    : ['PUT', 'DELETE']
+                  : interestsRoute
+                    ? ['GET', 'PUT', 'DELETE']
+                    : library.kind === 'item' || library.kind === 'invalid'
+                      ? ['PUT', 'DELETE']
+                      : ['GET'];
       const knownRoute =
         ['/v1/health', '/v1/me', '/v1/resources'].includes(url.pathname) ||
         resourceMatch !== null ||
@@ -249,6 +267,8 @@ export function createApi(options: Options = {}) {
           | MemorySettingsSnapshot
           | MemoryItem
           | MemoryDeleteResult
+          | AccountExportArchive
+          | AccountPurgeResult
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -341,24 +361,32 @@ export function createApi(options: Options = {}) {
               'A verified identity is required.',
             );
           }
-          const scope = evidenceRoute
-            ? 'research:read'
-            : dismissalRoute || memoryRoute
-              ? request.method === 'GET'
-                ? 'interests:read'
-                : 'interests:write'
-              : feedRoute
-                ? 'interests:read'
-                : interestsRoute
-                  ? request.method === 'GET'
-                    ? 'interests:read'
-                    : 'interests:write'
-                  : !libraryRoute && !studyRoute && !learnRoute
-                    ? 'profile:read'
-                    : request.method === 'GET'
-                      ? 'library:read'
-                      : 'library:write';
-          if (!principal.scopes.includes(scope)) {
+          const requiredScopes = privacyRoute
+            ? privacy.kind === 'export'
+              ? ['profile:read']
+              : ['library:write', 'interests:write']
+            : [
+                evidenceRoute
+                  ? 'research:read'
+                  : dismissalRoute || memoryRoute
+                    ? request.method === 'GET'
+                      ? 'interests:read'
+                      : 'interests:write'
+                    : feedRoute
+                      ? 'interests:read'
+                      : interestsRoute
+                        ? request.method === 'GET'
+                          ? 'interests:read'
+                          : 'interests:write'
+                        : !libraryRoute && !studyRoute && !learnRoute
+                          ? 'profile:read'
+                          : request.method === 'GET'
+                            ? 'library:read'
+                            : 'library:write',
+              ];
+          if (
+            !requiredScopes.every((scope) => principal!.scopes.includes(scope))
+          ) {
             return error(403, 'forbidden', 'Required permission is missing.');
           }
           if (
@@ -589,6 +617,75 @@ export function createApi(options: Options = {}) {
               503,
               'memory_unavailable',
               'Account memory access could not be completed.',
+              true,
+            );
+          }
+        }
+        if (privacyRoute && principal) {
+          if (url.searchParams.size)
+            return error(
+              422,
+              'validation_error',
+              'Query parameters are not supported.',
+            );
+          if (privacy.kind === 'export') {
+            const bodyError = await libraryBodyError(request);
+            if (bodyError)
+              return error(
+                bodyError,
+                'validation_error',
+                'Account export requests require an empty body.',
+              );
+            if (!options.privacy)
+              return error(
+                503,
+                'privacy_unavailable',
+                'Account export is not configured yet.',
+                true,
+              );
+            try {
+              const archive = await options.privacy.exportAccount(
+                principal.userId,
+              );
+              if (
+                !isAccountExportArchive(archive) ||
+                new TextEncoder().encode(JSON.stringify(archive)).byteLength >
+                  ACCOUNT_EXPORT_MAX_BYTES
+              )
+                throw new TypeError();
+              return json(archive);
+            } catch {
+              return error(
+                503,
+                'privacy_unavailable',
+                'Account export could not be completed.',
+                true,
+              );
+            }
+          }
+          const parsed = await accountDeleteBody(request);
+          if (parsed.error || !parsed.value)
+            return error(
+              parsed.error ?? 422,
+              'validation_error',
+              'Account deletion requires explicit confirmation.',
+            );
+          if (!options.privacy)
+            return error(
+              503,
+              'privacy_unavailable',
+              'Account deletion is not configured yet.',
+              true,
+            );
+          try {
+            const result = await options.privacy.purgeAccount(principal.userId);
+            if (!isAccountPurgeResult(result)) throw new TypeError();
+            return json(result);
+          } catch {
+            return error(
+              503,
+              'privacy_unavailable',
+              'Account deletion could not be completed.',
               true,
             );
           }
@@ -1043,21 +1140,25 @@ export function createApi(options: Options = {}) {
                   : memory.kind === 'items'
                     ? '/v2/memory/items'
                     : '/v2/memory/items/{id}'
-              : libraryRoute
-                ? library.kind === 'list'
-                  ? libraryV2Route
-                    ? '/v2/library'
-                    : '/v1/library'
-                  : libraryV2Route
-                    ? '/v2/library/{id}'
-                    : '/v1/library/{id}'
-                : resourceV2Match
-                  ? '/v2/resources/{id}'
-                  : resourceMatch
-                    ? '/v1/resources/{id}'
-                    : knownRoute
-                      ? url.pathname
-                      : 'unmatched',
+              : privacyRoute
+                ? privacy.kind === 'export'
+                  ? '/v2/account/export'
+                  : '/v2/account/delete'
+                : libraryRoute
+                  ? library.kind === 'list'
+                    ? libraryV2Route
+                      ? '/v2/library'
+                      : '/v1/library'
+                    : libraryV2Route
+                      ? '/v2/library/{id}'
+                      : '/v1/library/{id}'
+                  : resourceV2Match
+                    ? '/v2/resources/{id}'
+                    : resourceMatch
+                      ? '/v1/resources/{id}'
+                      : knownRoute
+                        ? url.pathname
+                        : 'unmatched',
         status: response.status,
         duration_ms: Date.now() - started,
       };

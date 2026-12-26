@@ -204,7 +204,7 @@ export async function smokePreview(
       524288,
       (body) =>
         body.includes('From a rule to a moving world') &&
-        body.includes('human curriculum review pending') &&
+        body.includes('Sources checked') &&
         body.includes('Open account sync') &&
         /name="robots"[^>]*content="[^"]*noindex/.test(body) &&
         !body.includes('<iframe'),

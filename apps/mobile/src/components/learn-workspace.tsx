@@ -386,19 +386,6 @@ export function LearnWorkspace() {
             <Text style={[styles.eyebrow, { color: colors.teal }]}>
               LEARN · GUIDED PATH
             </Text>
-            <View
-              style={[
-                styles.draftBadge,
-                {
-                  borderColor: colors.controlBorder,
-                  backgroundColor: colors.surface,
-                },
-              ]}
-            >
-              <Text style={[styles.badgeText, { color: colors.muted }]}>
-                Draft preview
-              </Text>
-            </View>
           </View>
 
           <Text
@@ -1781,15 +1768,6 @@ const styles = StyleSheet.create({
   eyebrow: {
     ...typography.native.metadata,
     letterSpacing: 1.5,
-  },
-  draftBadge: {
-    borderWidth: 1,
-    borderRadius: radii.control,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  badgeText: {
-    ...typography.native.metadata,
   },
   displayHeading: {
     ...typography.native.display,

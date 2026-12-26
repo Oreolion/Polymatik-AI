@@ -32,7 +32,7 @@ export default function ResourceStateView({
         : 'Discover';
   return (
     <section className="resource-state" aria-labelledby="resource-state-title">
-      <p className="eyebrow">THE PREVIEW COLLECTION</p>
+      <p className="eyebrow">THE COLLECTION</p>
       <div
         role={
           state.status === 'loading'
@@ -47,7 +47,7 @@ export default function ResourceStateView({
           {state.status === 'loading'
             ? 'Loading its source information. You can return to the collection at any time.'
             : state.status === 'not-found'
-              ? 'Return to the collection to find a resource in this preview.'
+              ? 'Return to the collection to find another resource.'
               : 'Please try again. Your device Library has not changed.'}
         </p>
       </div>

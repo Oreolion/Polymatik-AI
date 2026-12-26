@@ -5,7 +5,7 @@ import { learningPreviewEnabled, pathStepId } from '../../src/learning-path';
 import { requestResourceDetail } from '../../src/resource-request';
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Learn preview — Polymatik AI',
+  title: 'Learn — Polymatik AI',
   robots: { index: false, follow: false },
 };
 export default async function LearnPage({

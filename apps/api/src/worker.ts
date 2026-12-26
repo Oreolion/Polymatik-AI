@@ -20,6 +20,7 @@ import { workerEvidenceReader } from './evidence-postgres';
 import { workerStudy } from './study';
 import { workerLearnStorage } from './learn-storage';
 import { workerMemoryStorage } from './memory-storage';
+import { workerPrivacyStorage } from './privacy-storage';
 
 const unavailable = () =>
   Response.json(
@@ -54,6 +55,7 @@ export default {
     const study = workerStudy(env, ctx);
     const learn = workerLearnStorage(env, ctx);
     const memory = workerMemoryStorage(env, ctx);
+    const privacy = workerPrivacyStorage(env, ctx);
     // Misconfigured optional research must not take down the catalog or accounts.
     let evidence;
     try {
@@ -78,6 +80,7 @@ export default {
       ...(study ? { study } : {}),
       ...(learn ? { learn } : {}),
       ...(memory ? { memory } : {}),
+      ...(privacy ? { privacy } : {}),
       ...(feedStorage ? { feedDismissals: feedStorage } : {}),
       feedPolicy,
       ...(catalogV2Query

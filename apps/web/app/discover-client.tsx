@@ -617,7 +617,6 @@ export default function DiscoverClient({
         <a href="/learn" aria-current={learningPage ? 'page' : undefined}>
           <Icon name="learn" />
           <span>Learn</span>
-          <small>Preview</small>
         </a>
       ) : (
         <span className="nav-unavailable" aria-disabled="true">
@@ -676,7 +675,6 @@ export default function DiscoverClient({
           >
             <Icon name={isDark ? 'sun' : 'moon'} />
           </button>
-          <span className="preview-badge">EARLY PREVIEW</span>
         </div>
       </aside>
       <div className="workspace">
@@ -829,19 +827,18 @@ export default function DiscoverClient({
                     : 'Ideas worth pausing for. Perspectives worth exploring. A starting point for your next rabbit hole.'}
                 </p>
               </div>
-              <div className="preview-note">
-                <span className="note-symbol" aria-hidden="true">
-                  i
-                </span>
-                <p>
-                  <strong>A small window into Polymatik AI.</strong>{' '}
-                  {view === 'library'
-                    ? 'Saves stay in this browser, visible to anyone using this browser profile. They are not synced to an account.'
-                    : expandedCatalog
-                      ? 'Explore a handpicked collection, or choose For you to start from your saved interests. Card saves stay in this browser. Open a resource to save it to your account.'
-                      : 'A handpicked collection, not personalized. Saves stay in this browser only.'}
-                </p>
-              </div>
+              {(!expandedCatalog || view === 'library') && (
+                <div className="preview-note">
+                  <span className="note-symbol" aria-hidden="true">
+                    i
+                  </span>
+                  <p>
+                    {view === 'library'
+                      ? 'Browser saves stay on this device and are not synced to an account.'
+                      : 'Explore the collection. Saves are not personalized and stay in this browser only.'}
+                  </p>
+                </div>
+              )}
               <div className="discovery-layout">
                 <div
                   className="feed"
@@ -862,7 +859,7 @@ export default function DiscoverClient({
                         ? 'DEVICE LIBRARY'
                         : personalized
                           ? 'YOUR SELECTION'
-                          : 'THE PREVIEW COLLECTION'}
+                          : 'THE COLLECTION'}
                     </span>
                   </div>
                   {expandedCatalog && view === 'discover' && (
@@ -1001,7 +998,7 @@ export default function DiscoverClient({
                           </h3>
                           <p>
                             Your device Library has not changed. You can open
-                            your saved preview resources while the collection is
+                            your saved resources while the collection is
                             unavailable.
                           </p>
                           <nav
@@ -1118,7 +1115,7 @@ export default function DiscoverClient({
                           </h3>
                           <p>
                             {emptyCatalog
-                              ? 'There are no resources to explore yet. Your saved preview resources remain in Library.'
+                              ? 'There are no resources to explore yet. Your saved resources remain in Library.'
                               : view === 'library' && saved.length === 0
                                 ? 'Save a resource in Discover and it will be waiting here.'
                                 : !hasFilters &&

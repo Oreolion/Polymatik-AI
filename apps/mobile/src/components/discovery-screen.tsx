@@ -718,19 +718,17 @@ export function DiscoveryScreen({ mode }: { mode: Mode }) {
           ? 'The ideas you chose to keep, ready when you are.'
           : 'Ideas worth pausing for. Perspectives worth exploring. A starting point for your next rabbit hole.'}
       </Text>
-      <View style={[styles.previewNote, { borderColor: colors.controlBorder }]}>
-        <Text selectable style={[styles.metadata, { color: colors.muted }]}>
-          {isAccountLibrary
-            ? 'Private account Library. Syncs with your Polymatik AI account. Saving never claims mastery.'
-            : isForYou
-              ? 'Deterministic selection shaped by your chosen subjects, with open exploration. Set-aside choices stay private to your account.'
-              : connected
-                ? signedIn
-                  ? 'Reviewed public catalog. Saves go directly to your private account Library.'
-                  : 'Reviewed public catalog. Not personalized yet. Saves last for this app session; they reset when the app restarts and do not sync with web.'
-                : 'Four handpicked resources. Not personalized. Saves last for this app session; they reset when the app restarts and do not sync with web.'}
-        </Text>
-      </View>
+      {!signedIn && (
+        <View
+          style={[styles.previewNote, { borderColor: colors.controlBorder }]}
+        >
+          <Text selectable style={[styles.metadata, { color: colors.muted }]}>
+            {connected
+              ? 'Saves last for this app session. Sign in on Profile to sync your Library across devices.'
+              : 'Offline sample catalog. Saves last for this app session.'}
+          </Text>
+        </View>
+      )}
       {mode === 'discover' && signedIn && (
         <View style={styles.scopeRow}>
           <Pressable
@@ -797,9 +795,7 @@ export function DiscoveryScreen({ mode }: { mode: Mode }) {
       <TextInput
         ref={search}
         accessibilityLabel={
-          connected
-            ? 'Search the reviewed catalog'
-            : 'Search the preview collection'
+          connected ? 'Search the reviewed catalog' : 'Search the catalog'
         }
         placeholder="Search ideas, subjects, sources…"
         placeholderTextColor={colors.muted}

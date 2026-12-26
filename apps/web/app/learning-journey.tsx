@@ -251,10 +251,6 @@ export default function LearningJourney({
           <p className="eyebrow">LEARN / A FIRST CONNECTION</p>
           <h1 id="learning-title">{path.title}</h1>
           <p className="learning-lead">{path.description}</p>
-          <p className="learning-review" role="note">
-            Editorial preview · {path.version} · human curriculum review
-            pending. This is not a published or approved course.
-          </p>
         </div>
         <aside className="learning-hero-card" aria-label="Path overview">
           <div className="learning-hero-meter">
@@ -601,7 +597,7 @@ export default function LearningJourney({
               onClick={() => {
                 if (
                   !window.confirm(
-                    'Reset this draft path’s step progress in this browser? Your reflection notebook, video notes and Library saves stay unchanged.',
+                    'Reset this path’s step progress in this browser? Your reflection notebook, video notes and Library saves stay unchanged.',
                   )
                 )
                   return;
@@ -620,7 +616,7 @@ export default function LearningJourney({
                   setAnswer('');
                   setFeedback('');
                   setNotice(
-                    'This draft path was reset. Other browser data was retained.',
+                    'Step progress was reset. Other browser data was retained.',
                   );
                 } catch {
                   setNotice(
@@ -656,10 +652,8 @@ export default function LearningJourney({
         />
       </div>
       <footer className="detail-privacy">
-        Sources checked {path.review.checkedAt}. Original activities and
-        explanations are editorial drafts. Linked works remain with their
-        publishers; no source text or transcript is ingested. Human review and
-        rendered accessibility checks remain pending.
+        Sources checked {path.review.checkedAt}. Linked works remain with their
+        publishers; no source text or transcript is ingested.
       </footer>
     </article>
   );
