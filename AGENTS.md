@@ -53,6 +53,34 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 26 December 2026
+- **Handoff V2 Order 0 (`save → study → return` browser reproduction, `/library` >5-item bugfix, & study-note auto-resume):**
+  traced one signed-in learner end-to-end against the real built Web Worker +
+  Product API (`startAccountWebWorker()`) in headless Chrome CDP
+  (`tests/helpers/verify-save-study-return-browser.mjs`) and fixed the first
+  two concrete transition breaks uncovered: (1) `apps/web/src/account-library-v2.ts`
+  still validated `readLibraryPage` against hardcoded `5` instead of
+  `LIBRARY_PAGE_LIMIT` (`10`), causing a `502` load error on `/library` for
+  every signed-in user with 6+ saved resources (fixed + updated stale copy in
+  `account-library-v2.tsx`); (2) returning from `/library` (`Continue learning`
+  `Open lesson & notes →` or a saved Video) left `AccountStudy` collapsed and
+  unloaded below the empty browser-only notebook — added pure
+  `shouldAutoResumeAccountStudy(returnTo)` (`resource-navigation.ts`), promoted
+  & auto-resumed `AccountStudy` above the fold on `from=account-library` while
+  keeping Discover visits strictly closed with zero implicit private reads,
+  preserved `from=account-library` on Account Watch later links
+  (`account-study.tsx`), updated stale video footer copy
+  (`resource-detail-view.tsx`), and reconciled stale `"Mobile implementation is
+  parked"` status in `README.md`. Verified: `verify-save-study-return-browser.mjs`
+  (Discover → Save → Study → Library → Resume → Update → Reload → `360px`
+  mobile → `alice`/`bob` isolation, `0px` overflow, `0` console/page errors,
+  screenshots visually verified), root contracts/spikes `486/486` (including new
+  `tests/contracts/study-return.test.mjs` and `library-v2.test.mjs` 8-item
+  regression), real `workerd` API+Web runtime `28/28`, live preview smoke `9/9`,
+  `pnpm lint`, `pnpm typecheck`, and `pnpm build:web` pass. Recorded remaining
+  gaps for **Order 1** (independent explanation & application check with
+  assistance level, rubric feedback, and follow-up) and **Orders 3–4** (private
+  named shelves on Web + Expo; non-video resource study notes in Order 6).
+  Docs24.
 - **`M6-04a` Account Data Export & Atomic Privacy Purge + Neon `0014` Rollout + Production UI Polish + Handoff V2 Imported:**
   closed the `docs/16` MVP privacy-deletion release blocker (GDPR Art. 17/20,
   Apple App Store 5.1.1(v)) without granting raw `DELETE` on `users` or

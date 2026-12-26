@@ -6,7 +6,13 @@ import VideoNotebook from './video-notebook';
 import VideoQueue from './video-queue';
 import ActionIcon from './action-icon';
 
-export default function ResourceVideo({ resource }: { resource: WebResource }) {
+export default function ResourceVideo({
+  resource,
+  resumeAccountStudy = false,
+}: {
+  resource: WebResource;
+  resumeAccountStudy?: boolean;
+}) {
   const [opened, setOpened] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const player = useRef<HTMLIFrameElement>(null);
@@ -99,7 +105,11 @@ export default function ResourceVideo({ resource }: { resource: WebResource }) {
             </p>
           </aside>
         </div>
-        <VideoNotebook key={resource.id} resource={resource} />
+        <VideoNotebook
+          key={resource.id}
+          resource={resource}
+          resumeAccountStudy={resumeAccountStudy}
+        />
       </div>
       <VideoQueue resource={resource} closePlayer={() => setOpened(false)} />
     </section>

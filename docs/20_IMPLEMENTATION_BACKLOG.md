@@ -4,6 +4,31 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**26 December — Handoff V2 Order 0 (`save → study → return` reproduction, `/library` 10-item client fix & study-note auto-resume):**
+reproduced the signed-in `Discover → Save → Study → Library → Resume → Update →
+Reload → Cross-account isolation` flow in real headless Chrome CDP against the
+built Next.js Cloudflare Worker (`tests/helpers/verify-save-study-return-browser.mjs`).
+Uncovered and fixed two real breaks: (1) `apps/web/src/account-library-v2.ts`
+rejected default 6–10 item `/v2/library` pages with `502` because it still
+checked `input.limit ?? 5` instead of `LIBRARY_PAGE_LIMIT` (`10`), breaking
+`/library` for every learner with 6+ saves; (2) returning via `/library`
+(`Continue learning` `Open lesson & notes →` or a saved Video) opened with
+`AccountStudy` collapsed and unloaded beneath the empty browser-only notebook.
+Added `shouldAutoResumeAccountStudy(returnTo)` (`resource-navigation.ts`),
+auto-resumed and promoted `AccountStudy` above the fold only on explicit
+`from=account-library` returns (keeping Discover visits strictly closed with
+zero implicit reads), preserved `from=account-library` on Account Watch later
+links, fixed stale footer copy (`resource-detail-view.tsx`) and stale
+`README.md` mobile status, and added deterministic regression tests
+(`tests/contracts/study-return.test.mjs`, `tests/contracts/library-v2.test.mjs`).
+Verified: browser E2E passed (`0px` overflow at `1440px`/`360px`, `0`
+console/page errors), `pnpm test` `486/486`, `workerd` API+Web `28/28`, live
+preview smoke `9/9`, `pnpm lint`, `pnpm typecheck`, `pnpm build:web` pass.
+Next ticket: **Order 1** (independent explanation & application check with
+assistance level, rubric feedback, learner correction, and follow-up) or
+**Order 3** (private named shelves) from
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`. Docs24.
+
 **26 December — `M6-04a` Account Data Export & Atomic Privacy Purge + Neon `0014` Rollout + Production UI Polish + Handoff V2 Imported:**
 closed the MVP privacy-deletion release blocker (`docs/16`, GDPR Art. 17/20,
 Apple App Store 5.1.1(v)) without weakening `polymatik_app` table privileges.

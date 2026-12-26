@@ -30,14 +30,20 @@ const empty: StudyDraft = {
 export default function AccountStudy({
   resource,
   browserDraft,
+  autoResume = false,
 }: {
   resource: WebResource;
   browserDraft: StudyDraft;
+  autoResume?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const [openedOnce, setOpenedOnce] = useState(false);
+  const [open, setOpen] = useState(autoResume);
+  const [openedOnce, setOpenedOnce] = useState(autoResume);
   return (
-    <section className="account-study" aria-label="Private account study">
+    <section
+      id="account-study"
+      className="account-study"
+      aria-label="Private account study"
+    >
       <p className="eyebrow">CONTINUE ON ANOTHER DEVICE</p>
       <h3>Private account study</h3>
       <p>
@@ -60,7 +66,11 @@ export default function AccountStudy({
       </button>
       <div hidden={!open}>
         {openedOnce && (
-          <ManagedStudy resource={resource} browserDraft={browserDraft} />
+          <ManagedStudy
+            resource={resource}
+            browserDraft={browserDraft}
+            autoResume={autoResume}
+          />
         )}
       </div>
     </section>
@@ -69,6 +79,7 @@ export default function AccountStudy({
 function ManagedStudy(props: {
   resource: WebResource;
   browserDraft: StudyDraft;
+  autoResume: boolean;
 }) {
   const { client, loadFailed } = useManagedClient();
   if (loadFailed)
@@ -91,6 +102,7 @@ function SessionStudy({
   client: AuthClient;
   resource: WebResource;
   browserDraft: StudyDraft;
+  autoResume: boolean;
 }) {
   const { data, isPending, error } = client.useSession();
   if (isPending && !data?.user) return <p role="status">Checking account…</p>;
@@ -115,11 +127,13 @@ function StudyEditor({
   browserDraft,
   accountId,
   sessionReady,
+  autoResume,
 }: {
   resource: WebResource;
   browserDraft: StudyDraft;
   accountId: string;
   sessionReady: boolean;
+  autoResume: boolean;
 }) {
   const [note, setNote] = useState<StudySnapshot | null>(null),
     [queue, setQueue] = useState<QueueSnapshot | null>(null);
@@ -131,11 +145,20 @@ function StudyEditor({
   // Sign-out (no user) and account switching still unmount the old keyed editor.
   const blocked = accessBlocked || !sessionReady;
   const [message, setMessage] = useState(
-    'Account notes load only when you choose Load account notes.',
+    autoResume
+      ? 'Resuming your private account notes…'
+      : 'Account notes load only when you choose Load account notes.',
   );
   const [titles, setTitles] = useState<Record<string, string>>({});
   const active = useRef<AbortController | null>(null);
+  const resumedOnce = useRef(false);
   useEffect(() => () => active.current?.abort(), []);
+  useEffect(() => {
+    if (!autoResume || !sessionReady || accessBlocked || resumedOnce.current)
+      return;
+    resumedOnce.current = true;
+    void run(loadNote);
+  }, [autoResume, sessionReady, accessBlocked]);
   useEffect(() => {
     const leaving = (event: BeforeUnloadEvent) => {
       if (dirty) {
@@ -539,7 +562,9 @@ function StudyEditor({
               <li key={id}>
                 <div className="video-queue-title">
                   {titles[id] || id === resource.id ? (
-                    <a href={`/resource/${id}?kind=Video#resource-video`}>
+                    <a
+                      href={`/resource/${encodeURIComponent(id)}?from=account-library#resource-video`}
+                    >
                       {titles[id] ?? resource.title}
                     </a>
                   ) : (

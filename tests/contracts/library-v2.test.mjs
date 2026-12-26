@@ -490,4 +490,31 @@ test('browser copy validates a five-item batch before writes and retains confirm
     (error) =>
       error instanceof Error && 'status' in error && error.status === 502,
   );
+  // Regression (Order 0): default Library page size is LIBRARY_PAGE_LIMIT (10),
+  // so accounts with 6–10 saves must load cleanly instead of failing client validation with 502.
+  const eightItems = Array.from({ length: 8 }, (_, i) => ({
+    id: `fixture-${i}`,
+    resource: { ...resource, id: `fixture-${i}` },
+  }));
+  const loaded = await readLibraryPage(
+    {},
+    {
+      accountId: 'alice',
+      fetch: async () =>
+        Response.json({ items: eightItems, next_cursor: null }),
+    },
+  );
+  assert.equal(loaded.items.length, 8);
+  await assert.rejects(
+    readLibraryPage(
+      { limit: 5 },
+      {
+        accountId: 'alice',
+        fetch: async () =>
+          Response.json({ items: eightItems, next_cursor: null }),
+      },
+    ),
+    (error) =>
+      error instanceof Error && 'status' in error && error.status === 502,
+  );
 });

@@ -8,7 +8,10 @@ import ResourceAccountSave from './resource-account-save';
 import ResourceResearch from './resource-research';
 import ActionIcon from './action-icon';
 import type { CollectionView } from '../src/resource-navigation';
-import { resourceReturnHref } from '../src/resource-navigation';
+import {
+  resourceReturnHref,
+  shouldAutoResumeAccountStudy,
+} from '../src/resource-navigation';
 
 const readingGuide: Record<WebResource['kind'], string> = {
   Article:
@@ -103,7 +106,13 @@ export default function ResourceDetailView({
         {accountSaving && <ResourceAccountSave id={resource.id} />}
       </header>
       {resource.kind === 'Video' ? (
-        <ResourceVideo key={resource.id} resource={resource} />
+        <ResourceVideo
+          key={resource.id}
+          resource={resource}
+          resumeAccountStudy={
+            accountSaving && shouldAutoResumeAccountStudy(returnTo)
+          }
+        />
       ) : (
         <ResourceArt resource={resource} detail />
       )}
@@ -169,7 +178,7 @@ export default function ResourceDetailView({
         </p>
         <p>
           {resource.kind === 'Video'
-            ? 'Video playback stays with its hosting provider. Optional lesson notes and check-ins are browser-only; saves do not record playback.'
+            ? 'Video playback stays with its hosting provider. Browser notes stay on this device; private account study saves only when you choose. Saves do not record playback.'
             : 'This page contains resource metadata, not the original work or a personalized recommendation.'}
         </p>
       </footer>

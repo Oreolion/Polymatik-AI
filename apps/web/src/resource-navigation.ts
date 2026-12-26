@@ -29,3 +29,8 @@ export function returnView(value: unknown): CollectionView {
 export function resourceReturnHref(view: CollectionView) {
   return view === 'account-library' ? '/library' : `/#${view}`;
 }
+
+/** Auto-open private account study only when the learner explicitly resumed from Account Library. */
+export function shouldAutoResumeAccountStudy(view: CollectionView) {
+  return view === 'account-library';
+}

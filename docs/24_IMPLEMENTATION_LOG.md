@@ -1,5 +1,67 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-26 — Handoff V2 Order 0: Signed-in `save → study → return` Browser Reproduction, `/library` 10-Item Bugfix & Study Resume
+
+Executed Order 0 from `docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`
+against HEAD `6189262` (`master`) using real headless Chrome CDP against the
+built Next.js Cloudflare Worker (`startAccountWebWorker()`).
+
+Observed breaks & smallest fixes delivered:
+- **Critical `/library` break for 6+ saved resources (`apps/web/src/account-library-v2.ts`, `apps/web/app/account-library-v2.tsx`):**
+  `readLibraryPage` still validated `value.items.length > (input.limit ?? 5)`
+  even though `LIBRARY_PAGE_LIMIT` is `10` (`packages/domain-types/src/account-v2.ts`).
+  Any signed-in learner saving a 6th resource immediately hit a `502` error on
+  `/library`. Switched the default check to `LIBRARY_PAGE_LIMIT` (`10`), updated
+  stale UI copy (`five at a time` → `ten at a time`), and added an 8-item
+  default-page regression test in `tests/contracts/library-v2.test.mjs`.
+- **Broken return-to-study transition (`apps/web/src/resource-navigation.ts`, `resource-detail-view.tsx`, `resource-video.tsx`, `video-notebook.tsx`, `account-study.tsx`, `globals.css`):**
+  returning from `/library` (`Continue learning` → `Open lesson & notes →` or a
+  saved Video) left `AccountStudy` collapsed (`open = false`), unloaded
+  (`note = null`), and buried below the empty browser-only notebook. Added
+  `shouldAutoResumeAccountStudy(returnTo)` (`true` only for `'account-library'`),
+  promoted and auto-loaded `AccountStudy` above the fold on `from=account-library`
+  returns while keeping Discover visits closed with zero implicit private reads
+  and zero private data in SSR HTML. Preserved `from=account-library` on Account
+  Watch later links (`account-study.tsx`) and corrected stale `"browser-only"`
+  video footer copy (`resource-detail-view.tsx`).
+- **Stale documentation reconciled (`README.md`):** replaced the outdated
+  `"Mobile implementation is parked"` notice with the verified cross-platform
+  status (Web, Cloudflare API, Expo Mobile 36/36 tests, Neon `0001`–`0014`).
+- **Regression harness (`tests/helpers/verify-save-study-return-browser.mjs`, `tests/contracts/study-return.test.mjs`):**
+  added end-to-end real-Chrome CDP verification covering Discover privacy
+  boundary → Save to account → Study note/timestamp/Watched save → Account Watch
+  later add → fresh-storage `/library` return → immediate above-the-fold note &
+  timestamp resume → update & reload persistence → `360px` mobile layout →
+  `alice`/`bob` cross-account isolation.
+
+Exact remaining gaps mapped for subsequent Handoff V2 tickets:
+- **Non-Video study notes (Order 6):** `video_notes` / `apps/api/src/study.ts`
+  and `ResourceDetailView` currently support private study notes only for
+  `kind === 'Video'` (Articles, Books, Chapters, Courses, Interactives, Poems
+  have no saved question/locator surface yet).
+- **Resource detail saved-state awareness (minor):** `ResourceAccountSave`
+  starts in `'idle'` on every page load (idempotent `PUT`, no extra read on
+  Discover, but shows `"Save to account"` again on revisit).
+- **Independent explanation, rubric feedback & assistance level (Order 1):**
+  `Learn` currently has bounded numeric concept checks and freeform reflections,
+  not yet the pilot feedback-oscillation explanation & delayed-thermostat
+  transfer exercise with recorded assistance level, rubric feedback, and
+  follow-up routing.
+- **Memory-driven next suggestion (Order 2)** and **Private named bookshelves
+  (Orders 3–4):** not yet wired into Library/Learn UI.
+
+Agent-run macOS verification (26 December 2026, Node `v24.16.0`):
+- `node tests/helpers/verify-save-study-return-browser.mjs`: **passed**
+  (`0px` overflow at `1440px` & `360px`, `0` iframes, `0` console/page errors;
+  screenshots visually inspected under `.cache/verification/order-0-save-study-return/`).
+- `pnpm test`: **486/486 passed** (including `study-return.test.mjs` and
+  `library-v2.test.mjs` 8-item regression).
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`):
+  **28/28 passed** (`first SSR: 27ms`, `repeat SSR: 22ms`).
+- Live preview smoke (`node scripts/smoke-cloudflare-preview.mjs` against
+  deployed `6189262`): **9/9 passed**.
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm build:web`: **0 errors**.
+
 ### 2026-12-26 — `M6-04a` Self-Service Account Data Export & Atomic Privacy Purge (Web + Mobile + API + Additive `0014` SQL + CI Eval Gate)
 
 Owner directs proceeding with the next meaningful production-readiness

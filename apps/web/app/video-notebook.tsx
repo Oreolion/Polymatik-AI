@@ -19,7 +19,13 @@ const empty: StudyDraft = {
   watched: false,
   practiced: false,
 };
-export default function VideoNotebook({ resource }: { resource: WebResource }) {
+export default function VideoNotebook({
+  resource,
+  resumeAccountStudy = false,
+}: {
+  resource: WebResource;
+  resumeAccountStudy?: boolean;
+}) {
   const [draft, setDraft] = useState<StudyDraft>(empty);
   const [ready, setReady] = useState(false);
   const [remember, setRemember] = useState(false);
@@ -182,6 +188,14 @@ export default function VideoNotebook({ resource }: { resource: WebResource }) {
       : null;
   return (
     <aside className="video-notebook" aria-labelledby="lesson-notes-heading">
+      {resumeAccountStudy && (
+        <AccountStudy
+          key={resource.id}
+          resource={resource}
+          browserDraft={draft}
+          autoResume
+        />
+      )}
       <p className="eyebrow">MAKE THE IDEA YOURS</p>
       <h3 id="lesson-notes-heading">Your lesson notes</h3>
       <p className="video-local-scope">
@@ -319,11 +333,13 @@ export default function VideoNotebook({ resource }: { resource: WebResource }) {
           browser data can be cleared.
         </p>
       )}
-      <AccountStudy
-        key={resource.id}
-        resource={resource}
-        browserDraft={draft}
-      />
+      {!resumeAccountStudy && (
+        <AccountStudy
+          key={resource.id}
+          resource={resource}
+          browserDraft={draft}
+        />
+      )}
     </aside>
   );
 }

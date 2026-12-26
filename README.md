@@ -12,23 +12,24 @@ durable record of the learner's work.
 
 ## Status
 
-**Active development; web and backend first.** Mobile implementation is parked.
+**Active cross-platform development (Web, Cloudflare API, Expo Mobile, and Python Agent).**
 The hosted preview is a development environment, not a production release.
 The [verification ledger](docs/24_IMPLEMENTATION_LOG.md) separates deployed
-features, local implementation, owner confirmations and remaining acceptance work.
-The current [discovery and video checkpoint](docs/63_DISCOVERY_LEARNING_CHECKPOINT.md)
-lists the prepared changes, exact checks and commands before a development-preview push.
+features, shared-development migrations (`0001`–`0014`), local implementation,
+owner confirmations, and remaining acceptance work.
+See [POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md](docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md)
+for the active Bookshelves and learning-loop roadmap.
 
-| Area              | Current capability                                                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Discover          | Reviewed catalog, integrated search, subject and content-type controls, ten-item pagination and filter restoration; latest UI changes are local, with rendered acceptance pending |
-| Resource details  | Attributed description, clickable breadcrumbs and an **Open source** action                                                                               |
-| Library           | Dedicated private account Library, direct account saving from resource pages, and separate browser saves with explicit copying                            |
-| Accounts          | Google sign-in through Neon-managed Auth; new header entry and dedicated sign-in/registration page; API session revalidation                              |
-| Interests         | Optional welcome, skip and later editing in Profile; fourteen subjects; up to five selected (development migration verified)                                                              |
-| For you           | New local checkpoint: deterministic subject-aware selection, varied exploration and explanations                                                          |
-| Appearance        | Light/dark controls using a sun/moon toggle                                                                                                               |
-| Resource research | New local question-to-source workspace, authenticated web/API/Python lookup, attributed passages and cancel/retry; live corpus/service setup remains open |
+| Area               | Current capability                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Discover           | Reviewed 149-item catalog, integrated search, subject/format filters, 10-item pagination, and interest-aware `For you` ranking (`interest-pool-v2`)     |
+| Resource details   | Attributed description, clickable breadcrumbs, **Open source**, direct account saving, Video study notes & Watch later, and grounded Research deep-dive |
+| Library            | Dedicated private account Library (10 items/page), **Continue learning** Watch later shelf with automatic study-note resume, and separate browser saves |
+| Learn              | Guided 5-step path with interactive micro-lab, reflection notebook, review workspace, and cross-device Account Learn sync (`0012`)                      |
+| Accounts & Privacy | Google sign-in via Neon Auth (Web + Expo mobile PKCE), self-service JSON export (`GET /v2/account/export`), and atomic account purge (`0014`)           |
+| Interests & Memory | Optional onboarding/Profile interests (14 subjects, up to 5) and opt-in explicit/inferred Memory controls (`0013`) across Web, Mobile, and Python agent |
+| Mobile (Expo)      | Native iOS/Android parity across Discover, Search, Library, Learn, Video Study, Research, Interests, Memory, and Data & Privacy (36/36 Jest Expo tests) |
+| Appearance         | Light/dark controls across Web and Mobile using shared Living Atlas tokens                                                                              |
 
 The expanded shared-development catalog now contains **149 public resources**.
 The owner verified the ordered rollout through the restricted application login;

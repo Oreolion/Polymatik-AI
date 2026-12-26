@@ -160,7 +160,7 @@ export default function ExpandedAccountLibrary({
         Keep a thread to return to.
       </h2>
       <p>
-        Your saved resources, five at a time. Saving records curiosity, not
+        Your saved resources, ten at a time. Saving records curiosity, not
         learning progress.
       </p>
       {loading ? (

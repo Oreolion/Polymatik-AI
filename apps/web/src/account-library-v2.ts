@@ -1,4 +1,5 @@
 import {
+  LIBRARY_PAGE_LIMIT,
   isLibraryPage,
   isLibraryChange,
   librarySearch,
@@ -57,7 +58,10 @@ export async function readLibraryPage(
   options: Options,
 ) {
   const value = await request('GET', `?${librarySearch(input)}`, options);
-  if (!isLibraryPage(value) || value.items.length > (input.limit ?? 5))
+  if (
+    !isLibraryPage(value) ||
+    value.items.length > (input.limit ?? LIBRARY_PAGE_LIMIT)
+  )
     throw new AccountLibraryError(502);
   return value;
 }
