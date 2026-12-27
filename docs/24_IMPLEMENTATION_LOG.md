@@ -1,5 +1,58 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-27 — Handoff V2 Order 2: Memory-Informed Suggested Next & Disabled-Memory Exclusion
+
+Owner approves proceeding with Order 2 from
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md` against HEAD
+`44ef074` (`master`).
+
+Implemented with zero new SQL migrations (reusing `0013` Memory and `0007`
+Interests):
+- **Shared deterministic recommendation engine (`packages/domain-types/src/next-recommendation.ts`, exported as `@polymatik/domain-types/next-recommendation`):**
+  - `selectNextRecommendation` (`memory-next-v1`) delegates exclusively to
+    `selectAgentMemoryContext()` from `@polymatik/domain-types/memory`,
+    guaranteeing globally paused Memory (`memory_enabled: false`), per-item
+    `disabled`/`profile` scopes, expired items, deleted items, and overridden
+    unconfirmed items are excluded before scoring and never appear in reasons
+    or provenance.
+  - Confirmed corrected Memory overrides inferred items of the same kind;
+    semantic Memory avoids repeating introductory concepts while preferring
+    deeper/transfer candidates; bookmarks never imply competence; paused or
+    empty Memory falls back cleanly to learning gaps, declared interests, and
+    balanced exploration.
+  - Supports explicit steering controls (`too_advanced`, `already_know`,
+    `less_like_this`, `helpful`) and returns transparent `whyDetails` +
+    `matchedMemory` provenance (or `primary: null` when no eligible candidate
+    remains).
+- **Web `Suggested next` UI (`apps/web/src/suggested-next.ts`, `apps/web/app/suggested-next.tsx`, `library-view.tsx`, `learning-inquiry.tsx`, `globals.css`):**
+  - Mounted opt-in (`Open suggested next`, zero implicit private reads) on
+    `/library` (`03 / SUGGESTED NEXT`) and inside `/learn`'s Inquiry Studio
+    account sync panel.
+  - Renders `Memory active` / `Memory paused (excluded)` / `No active memory
+    used` badge, expandable `Why this?` disclosure with direct links to
+    `Profile → Memory & interests`, `Too advanced` / `Already know this` /
+    `Less like this` / `Helpful` buttons, `Refresh with latest Memory`, and
+    immediate state clearing on account switch (`key={accountId}`).
+- **Tests, offline A/B evaluation & CI (`tests/contracts/next-recommendation.test.mjs`, `tests/evaluation/next-recommendation-fixtures.json`, `tests/evaluation/run_next_recommendation_eval.mjs`, `tests/helpers/expanded-accounts.mjs`, `tests/helpers/verify-order2-suggested-next-browser.mjs`, `package.json`, `.github/workflows/ci.yml`):**
+  wired contract tests into `pnpm test` and offline A/B eval into CI.
+
+Agent-run macOS verification (27 December 2026, Node `v24.16.0`):
+- Offline A/B evaluation (`node tests/evaluation/run_next_recommendation_eval.mjs`):
+  **8/8 passed** (`+3` over no-memory baseline `5/8`, `no_leak: true` on every
+  case, `model_calls: 0`, fixture SHA-256
+  `045621b394b619e298f1e4d35b6d16180b91f62758d3f5e18fb1347dcf5cf62f`).
+- Real Chrome CDP Order 2 walkthrough (`node tests/helpers/verify-order2-suggested-next-browser.mjs`):
+  **passed** against the real built Web Worker (`collapsed-default →
+  no-memory-baseline → approved-memory-shifts-suggestion → why-this-provenance →
+  steering-controls → paused-memory-strictly-excluded → mobile-360 →
+  bob-isolation`; `0px` overflow, `0` iframes, `0` console/page errors;
+  screenshots visually inspected under `.cache/verification/order-2-suggested-next/`).
+- Real Chrome CDP Order 1 regression (`verify-order1-inquiry-browser.mjs`): **passed**.
+- `pnpm test`: **508/508 passed**.
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`):
+  **28/28 passed** (`first SSR: 24ms`, `repeat SSR: 17ms`).
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, `pnpm build:web`: **0 errors**.
+
 ### 2026-12-27 — Handoff V2 Order 1: Pilot Explanation & Application Studio (`feedback-oscillation`)
 
 Owner approves proceeding with Order 1 from

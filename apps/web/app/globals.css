@@ -4648,3 +4648,107 @@ button[aria-busy='true'] {
   display: grid;
   gap: 10px;
 }
+
+/* Order 2: Memory-informed Suggested Next */
+.suggested-next {
+  display: grid;
+  gap: 18px;
+}
+.suggested-next-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.suggested-next-lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 64ch;
+  line-height: 1.65;
+}
+.suggested-next-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  color: var(--muted);
+}
+.suggested-next-badge[data-memory-status='active'] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.suggested-next-card,
+.suggested-next-empty {
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--teal);
+  border-radius: 10px;
+  background: var(--canvas);
+  display: grid;
+  gap: 12px;
+}
+.suggested-next-card h3,
+.suggested-next-empty h3 {
+  font: 500 1.35rem / 1.3 var(--serif);
+  margin: 0;
+}
+.suggested-next-description {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.suggested-next-reason {
+  margin: 0;
+  font-weight: 500;
+}
+.suggested-next-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.suggested-next-why {
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  gap: 8px;
+}
+.suggested-next-why ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.suggested-next-alts {
+  display: grid;
+  gap: 10px;
+}
+.suggested-next-alts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.suggested-next-alts li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.suggested-next-alts li a {
+  font-weight: 600;
+}
+.suggested-next-alts li span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}

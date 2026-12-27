@@ -4,6 +4,26 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**27 December — Handoff V2 Order 2 (Memory-Informed Suggested Next & Disabled-Memory Exclusion):**
+implemented deterministic explainable next recommendations (`memory-next-v1`)
+reusing existing `0013` Memory and `0007` Interests with zero new SQL
+migrations. Added `@polymatik/domain-types/next-recommendation`
+(`selectNextRecommendation` strictly delegating to `selectAgentMemoryContext()`,
+ensuring paused global Memory, per-item `disabled`/`profile` scopes, expired
+items, and overridden inferred items stay excluded while keeping fallback
+recommendations usable, plus `"Why this?"`, `"Too advanced"`,
+`"Already know this"`, `"Less like this"`, and `"Helpful"` controls), Web
+`SuggestedNext` UI (`apps/web/src/suggested-next.ts`, `suggested-next.tsx`
+mounted opt-in on `/library` and `/learn`), contract tests
+(`next-recommendation.test.mjs`, in `pnpm test`), offline A/B eval
+(`run_next_recommendation_eval.mjs` + CI), and real Chrome CDP walkthrough
+(`verify-order2-suggested-next-browser.mjs`). Verified: offline A/B eval `8/8`
+(`+3` over no-memory baseline, `no_leak: true`, `model_calls: 0`), Chrome CDP
+Order 2 + Order 1 passed (`0px` overflow, `0` console/page errors), `pnpm test`
+`508/508`, `workerd` API+Web `28/28`, `pnpm lint`, `pnpm typecheck`, and
+`pnpm build:web` pass. Next ticket: **Order 3** (private named bookshelves on
+Web for already saved items). Docs24.
+
 **27 December — Handoff V2 Order 1 (Explanation & Application Studio — `"Why can a system that corrects errors still oscillate?"`):**
 implemented the pilot active-learning loop without adding a new DB migration
 (backward-compatibly extending `LearnPathRecord` with optional `evidence[]` on

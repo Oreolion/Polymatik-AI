@@ -30,6 +30,7 @@ import {
   type InquirySessionState,
 } from '../src/learning-inquiry';
 import { useManagedClient, type AuthClient } from './use-managed-client';
+import SuggestedNext from './suggested-next';
 
 const CONFIDENCE_OPTIONS: readonly {
   value: InquiryConfidence;
@@ -1013,6 +1014,11 @@ function AccountInquirySyncPanel({
       <p role="status" className="learning-caption">
         {message}
       </p>
+      <SuggestedNext
+        accountId={accountId}
+        evidenceAttempts={state.attempts}
+        sectionLabel="NEXT EXPLORATION"
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
 import AccountWatchLater from './account-watch-later';
+import SuggestedNext from './suggested-next';
 
 type Props = {
   deviceIds: readonly string[];
@@ -71,6 +72,7 @@ function LibrarySession({ client, ...props }: Props & { client: AuthClient }) {
         disabled={false}
         expanded={props.expanded}
       />
+      <SuggestedNext accountId={data.user.id} />
     </div>
   );
 }

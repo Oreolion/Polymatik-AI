@@ -73,6 +73,8 @@ jobs:
         run: uv run --locked python tests/evaluation/run_memory_eval.py
       - name: Evaluate offline Order 1 explanation & application rubric without keys
         run: node tests/evaluation/run_inquiry_eval.mjs
+      - name: Evaluate offline Order 2 memory-aware next recommendation without keys
+        run: node tests/evaluation/run_next_recommendation_eval.mjs
 
   deploy-preview:
     name: Deploy Cloudflare development preview

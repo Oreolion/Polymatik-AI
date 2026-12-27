@@ -8,6 +8,7 @@ import {
 import { encodeLibraryCursor } from '../../packages/domain-types/src/account-v2.ts';
 import { feedBatchFixture } from './feed-batches.mjs';
 import { StudyError } from '../../apps/api/src/study.ts';
+import { MemoryError } from '../../apps/api/src/memory-storage.ts';
 
 /** Deterministic account/catalog doubles, never provider access or a production auth bypass. */
 export function expandedAccountFixture(origin = 'https://app.test') {
@@ -55,6 +56,21 @@ export function expandedAccountFixture(origin = 'https://app.test') {
   const studyNotes = new Map();
   /** @type {Map<string,import('../../packages/domain-types/src/study.ts').QueueSnapshot>} */
   const studyQueues = new Map();
+  /** @type {Map<string, import('../../packages/domain-types/src/memory.ts').MemoryListSnapshot>} */
+  const memoryStore = new Map();
+  /** @param {string} subject */
+  const ownMemory = (subject) => {
+    let entry = memoryStore.get(subject);
+    if (!entry) {
+      entry = {
+        memory_enabled: true,
+        settings_revision: null,
+        items: [],
+      };
+      memoryStore.set(subject, entry);
+    }
+    return entry;
+  };
   const feedBatches = feedBatchFixture((id) => get(id));
   let calls = 0;
   /** @param {Headers} headers */
@@ -229,6 +245,94 @@ export function expandedAccountFixture(origin = 'https://app.test') {
     }),
     feedStorage: feedBatches.storage,
     feedDismissals: feedBatches.storage,
+    memory: {
+      async list(subject) {
+        return structuredClone(ownMemory(subject));
+      },
+      async updateSettings(subject, update) {
+        const entry = ownMemory(subject);
+        if (entry.settings_revision !== update.expected_revision) {
+          throw new MemoryError('memory_conflict');
+        }
+        entry.memory_enabled = update.memory_enabled;
+        entry.settings_revision = crypto.randomUUID();
+        return {
+          memory_enabled: entry.memory_enabled,
+          settings_revision: entry.settings_revision,
+        };
+      },
+      async create(subject, input) {
+        const entry = ownMemory(subject);
+        const now = new Date().toISOString();
+        const origin = input.origin ?? 'user_selected';
+        /** @type {import('../../packages/domain-types/src/memory.ts').MemoryItem} */
+        const item = {
+          memory_id: crypto.randomUUID(),
+          kind: input.kind,
+          value: input.value,
+          origin,
+          confidence: input.confidence ?? (origin === 'inferred' ? 0.8 : 1),
+          confirmed: origin !== 'inferred',
+          source_ref: input.source_ref ?? null,
+          consent_scope: input.consent_scope ?? 'agent_context',
+          observed_at: now,
+          expires_at: input.expires_at ?? null,
+          revision: crypto.randomUUID(),
+        };
+        entry.items = [...entry.items, item];
+        return structuredClone(item);
+      },
+      async patch(subject, id, input) {
+        const entry = ownMemory(subject);
+        const idx = entry.items.findIndex((i) => i.memory_id === id);
+        if (idx < 0) throw new MemoryError('not_found');
+        const current = entry.items[idx];
+        if (!current || current.revision !== input.expected_revision) {
+          throw new MemoryError('memory_conflict');
+        }
+        const updated = {
+          ...current,
+          ...(input.value !== undefined
+            ? {
+                value: input.value,
+                origin: /** @type {const} */ ('user_corrected'),
+                confirmed: true,
+              }
+            : {}),
+          ...(input.confirmed !== undefined
+            ? { confirmed: input.confirmed }
+            : {}),
+          ...(input.consent_scope !== undefined
+            ? { consent_scope: input.consent_scope }
+            : {}),
+          revision: crypto.randomUUID(),
+        };
+        entry.items = [
+          ...entry.items.slice(0, idx),
+          updated,
+          ...entry.items.slice(idx + 1),
+        ];
+        return structuredClone(updated);
+      },
+      async remove(subject, id, input) {
+        const entry = ownMemory(subject);
+        const idx = entry.items.findIndex((i) => i.memory_id === id);
+        if (idx < 0) throw new MemoryError('not_found');
+        const current = entry.items[idx];
+        if (!current || current.revision !== input.expected_revision) {
+          throw new MemoryError('memory_conflict');
+        }
+        entry.items = [
+          ...entry.items.slice(0, idx),
+          ...entry.items.slice(idx + 1),
+        ];
+        return {
+          memory_id: id,
+          deleted: true,
+          revision: crypto.randomUUID(),
+        };
+      },
+    },
   });
   return {
     api,
@@ -236,6 +340,7 @@ export function expandedAccountFixture(origin = 'https://app.test') {
     hidden,
     saves,
     interests,
+    memoryStore,
     active,
     feedBatches,
     identity,

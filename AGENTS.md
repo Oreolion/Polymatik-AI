@@ -53,6 +53,37 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 27 December 2026
+- **Handoff V2 Order 2 (Memory-Informed Suggested Next + Disabled-Memory Exclusion):**
+  implemented deterministic, explainable next recommendations on top of
+  existing `0013` Memory and `0007` Interests with zero new SQL migrations.
+  Added `@polymatik/domain-types/next-recommendation`
+  (`packages/domain-types/src/next-recommendation.ts`: `memory-next-v1` policy
+  strictly reusing `selectAgentMemoryContext()` so globally paused Memory,
+  per-item `disabled`/`profile` scopes, expired items, and overridden
+  unconfirmed items are excluded before scoring; confirmed corrected Memory
+  overrides inferred items of the same kind; bookmarks never imply competence;
+  usable fallback when Memory is paused/empty; explicit `"Too advanced"`,
+  `"Already know this"`, `"Less like this"`, and `"Helpful"` controls with
+  transparent `"Why this?"` provenance), Web **Suggested next** surface
+  (`apps/web/src/suggested-next.ts`, `apps/web/app/suggested-next.tsx` mounted
+  opt-in on `/library` as `03 / SUGGESTED NEXT` and inside `/learn` Inquiry
+  Studio sync panel, zero implicit reads, immediate account-switch clearing),
+  in-memory `memory` fixture wiring in `tests/helpers/expanded-accounts.mjs`,
+  contract tests (`tests/contracts/next-recommendation.test.mjs`, in `pnpm test`),
+  offline A/B evaluation (`tests/evaluation/run_next_recommendation_eval.mjs` +
+  CI gate), and real Chrome CDP walkthrough against the built Web Worker
+  (`tests/helpers/verify-order2-suggested-next-browser.mjs`). Verified: offline
+  A/B eval `8/8` (`+3` over no-memory baseline `5/8`, `no_leak: true`,
+  `model_calls: 0`, fixture SHA-256
+  `045621b394b619e298f1e4d35b6d16180b91f62758d3f5e18fb1347dcf5cf62f`), real
+  Chrome CDP Order 2 (`collapsed-default → no-memory-baseline →
+  approved-memory-shifts-suggestion → why-this-provenance → steering-controls →
+  paused-memory-strictly-excluded → mobile-360 → bob-isolation`, `0px` overflow,
+  `0` console/page errors, screenshots visually verified) + Order 1 regression
+  passed, root contracts/spikes `508/508`, real `workerd` API+Web runtime
+  `28/28`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, and `pnpm build:web`
+  pass. Next ticket: **Order 3** (private named bookshelves — `My shelves` for
+  already saved items on Web, additive SQL + RLS + API + Library UI). Docs24.
 - **Handoff V2 Order 1 (Pilot Explanation & Application Studio — `"Why can a system that corrects errors still oscillate?"`):**
   implemented the complete deterministic Order 1 learning loop with zero new
   SQL migrations (reusing `0012_account_learn_paths.sql` JSONB storage +

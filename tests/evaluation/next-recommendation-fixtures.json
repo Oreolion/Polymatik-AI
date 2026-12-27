@@ -1,0 +1,266 @@
+{
+  "evaluation_id": "order-2-memory-next-recommendation-v1",
+  "policy_version": "memory-next-v1",
+  "now": "2026-12-27T12:00:00.000Z",
+  "candidates": [
+    {
+      "id": "feedback-intro",
+      "title": "Introduction to Negative Feedback Loops",
+      "topic": "Engineering",
+      "kind": "Article",
+      "description": "Introductory overview of sensors, setpoints, and basic error correction.",
+      "href": "/learn#inquiry-studio",
+      "difficulty": "introductory",
+      "tags": ["feedback", "thermostat"]
+    },
+    {
+      "id": "queue-control",
+      "title": "Queue Control and Delayed Autoscaling",
+      "topic": "Computing",
+      "kind": "Interactive",
+      "description": "Apply delayed negative feedback and latency oscillations to distributed service queues.",
+      "href": "/resource/queue-control",
+      "difficulty": "intermediate",
+      "tags": ["queue", "feedback", "latency", "systems"]
+    },
+    {
+      "id": "control-proofs",
+      "title": "Formal Lyapunov Stability Proofs for Nonlinear Feedback",
+      "topic": "Engineering",
+      "kind": "Book",
+      "description": "Advanced rigorous stability analysis of nonlinear dynamical control systems.",
+      "href": "/resource/control-proofs",
+      "difficulty": "advanced",
+      "tags": ["feedback", "nonlinear", "stability"]
+    },
+    {
+      "id": "atoms-motion",
+      "title": "Atoms in Motion",
+      "topic": "Physics",
+      "kind": "Chapter",
+      "description": "Feynman lecture on atomic motion, heat, and pressure.",
+      "href": "/resource/atoms",
+      "difficulty": "introductory",
+      "tags": ["physics", "heat"]
+    }
+  ],
+  "cases": [
+    {
+      "id": "approved-goal-shifts-next-recommendation",
+      "declaredInterests": ["Physics"],
+      "memorySnapshot": {
+        "memory_enabled": true,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "goal",
+            "value": "Transfer delayed feedback oscillation to distributed service queues",
+            "origin": "user_selected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "learn:feedback-oscillation",
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-27T10:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "queue-control",
+        "memoryUsed": true,
+        "forbiddenSubstring": null
+      }
+    },
+    {
+      "id": "semantic-completed-concept-skips-intro-to-transfer",
+      "declaredInterests": ["Engineering"],
+      "memorySnapshot": {
+        "memory_enabled": true,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "semantic",
+            "value": "Explained basic negative feedback and thermostat error correction, ready for queue latency transfer",
+            "origin": "user_selected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "learn:feedback-oscillation",
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-27T10:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "queue-control",
+        "memoryUsed": true,
+        "forbiddenSubstring": null
+      }
+    },
+    {
+      "id": "paused-memory-strictly-excluded-and-fallback-usable",
+      "declaredInterests": ["Physics"],
+      "memorySnapshot": {
+        "memory_enabled": false,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "goal",
+            "value": "SECRET_PAUSED_QUEUE_GOAL",
+            "origin": "user_selected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "learn:feedback-oscillation",
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-27T10:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "atoms-motion",
+        "memoryUsed": false,
+        "forbiddenSubstring": "SECRET_PAUSED_QUEUE_GOAL"
+      }
+    },
+    {
+      "id": "per-item-disabled-scope-excluded",
+      "declaredInterests": ["Physics"],
+      "memorySnapshot": {
+        "memory_enabled": true,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "goal",
+            "value": "DISABLED_QUEUE_SENTINEL",
+            "origin": "user_selected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "learn:feedback-oscillation",
+            "consent_scope": "disabled",
+            "observed_at": "2026-12-27T10:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "atoms-motion",
+        "memoryUsed": false,
+        "forbiddenSubstring": "DISABLED_QUEUE_SENTINEL"
+      }
+    },
+    {
+      "id": "expired-memory-excluded",
+      "declaredInterests": ["Physics"],
+      "memorySnapshot": {
+        "memory_enabled": true,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "goal",
+            "value": "EXPIRED_QUEUE_SENTINEL",
+            "origin": "user_selected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "learn:feedback-oscillation",
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-20T10:00:00.000Z",
+            "expires_at": "2026-12-26T00:00:00.000Z",
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "atoms-motion",
+        "memoryUsed": false,
+        "forbiddenSubstring": "EXPIRED_QUEUE_SENTINEL"
+      }
+    },
+    {
+      "id": "corrected-confirmed-memory-overrides-inferred",
+      "declaredInterests": [],
+      "memorySnapshot": {
+        "memory_enabled": true,
+        "settings_revision": "11111111-1111-4111-8111-111111111111",
+        "items": [
+          {
+            "memory_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "kind": "goal",
+            "value": "OLD_INFERRED_LYAPUNOV_PROOFS",
+            "origin": "inferred",
+            "confidence": 0.9,
+            "confirmed": false,
+            "source_ref": null,
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-27T10:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          },
+          {
+            "memory_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            "kind": "goal",
+            "value": "Study atomic motion and heat in physics",
+            "origin": "user_corrected",
+            "confidence": 1,
+            "confirmed": true,
+            "source_ref": "profile:edit",
+            "consent_scope": "agent_context",
+            "observed_at": "2026-12-27T11:00:00.000Z",
+            "expires_at": null,
+            "revision": "11111111-1111-4111-8111-111111111111"
+          }
+        ]
+      },
+      "expected": {
+        "primaryId": "atoms-motion",
+        "memoryUsed": true,
+        "forbiddenSubstring": "OLD_INFERRED_LYAPUNOV_PROOFS"
+      }
+    },
+    {
+      "id": "too-advanced-steers-to-introductory",
+      "declaredInterests": ["Engineering"],
+      "memorySnapshot": null,
+      "feedback": [
+        {
+          "candidateId": "control-proofs",
+          "signal": "too_advanced",
+          "topic": "Engineering",
+          "difficulty": "advanced"
+        }
+      ],
+      "expected": {
+        "primaryId": "feedback-intro",
+        "memoryUsed": false,
+        "forbiddenSubstring": null
+      }
+    },
+    {
+      "id": "already-know-steers-past-introductory",
+      "declaredInterests": ["Engineering"],
+      "memorySnapshot": null,
+      "feedback": [
+        {
+          "candidateId": "feedback-intro",
+          "signal": "already_know",
+          "topic": "Engineering",
+          "difficulty": "introductory"
+        }
+      ],
+      "expected": {
+        "primaryId": "control-proofs",
+        "memoryUsed": false,
+        "forbiddenSubstring": null
+      }
+    }
+  ]
+}
