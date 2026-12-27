@@ -30,6 +30,21 @@ import { StudyError, type StudyRepository } from './study.ts';
 import { LearnError, type LearnRepository } from './learn-storage.ts';
 import { MemoryError, type MemoryRepository } from './memory-storage.ts';
 import type { PrivacyRepository } from './privacy-storage.ts';
+import { ShelfError, type ShelfRepository } from './shelf-storage.ts';
+import {
+  isShelfListSnapshot,
+  isShelfSummary,
+  shelfBody,
+  shelfCreateInput,
+  shelfItemAddInput,
+  shelfItemRemoveInput,
+  shelfTarget,
+  type ShelfCreateInput,
+  type ShelfItemAddInput,
+  type ShelfItemRemoveInput,
+  type ShelfListSnapshot,
+  type ShelfSummary,
+} from '@polymatik/domain-types/shelves';
 import {
   ACCOUNT_EXPORT_MAX_BYTES,
   accountDeleteBody,
@@ -142,6 +157,7 @@ type Options = {
   learn?: LearnRepository;
   memory?: MemoryRepository;
   privacy?: PrivacyRepository;
+  shelves?: ShelfRepository;
   interests?: InterestsRepository;
   interestsV2?: InterestsV2Repository;
   feedPolicy?: FeedRankingPolicy;
@@ -182,6 +198,8 @@ export function createApi(options: Options = {}) {
       const memoryRoute = memory.kind !== 'missing';
       const privacy = privacyTarget(url.pathname, '/v2/account');
       const privacyRoute = privacy.kind !== 'missing';
+      const shelf = shelfTarget(url.pathname, '/v2/shelves');
+      const shelfRoute = shelf.kind !== 'missing';
       const feedRoute = url.pathname === '/v2/feed';
       const evidenceRoute = url.pathname === '/v2/evidence/search';
       const dismissal = libraryTarget(url.pathname, '/v2/feed/dismissals');
@@ -193,6 +211,7 @@ export function createApi(options: Options = {}) {
         learnRoute ||
         memoryRoute ||
         privacyRoute ||
+        shelfRoute ||
         libraryRoute ||
         interestsRoute ||
         feedRoute ||
@@ -205,27 +224,35 @@ export function createApi(options: Options = {}) {
             ? privacy.kind === 'export'
               ? ['GET']
               : ['POST']
-            : memoryRoute
-              ? memory.kind === 'list'
-                ? ['GET']
-                : memory.kind === 'settings'
-                  ? ['PUT']
-                  : memory.kind === 'items'
-                    ? ['POST']
-                    : memory.kind === 'item'
-                      ? ['PATCH', 'DELETE']
-                      : ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
-              : feedRoute || evidenceRoute
-                ? ['POST']
-                : dismissalRoute
-                  ? dismissal.kind === 'list'
-                    ? ['GET']
-                    : ['PUT', 'DELETE']
-                  : interestsRoute
-                    ? ['GET', 'PUT', 'DELETE']
-                    : library.kind === 'item' || library.kind === 'invalid'
-                      ? ['PUT', 'DELETE']
-                      : ['GET'];
+            : shelfRoute
+              ? shelf.kind === 'list'
+                ? ['GET', 'POST']
+                : shelf.kind === 'items'
+                  ? ['POST']
+                  : shelf.kind === 'item'
+                    ? ['DELETE']
+                    : ['GET', 'POST', 'DELETE']
+              : memoryRoute
+                ? memory.kind === 'list'
+                  ? ['GET']
+                  : memory.kind === 'settings'
+                    ? ['PUT']
+                    : memory.kind === 'items'
+                      ? ['POST']
+                      : memory.kind === 'item'
+                        ? ['PATCH', 'DELETE']
+                        : ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+                : feedRoute || evidenceRoute
+                  ? ['POST']
+                  : dismissalRoute
+                    ? dismissal.kind === 'list'
+                      ? ['GET']
+                      : ['PUT', 'DELETE']
+                    : interestsRoute
+                      ? ['GET', 'PUT', 'DELETE']
+                      : library.kind === 'item' || library.kind === 'invalid'
+                        ? ['PUT', 'DELETE']
+                        : ['GET'];
       const knownRoute =
         ['/v1/health', '/v1/me', '/v1/resources'].includes(url.pathname) ||
         resourceMatch !== null ||
@@ -269,6 +296,8 @@ export function createApi(options: Options = {}) {
           | MemoryDeleteResult
           | AccountExportArchive
           | AccountPurgeResult
+          | ShelfListSnapshot
+          | ShelfSummary
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -378,7 +407,10 @@ export function createApi(options: Options = {}) {
                         ? request.method === 'GET'
                           ? 'interests:read'
                           : 'interests:write'
-                        : !libraryRoute && !studyRoute && !learnRoute
+                        : !libraryRoute &&
+                            !studyRoute &&
+                            !learnRoute &&
+                            !shelfRoute
                           ? 'profile:read'
                           : request.method === 'GET'
                             ? 'library:read'
@@ -617,6 +649,106 @@ export function createApi(options: Options = {}) {
               503,
               'memory_unavailable',
               'Account memory access could not be completed.',
+              true,
+            );
+          }
+        }
+        if (shelfRoute && principal) {
+          if (shelf.kind === 'invalid' || url.searchParams.size)
+            return error(
+              422,
+              'validation_error',
+              'Use a supported shelves route without query parameters.',
+            );
+          if (!options.shelves)
+            return error(
+              503,
+              'shelves_unavailable',
+              'Account shelves storage is not configured yet.',
+              true,
+            );
+          try {
+            if (shelf.kind === 'list' && request.method === 'GET') {
+              const bodyError = await libraryBodyError(request);
+              if (bodyError)
+                return error(
+                  bodyError,
+                  'validation_error',
+                  'Shelves list requests require an empty body.',
+                );
+              const result = await options.shelves.list(principal.userId);
+              if (!isShelfListSnapshot(result)) throw new TypeError();
+              return json(result);
+            }
+            if (shelf.kind === 'list' && request.method === 'POST') {
+              const parsed = await shelfBody(request, shelfCreateInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Use a shelf name between 1 and 80 characters.',
+                );
+              const result = await options.shelves.create(
+                principal.userId,
+                parsed.value as ShelfCreateInput,
+              );
+              if (!isShelfSummary(result)) throw new TypeError();
+              return json(result, 201);
+            }
+            if (shelf.kind === 'items') {
+              const parsed = await shelfBody(request, shelfItemAddInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Provide the current shelf revision and a saved resource ID.',
+                );
+              const result = await options.shelves.addItem(
+                principal.userId,
+                shelf.shelfId,
+                parsed.value as ShelfItemAddInput,
+              );
+              if (!isShelfSummary(result)) throw new TypeError();
+              return json(result);
+            }
+            if (shelf.kind === 'item') {
+              const parsed = await shelfBody(request, shelfItemRemoveInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Removing a shelf item requires the current shelf revision.',
+                );
+              const result = await options.shelves.removeItem(
+                principal.userId,
+                shelf.shelfId,
+                shelf.contentId,
+                parsed.value as ShelfItemRemoveInput,
+              );
+              if (!isShelfSummary(result)) throw new TypeError();
+              return json(result);
+            }
+            return error(405, 'method_not_allowed', 'Method is not allowed.');
+          } catch (failure) {
+            if (failure instanceof ShelfError)
+              return error(
+                failure.code === 'not_found' ||
+                  failure.code === 'item_not_saved'
+                  ? 404
+                  : 409,
+                failure.code === 'item_not_saved' ? 'not_found' : failure.code,
+                failure.code === 'shelf_conflict'
+                  ? 'This shelf changed elsewhere. Reload your shelves before retrying.'
+                  : failure.code === 'shelf_limit'
+                    ? 'Shelf limit reached. Remove an item or shelf before adding more.'
+                    : failure.code === 'item_not_saved'
+                      ? 'Save this resource to your account Library before adding it to a shelf.'
+                      : 'Shelf not found.',
+              );
+            return error(
+              503,
+              'shelves_unavailable',
+              'Account shelves access could not be completed.',
               true,
             );
           }
@@ -1144,21 +1276,27 @@ export function createApi(options: Options = {}) {
                 ? privacy.kind === 'export'
                   ? '/v2/account/export'
                   : '/v2/account/delete'
-                : libraryRoute
-                  ? library.kind === 'list'
-                    ? libraryV2Route
-                      ? '/v2/library'
-                      : '/v1/library'
-                    : libraryV2Route
-                      ? '/v2/library/{id}'
-                      : '/v1/library/{id}'
-                  : resourceV2Match
-                    ? '/v2/resources/{id}'
-                    : resourceMatch
-                      ? '/v1/resources/{id}'
-                      : knownRoute
-                        ? url.pathname
-                        : 'unmatched',
+                : shelfRoute
+                  ? shelf.kind === 'list'
+                    ? '/v2/shelves'
+                    : shelf.kind === 'items'
+                      ? '/v2/shelves/{id}/items'
+                      : '/v2/shelves/{id}/items/{contentId}'
+                  : libraryRoute
+                    ? library.kind === 'list'
+                      ? libraryV2Route
+                        ? '/v2/library'
+                        : '/v1/library'
+                      : libraryV2Route
+                        ? '/v2/library/{id}'
+                        : '/v1/library/{id}'
+                    : resourceV2Match
+                      ? '/v2/resources/{id}'
+                      : resourceMatch
+                        ? '/v1/resources/{id}'
+                        : knownRoute
+                          ? url.pathname
+                          : 'unmatched',
         status: response.status,
         duration_ms: Date.now() - started,
       };

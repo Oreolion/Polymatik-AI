@@ -21,6 +21,7 @@ import { workerStudy } from './study';
 import { workerLearnStorage } from './learn-storage';
 import { workerMemoryStorage } from './memory-storage';
 import { workerPrivacyStorage } from './privacy-storage';
+import { workerShelfStorage } from './shelf-storage';
 
 const unavailable = () =>
   Response.json(
@@ -56,6 +57,7 @@ export default {
     const learn = workerLearnStorage(env, ctx);
     const memory = workerMemoryStorage(env, ctx);
     const privacy = workerPrivacyStorage(env, ctx);
+    const shelves = workerShelfStorage(env, ctx);
     // Misconfigured optional research must not take down the catalog or accounts.
     let evidence;
     try {
@@ -81,6 +83,7 @@ export default {
       ...(learn ? { learn } : {}),
       ...(memory ? { memory } : {}),
       ...(privacy ? { privacy } : {}),
+      ...(shelves ? { shelves } : {}),
       ...(feedStorage ? { feedDismissals: feedStorage } : {}),
       feedPolicy,
       ...(catalogV2Query

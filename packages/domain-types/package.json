@@ -25,6 +25,7 @@
     "./learning-evidence": "./src/learning-evidence.ts",
     "./memory": "./src/memory.ts",
     "./next-recommendation": "./src/next-recommendation.ts",
-    "./privacy": "./src/privacy.ts"
+    "./privacy": "./src/privacy.ts",
+    "./shelves": "./src/shelves.ts"
   }
 }

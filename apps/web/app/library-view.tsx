@@ -1,6 +1,7 @@
 'use client';
 import { useManagedClient, type AuthClient } from './use-managed-client';
 import AccountLibrary from './account-library';
+import AccountShelves from './account-shelves';
 import AccountWatchLater from './account-watch-later';
 import SuggestedNext from './suggested-next';
 
@@ -64,6 +65,7 @@ function LibrarySession({ client, ...props }: Props & { client: AuthClient }) {
   return (
     <div key={data.user.id}>
       <AccountWatchLater accountId={data.user.id} />
+      <AccountShelves accountId={data.user.id} />
       <AccountLibrary
         key={data.user.id}
         accountId={data.user.id}

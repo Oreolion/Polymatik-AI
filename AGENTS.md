@@ -53,6 +53,40 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 27 December 2026
+- **Handoff V2 Order 3 (Private Named Bookshelves — `My shelves` for Saved Items on Web + Local-Only `0015` Migration):**
+  implemented private named bookshelves for already-saved Library resources on
+  Web with strict database-level ownership and save enforcement. Added
+  `@polymatik/domain-types/shelves` (`packages/domain-types/src/shelves.ts`:
+  50-shelf / 100-item / 80-char limits, `normalizeShelfName`, strict
+  `isShelfSummary` / `isShelfListSnapshot` rejecting leaked `user_id`),
+  local-only additive SQL migration `db/migrations/0015_account_shelves.sql`
+  (pinned SHA-256
+  `60cc7b4bdec9f5c3b3720736acf1af76be339290158a2fc48a53f7c810ef4da6`;
+  `user_shelves` + `user_shelf_items` with forced RLS, composite FK
+  `(shelf_id, user_id)` and `(user_id, content_id) REFERENCES
+  polymatik.saved_items(user_id, content_id) ON DELETE CASCADE`, and updated
+  `polymatik.purge_own_account()` so atomic GDPR purge clears shelves before
+  saves; **prepared locally — NOT yet applied to Neon**), API storage &
+  routes (`apps/api/src/shelf-storage.ts`, `GET/POST /v2/shelves`,
+  `POST /v2/shelves/{id}/items`, `DELETE /v2/shelves/{id}/items/{contentId}`
+  with revision CAS, idempotent duplicate add, and generic non-disclosing
+  errors), `@polymatik/api-client` methods, Web BFF routes
+  (`/api/account/v2/shelves/**`), and opt-in Web `My shelves` UI
+  (`apps/web/src/account-shelves.ts`, `apps/web/app/account-shelves.tsx`
+  mounted in `library-view.tsx` with zero implicit reads, `503` graceful
+  degradation that never blocks saves, reload persistence, and immediate
+  account-switch clearing). Verified: contract tests `tests/contracts/shelves.test.mjs`
+  `4/4` (wired into `pnpm test`), real Chrome CDP Order 3 walkthrough
+  (`tests/helpers/verify-order3-shelves-browser.mjs`: `collapsed-default →
+  create-shelf → add-owned-save → idempotent-duplicate-add → reload-persistence →
+  mobile-360 → remove-membership-retains-save → bob-isolation`, `0px` overflow,
+  `0` console/page errors, screenshots visually verified) + Order 2 regression
+  passed, `pnpm test` `512/512`, real `workerd` API+Web runtime `28/28`,
+  `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, and `pnpm build:web` pass.
+  Open gates: owner review & guarded Neon child → shared-dev rollout of
+  `0015_account_shelves.sql`; next ticket **Order 4** (shelf rename/delete,
+  multi-shelf membership, second-device conflict recovery, and Expo mobile
+  parity). Docs24.
 - **Handoff V2 Order 2 (Memory-Informed Suggested Next + Disabled-Memory Exclusion):**
   implemented deterministic, explainable next recommendations on top of
   existing `0013` Memory and `0007` Interests with zero new SQL migrations.

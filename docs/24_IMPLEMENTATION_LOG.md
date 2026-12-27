@@ -1,5 +1,73 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-27 — Handoff V2 Order 3: Private Named Bookshelves (`My shelves` on Web + Local-Only `0015` Migration)
+
+Owner approves proceeding with Order 3 from
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md` against HEAD
+`c684e61` (`master`).
+
+Implemented:
+- **Shared domain contract (`packages/domain-types/src/shelves.ts`, exported as `@polymatik/domain-types/shelves`):**
+  - Bounds (`SHELF_MAX_COUNT = 50`, `SHELF_MAX_ITEMS = 100`,
+    `SHELF_NAME_MAX_LENGTH = 80`), `normalizeShelfName`, validated input/body
+    parsers (`shelfCreateInput`, `shelfItemAddInput`, `shelfItemRemoveInput`,
+    `shelfTarget`, `shelfBody`), and strict `isShelfSummary` /
+    `isShelfListSnapshot` rejecting leaked `user_id` fields.
+- **Local-only additive SQL migration (`db/migrations/0015_account_shelves.sql`, SHA-256 `60cc7b4bdec9f5c3b3720736acf1af76be339290158a2fc48a53f7c810ef4da6`):**
+  - `polymatik.user_shelves` (`slot 0..49`, `UNIQUE (user_id, slot)`,
+    `UNIQUE (shelf_id, user_id)`, forced RLS, `SELECT,INSERT,UPDATE` granted to
+    `polymatik_app`).
+  - `polymatik.user_shelf_items` (`PRIMARY KEY (shelf_id, content_id)`,
+    composite FKs `(shelf_id, user_id) REFERENCES polymatik.user_shelves(shelf_id, user_id)`
+    and `(user_id, content_id) REFERENCES polymatik.saved_items(user_id, content_id) ON DELETE CASCADE`,
+    forced RLS, `SELECT,INSERT,UPDATE,DELETE` granted to `polymatik_app`).
+  - Updates `polymatik.purge_own_account()` (`CREATE OR REPLACE FUNCTION`) so
+    zero-arg atomic GDPR purge removes `user_shelf_items` and `user_shelves`
+    before `saved_items`.
+  - **Environment status:** prepared locally only; **NOT applied to Neon child,
+    shared development, or production** (awaiting explicit owner rollout approval).
+- **API, client & Web BFF (`apps/api/src/shelf-storage.ts`, `apps/api/src/index.ts`, `apps/api/src/worker.ts`, `packages/api-client/src/index.ts`, `apps/web/src/shelves-api.ts`, `apps/web/src/shelves-server.ts`, `apps/web/app/api/account/v2/shelves/**`):**
+  - `GET /v2/shelves`, `POST /v2/shelves`, `POST /v2/shelves/{id}/items`, and
+    `DELETE /v2/shelves/{id}/items/{contentId}` with `library:read`/`library:write`
+    scopes, CSRF origin check, `x-polymatik-account` isolation, revision CAS
+    (`409 shelf_conflict`), idempotent duplicate add, and generic errors
+    (`404 not_found`, `409 item_not_saved`) that never disclose another owner's
+    resources. Membership removal never deletes `saved_items`.
+- **Web `My shelves` UI (`apps/web/src/account-shelves.ts`, `apps/web/app/account-shelves.tsx`, `apps/web/app/library-view.tsx`, `apps/web/app/globals.css`):**
+  - Mounted opt-in on `/library` behind `Open my shelves` (zero implicit
+    private reads). Degrades gracefully on `503` without disturbing Account
+    Library saves. Supports creating named shelves, adding from owned saved
+    Library items (idempotent duplicate add), opening/hiding shelf contents,
+    removing membership while preserving underlying saves/notes, `409` conflict
+    reload, and immediate state clearing on account switch (`key={accountId}`).
+- **Tests & browser verification (`tests/contracts/shelves.test.mjs`, `tests/helpers/expanded-accounts.mjs`, `tests/helpers/verify-order3-shelves-browser.mjs`, `package.json`):**
+  - Contract suite wired into `pnpm test` covering owned save add, duplicate
+    add idempotence, cross-user shelf/item isolation, unsaved item rejection,
+    `409` CAS conflict, and membership removal retaining the underlying save.
+
+Agent-run macOS verification (27 December 2026, Node `v24.16.0`):
+- `tests/contracts/shelves.test.mjs`: **4/4 passed**.
+- Real Chrome CDP Order 3 walkthrough (`node tests/helpers/verify-order3-shelves-browser.mjs`):
+  **passed** against the real built Web Worker (`collapsed-default →
+  create-shelf → add-owned-save → idempotent-duplicate-add → reload-persistence →
+  mobile-360 → remove-membership-retains-save → bob-isolation`; `0px` overflow,
+  `0` iframes, `0` console/page errors; screenshots visually inspected at
+  `.cache/verification/order-3-shelves/order3-shelf-populated-desktop.png` and
+  `order3-shelf-mobile-360.png`).
+- Real Chrome CDP Order 2 regression (`verify-order2-suggested-next-browser.mjs`):
+  **passed**.
+- `pnpm test`: **512/512 passed**.
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`):
+  **28/28 passed** (`first SSR: 24ms`, `repeat SSR: 17ms`).
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, `pnpm build:web`: **0 errors**.
+
+Platform parity gap & next step:
+- Web Order 3 (`list`, `create`, `add`, `remove`) is complete locally; shelf
+  rename/delete, multiple-shelf workflows, second-device conflict recovery, and
+  Expo mobile parity are intentionally scoped to **Order 4**.
+- `0015_account_shelves.sql` remains local-only pending explicit owner review
+  for a guarded Neon child → shared-dev rollout.
+
 ### 2026-12-27 — Handoff V2 Order 2: Memory-Informed Suggested Next & Disabled-Memory Exclusion
 
 Owner approves proceeding with Order 2 from

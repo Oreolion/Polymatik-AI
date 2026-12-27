@@ -9,6 +9,7 @@ import { encodeLibraryCursor } from '../../packages/domain-types/src/account-v2.
 import { feedBatchFixture } from './feed-batches.mjs';
 import { StudyError } from '../../apps/api/src/study.ts';
 import { MemoryError } from '../../apps/api/src/memory-storage.ts';
+import { ShelfError } from '../../apps/api/src/shelf-storage.ts';
 
 /** Deterministic account/catalog doubles, never provider access or a production auth bypass. */
 export function expandedAccountFixture(origin = 'https://app.test') {
@@ -58,6 +59,8 @@ export function expandedAccountFixture(origin = 'https://app.test') {
   const studyQueues = new Map();
   /** @type {Map<string, import('../../packages/domain-types/src/memory.ts').MemoryListSnapshot>} */
   const memoryStore = new Map();
+  /** @type {Map<string, Map<string, import('../../packages/domain-types/src/shelves.ts').ShelfSummary>>} */
+  const shelfStore = new Map();
   /** @param {string} subject */
   const ownMemory = (subject) => {
     let entry = memoryStore.get(subject);
@@ -333,6 +336,86 @@ export function expandedAccountFixture(origin = 'https://app.test') {
         };
       },
     },
+    shelves: {
+      async list(subject) {
+        return {
+          shelves: [...(shelfStore.get(subject)?.values() ?? [])].map((s) =>
+            structuredClone(s),
+          ),
+        };
+      },
+      async create(subject, input) {
+        let own = shelfStore.get(subject);
+        if (!own) {
+          own = new Map();
+          shelfStore.set(subject, own);
+        }
+        if (own.size >= 50) throw new ShelfError('shelf_limit');
+        const now = new Date().toISOString();
+        /** @type {import('../../packages/domain-types/src/shelves.ts').ShelfSummary} */
+        const shelf = {
+          shelf_id: crypto.randomUUID(),
+          name: input.name,
+          revision: crypto.randomUUID(),
+          created_at: now,
+          updated_at: now,
+          item_count: 0,
+          items: [],
+        };
+        own.set(shelf.shelf_id, shelf);
+        return structuredClone(shelf);
+      },
+      async addItem(subject, id, input) {
+        const own = shelfStore.get(subject);
+        const shelf = own?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        if (!saves.get(subject)?.has(input.content_id)) {
+          throw new ShelfError('item_not_saved');
+        }
+        if (shelf.items.some((i) => i.content_id === input.content_id)) {
+          return structuredClone(shelf);
+        }
+        if (shelf.items.length >= 100) throw new ShelfError('shelf_limit');
+        const now = new Date().toISOString();
+        const updated = {
+          ...shelf,
+          revision: crypto.randomUUID(),
+          updated_at: now,
+          item_count: shelf.items.length + 1,
+          items: [
+            ...shelf.items,
+            {
+              content_id: input.content_id,
+              position: shelf.items.length,
+              added_at: now,
+            },
+          ],
+        };
+        own?.set(id, updated);
+        return structuredClone(updated);
+      },
+      async removeItem(subject, id, contentId, input) {
+        const own = shelfStore.get(subject);
+        const shelf = own?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        const remaining = shelf.items.filter((i) => i.content_id !== contentId);
+        const updated = {
+          ...shelf,
+          revision: crypto.randomUUID(),
+          updated_at: new Date().toISOString(),
+          item_count: remaining.length,
+          items: remaining,
+        };
+        own?.set(id, updated);
+        return structuredClone(updated);
+      },
+    },
   });
   return {
     api,
@@ -341,6 +424,7 @@ export function expandedAccountFixture(origin = 'https://app.test') {
     saves,
     interests,
     memoryStore,
+    shelfStore,
     active,
     feedBatches,
     identity,

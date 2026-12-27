@@ -4,6 +4,29 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**27 December — Handoff V2 Order 3 (Private Named Bookshelves — `My shelves` for Saved Items on Web + Local-Only `0015` Migration):**
+implemented private named bookshelves for already-saved Library items on Web.
+Added `@polymatik/domain-types/shelves` (`SHELF_MAX_COUNT = 50`,
+`SHELF_MAX_ITEMS = 100`, `SHELF_NAME_MAX_LENGTH = 80`, strict validators
+rejecting `user_id` leaks), local-only additive SQL migration
+`db/migrations/0015_account_shelves.sql` (SHA-256
+`60cc7b4bdec9f5c3b3720736acf1af76be339290158a2fc48a53f7c810ef4da6`;
+`user_shelves` + `user_shelf_items` with forced RLS, composite FKs enforcing
+owned shelves & saved items, `ON DELETE CASCADE` on unsave, and updated
+`polymatik.purge_own_account()`; **not yet applied to Neon**), API routes
+(`GET/POST /v2/shelves`, `POST /v2/shelves/{id}/items`,
+`DELETE /v2/shelves/{id}/items/{contentId}` with revision CAS and idempotent
+duplicate add), `@polymatik/api-client`, Web BFF (`/api/account/v2/shelves/**`),
+and opt-in `My shelves` UI (`apps/web/app/account-shelves.tsx` on `/library`,
+graceful `503` degradation, immediate account-switch clearing). Verified:
+`shelves.test.mjs` `4/4`, real Chrome CDP Order 3 walkthrough + Order 2
+regression (`0px` overflow at `1440px`/`360px`, `0` console/page errors,
+screenshots visually verified), `pnpm test` `512/512`, `workerd` API+Web
+`28/28`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, and `pnpm build:web`
+pass. Open gates: explicit owner authorization for Neon child → shared-dev
+rollout of `0015`; next ticket **Order 4** (shelf rename/delete, multi-shelf
+membership, second-device conflict recovery, and Expo mobile parity). Docs24.
+
 **27 December — Handoff V2 Order 2 (Memory-Informed Suggested Next & Disabled-Memory Exclusion):**
 implemented deterministic explainable next recommendations (`memory-next-v1`)
 reusing existing `0013` Memory and `0007` Interests with zero new SQL

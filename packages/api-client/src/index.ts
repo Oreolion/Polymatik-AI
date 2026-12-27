@@ -55,6 +55,18 @@ import {
   type AccountPurgeResult,
 } from '@polymatik/domain-types/privacy';
 import {
+  isShelfListSnapshot,
+  isShelfSummary,
+  shelfContentId,
+  shelfCreateInput,
+  shelfId,
+  shelfItemAddInput,
+  shelfItemRemoveInput,
+  type ShelfCreateInput,
+  type ShelfItemAddInput,
+  type ShelfItemRemoveInput,
+} from '@polymatik/domain-types/shelves';
+import {
   feedInput,
   isFeedPageForRequest,
   type FeedPage,
@@ -182,7 +194,10 @@ export function createApiClient(options: ApiClientOptions) {
       | '/v2/memory/items'
       | `/v2/memory/items/${string}`
       | '/v2/account/export'
-      | '/v2/account/delete',
+      | '/v2/account/delete'
+      | '/v2/shelves'
+      | `/v2/shelves/${string}/items`
+      | `/v2/shelves/${string}/items/${string}`,
     validate: (value: unknown) => value is T,
     signal?: AbortSignal,
     token?: string,
@@ -199,7 +214,10 @@ export function createApiClient(options: ApiClientOptions) {
       | MemoryCreateInput
       | MemoryPatchInput
       | MemoryDeleteInput
-      | AccountDeleteInput,
+      | AccountDeleteInput
+      | ShelfCreateInput
+      | ShelfItemAddInput
+      | ShelfItemRemoveInput,
     maxBytes = 64 * 1024,
   ): Promise<Result<T>> {
     const controller = new AbortController();
@@ -497,6 +515,56 @@ export function createApiClient(options: ApiClientOptions) {
         token,
         'POST',
         value,
+      );
+    },
+    shelvesList: (token?: string, signal?: AbortSignal) =>
+      get('/v2/shelves', isShelfListSnapshot, signal, token),
+    createShelf: (
+      input: ShelfCreateInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) =>
+      get(
+        '/v2/shelves',
+        isShelfSummary,
+        signal,
+        token,
+        'POST',
+        shelfCreateInput(input),
+      ),
+    addShelfItem: (
+      id: string,
+      input: ShelfItemAddInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!shelfId(id)) throw new TypeError('Invalid shelf ID.');
+      return get(
+        `/v2/shelves/${id}/items`,
+        isShelfSummary,
+        signal,
+        token,
+        'POST',
+        shelfItemAddInput(input),
+      );
+    },
+    removeShelfItem: (
+      id: string,
+      contentId: string,
+      input: ShelfItemRemoveInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!shelfId(id) || !shelfContentId(contentId)) {
+        throw new TypeError('Invalid shelf item.');
+      }
+      return get(
+        `/v2/shelves/${id}/items/${encodeURIComponent(contentId)}`,
+        isShelfSummary,
+        signal,
+        token,
+        'DELETE',
+        shelfItemRemoveInput(input),
       );
     },
     health: (signal?: AbortSignal) => get('/v1/health', isHealth, signal),
