@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LearningDesk, LearningReflection } from './learning-desk';
 import AccountLearn from './account-learn';
+import LearningInquiry from './learning-inquiry';
 import { useLearningNotebook } from './use-learning-notebook';
 import LearningReview from './learning-review';
 import {
@@ -651,6 +652,7 @@ export default function LearningJourney({
           }}
         />
       </div>
+      <LearningInquiry />
       <footer className="detail-privacy">
         Sources checked {path.review.checkedAt}. Linked works remain with their
         publishers; no source text or transcript is ingested.

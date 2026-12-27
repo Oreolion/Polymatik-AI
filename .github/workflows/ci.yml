@@ -71,6 +71,8 @@ jobs:
         run: uv run --locked python tests/evaluation/run_discovery_graph.py --output .cache/discovery-graph-eval.json
       - name: Evaluate offline M3-01 memory context and isolation without keys
         run: uv run --locked python tests/evaluation/run_memory_eval.py
+      - name: Evaluate offline Order 1 explanation & application rubric without keys
+        run: node tests/evaluation/run_inquiry_eval.mjs
 
   deploy-preview:
     name: Deploy Cloudflare development preview

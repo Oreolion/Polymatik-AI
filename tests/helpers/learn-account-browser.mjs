@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { learnPathInput } from '../../packages/domain-types/src/learn-account.ts';
+import { memoryCreateInput } from '../../packages/domain-types/src/memory.ts';
 import { themes } from '../../packages/ui-tokens/src/index.ts';
 import { preflightBrowserBundle } from './browser-bundle-preflight.mjs';
 
@@ -191,8 +192,15 @@ const html = `<!doctype html><html lang="en" data-theme="light"><head><meta name
 
 /** @type {Map<string, { revision: string | null; record: Record<string, unknown> | null }>} */
 const store = new Map([
-  ['alice', { revision: null, record: null }],
-  ['bob', { revision: null, record: null }],
+  ['alice:functions-to-motion', { revision: null, record: null }],
+  ['bob:functions-to-motion', { revision: null, record: null }],
+  ['alice:feedback-oscillation', { revision: null, record: null }],
+  ['bob:feedback-oscillation', { revision: null, record: null }],
+]);
+/** @type {Map<string, Record<string, unknown>[]>} */
+const memories = new Map([
+  ['alice', []],
+  ['bob', []],
 ]);
 let requestCount = 0;
 
@@ -240,6 +248,7 @@ if (process.argv.includes('--build-only')) {
     }
     if (path === '/__fixture/remote-update' && request.method === 'POST') {
       const account = url.searchParams.get('account') ?? 'alice';
+      const pathId = url.searchParams.get('path') ?? 'functions-to-motion';
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -247,18 +256,56 @@ if (process.argv.includes('--build-only')) {
         revision: randomUUID(),
         record: payload.record ?? null,
       };
-      store.set(account, next);
+      store.set(`${account}:${pathId}`, next);
       json(200, next);
       return;
     }
-    if (path === '/api/account/v2/learn/paths/functions-to-motion') {
-      requestCount += 1;
+    if (path === '/__fixture/memories' && request.method === 'GET') {
+      const account = url.searchParams.get('account') ?? 'alice';
+      json(200, { items: memories.get(account) ?? [] });
+      return;
+    }
+    if (path === '/api/account/v2/memory/items' && request.method === 'POST') {
       const account = String(request.headers['x-polymatik-account'] ?? '');
-      if (!store.has(account)) {
+      if (!memories.has(account)) {
         json(401, { code: 'UNAUTHORIZED', message: 'Sign in required.' });
         return;
       }
-      const current = store.get(account);
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const input = memoryCreateInput(
+        JSON.parse(Buffer.concat(chunks).toString('utf8')),
+      );
+      const now = new Date().toISOString();
+      const item = {
+        memory_id: randomUUID(),
+        revision: randomUUID(),
+        kind: input.kind,
+        value: input.value,
+        origin: input.origin ?? 'inferred',
+        confidence: input.confidence ?? 0.85,
+        confirmed: false,
+        source_ref: input.source_ref ?? null,
+        consent_scope: input.consent_scope ?? 'agent_context',
+        observed_at: now,
+        expires_at: input.expires_at ?? null,
+      };
+      memories.get(account)?.push(item);
+      json(200, item);
+      return;
+    }
+    const learnMatch =
+      /^\/api\/account\/v2\/learn\/paths\/([a-z][a-z0-9-]{0,47})$/.exec(path);
+    if (learnMatch) {
+      const pathId = learnMatch[1];
+      requestCount += 1;
+      const account = String(request.headers['x-polymatik-account'] ?? '');
+      const key = `${account}:${pathId}`;
+      if (!store.has(key)) {
+        json(401, { code: 'UNAUTHORIZED', message: 'Sign in required.' });
+        return;
+      }
+      const current = store.get(key);
       if (request.method === 'GET') {
         json(200, current);
         return;
@@ -277,7 +324,7 @@ if (process.argv.includes('--build-only')) {
           return;
         }
         const next = { revision: randomUUID(), record: body.record };
-        store.set(account, next);
+        store.set(key, next);
         json(200, next);
         return;
       }

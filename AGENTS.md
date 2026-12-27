@@ -52,7 +52,40 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
-## Current checkpoint — 26 December 2026
+## Current checkpoint — 27 December 2026
+- **Handoff V2 Order 1 (Pilot Explanation & Application Studio — `"Why can a system that corrects errors still oscillate?"`):**
+  implemented the complete deterministic Order 1 learning loop with zero new
+  SQL migrations (reusing `0012_account_learn_paths.sql` JSONB storage +
+  `0013` Memory API + `0014` export/purge automatically). Added
+  `@polymatik/domain-types/learning-evidence`
+  (`packages/domain-types/src/learning-evidence.ts`: `feedbackPilotLesson`,
+  versioned deterministic rubric `feedback-oscillation-rubric-v1`,
+  `evaluateExplanationAttempt` with `independent` vs `hinted` assistance
+  tracking, criterion-level feedback, explainable routing `error-only →
+  delayed-thermostat-exercise` / `error+delay → queue-transfer-exercise` /
+  `uncertain → revisit-feedback-loop`, `applyLearnerCorrection` retaining
+  original attempts verbatim, bounded `appendLearningAttempt`, and reviewable
+  `proposeMemoryFromEvidence` using canonical `'goal' | 'semantic'` +
+  `'agent_context'`), extended `LearnPathRecord` (`learn-account.ts`) with
+  backward-compatible optional `evidence[]`, built the Living Atlas Web
+  **Inquiry Studio** (`apps/web/src/learning-inquiry.ts`,
+  `apps/web/app/learning-inquiry.tsx` mounted on `/learn` in
+  `learning-journey.tsx` with browser CAS persistence, explicit signed-in
+  account sync `/api/account/v2/learn/paths/feedback-oscillation`,
+  decline/approve Memory review, and immediate cross-account state clearing on
+  account switch), wired `learn*.test.mjs` into `pnpm test`, and added offline
+  evaluation (`tests/evaluation/run_inquiry_eval.mjs` + CI gate). Verified:
+  `run_inquiry_eval.mjs` `8/8` (`+7` over static baseline `1/8`,
+  `model_calls: 0`, fixture SHA-256
+  `d36173d1a1e50cd33012adf20c4707efec254d61141656d4e7c8aeaccd22c7e6`), real
+  Chrome CDP `verify-order1-inquiry-browser.mjs` +
+  `verify-m3-02d-m1-05e-browser.mjs` (`1440/768/360/320px` light/dark, `0px`
+  overflow, `0` console/page errors, screenshots visually verified), root
+  contracts/spikes `502/502`, real `workerd` API+Web runtime `28/28`, mobile
+  Jest Expo `36/36` (`10/10` suites), `pnpm lint`, `pnpm typecheck`,
+  `pnpm check:api`, and `pnpm build:web` pass. Next ticket: **Order 2**
+  (memory-informed next recommendation with disabled-memory exclusion) or
+  **Order 3** (private named bookshelves on Web). Docs24.
 - **Handoff V2 Order 0 (`save → study → return` browser reproduction, `/library` >5-item bugfix, & study-note auto-resume):**
   traced one signed-in learner end-to-end against the real built Web Worker +
   Product API (`startAccountWebWorker()`) in headless Chrome CDP

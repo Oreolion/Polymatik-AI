@@ -4,6 +4,27 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**27 December — Handoff V2 Order 1 (Explanation & Application Studio — `"Why can a system that corrects errors still oscillate?"`):**
+implemented the pilot active-learning loop without adding a new DB migration
+(backward-compatibly extending `LearnPathRecord` with optional `evidence[]` on
+top of `0012_account_learn_paths.sql` + `0013` Memory + `0014` export/purge).
+Added `@polymatik/domain-types/learning-evidence` (`feedbackPilotLesson`,
+deterministic `feedback-oscillation-rubric-v1`, independent vs. hinted
+assistance tracking, criterion-level feedback, explainable follow-up routing,
+original-attempt-preserving learner disagreement/correction, retry history, and
+opt-in Memory proposal), Web **Inquiry Studio** (`apps/web/src/learning-inquiry.ts`,
+`apps/web/app/learning-inquiry.tsx` mounted on `/learn` with browser storage,
+explicit signed-in account sync, Memory approve/decline, and immediate
+cross-account clearing on account switch), contract tests (`learn-inquiry.test.mjs`,
+now wired via `learn*.test.mjs` into `pnpm test`), offline rubric evaluation
+(`tests/evaluation/run_inquiry_eval.mjs` + CI), and real Chrome CDP walkthrough
+(`verify-order1-inquiry-browser.mjs`). Verified: offline eval `8/8` (`+7` over
+baseline, `model_calls: 0`), Chrome CDP Order 1 + M3-02d/M1-05e passed (`0px`
+overflow, `0` console/page errors), `pnpm test` `502/502`, `workerd` API+Web
+`28/28`, mobile Jest Expo `36/36`, `pnpm lint`, `pnpm typecheck`,
+`pnpm check:api`, and `pnpm build:web` pass. Next ticket: **Order 2** (memory
+and next recommendation) or **Order 3** (private named bookshelves). Docs24.
+
 **26 December — Handoff V2 Order 0 (`save → study → return` reproduction, `/library` 10-item client fix & study-note auto-resume):**
 reproduced the signed-in `Discover → Save → Study → Library → Resume → Update →
 Reload → Cross-account isolation` flow in real headless Chrome CDP against the

@@ -1,5 +1,66 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-27 — Handoff V2 Order 1: Pilot Explanation & Application Studio (`feedback-oscillation`)
+
+Owner approves proceeding with Order 1 from
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md` against HEAD
+`9463664` (`master`).
+
+Implemented with zero new SQL migrations (reusing `0012` JSONB learning-path
+storage, `0013` Memory API, and `0014` export/purge):
+- **Shared domain contract & deterministic rubric (`packages/domain-types/src/learning-evidence.ts`, exported as `@polymatik/domain-types/learning-evidence`):**
+  - Pilot lesson (`feedbackPilotLesson`, `FEEDBACK_PILOT_ID = 'feedback-oscillation'`,
+    `FEEDBACK_RUBRIC_VERSION = 'feedback-oscillation-rubric-v1'`) centered on
+    *"Why can a system that corrects errors still oscillate?"*, original
+    explanation of negative feedback, optional thermostat prior-knowledge
+    prompt, closed-by-default hints, Stage 1 Explanation (`oscillation-explanation`),
+    Stage 2a Delayed Thermostat (`delayed-thermostat`), and Stage 2b Queue
+    Transfer (`queue-transfer`).
+  - `evaluateExplanationAttempt`: records `independent` vs `hinted` assistance,
+    separate self-reported confidence, criterion-level `met`/`partial`/`missing`
+    feedback, and explainable follow-up routing (`error-only → delayed-thermostat-exercise`;
+    `error+delay → queue-transfer-exercise`; `uncertain/incorrect → revisit-feedback-loop`
+    preserving uncertainty without penalty; transfer checks both mechanism and
+    analogy limit).
+  - `applyLearnerCorrection` (preserves original verbatim attempt while storing
+    disagreement/note), bounded `appendLearningAttempt` (max 20 attempts), and
+    `proposeMemoryFromEvidence` (canonical `'goal' | 'semantic'` + `'agent_context'`,
+    strictly optional and reviewable).
+- **Backward-compatible `LearnPathRecord` extension (`packages/domain-types/src/learn-account.ts`):**
+  added optional `evidence?: readonly LearningEvidenceAttempt[]` within the
+  existing 32 KiB JSONB cap; all legacy `0012` records without `evidence` stay
+  valid and invalid/injected payloads fail closed.
+- **Web Explanation & Application Studio (`apps/web/src/learning-inquiry.ts`, `apps/web/app/learning-inquiry.tsx`, `learning-journey.tsx`, `globals.css`):**
+  mounted `#inquiry-studio` on `/learn` with Living Atlas styling, opt-in
+  browser CAS storage, explicit signed-in account sync
+  (`/api/account/v2/learn/paths/feedback-oscillation`, `409 LEARN_CONFLICT`
+  draft preservation), Memory review card (edit, approve via
+  `POST /api/account/v2/memory/items`, or decline while keeping session
+  follow-ups usable), and immediate clearing of prior-account state on account
+  switch.
+- **Tests, offline evaluation & CI (`tests/contracts/learn-inquiry.test.mjs`, `tests/evaluation/inquiry-fixtures.json`, `tests/evaluation/run_inquiry_eval.mjs`, `tests/helpers/learn-account-browser.mjs`, `tests/helpers/verify-order1-inquiry-browser.mjs`, `package.json`, `.github/workflows/ci.yml`):**
+  wired `tests/contracts/learn*.test.mjs` into `pnpm test` and added
+  `run_inquiry_eval.mjs` to GitHub Actions CI.
+
+Agent-run macOS verification (27 December 2026, Node `v24.16.0`):
+- Offline rubric evaluation (`node tests/evaluation/run_inquiry_eval.mjs`):
+  **8/8 passed** (`+7` over static baseline `1/8`, `model_calls: 0`,
+  `rubric_version: feedback-oscillation-rubric-v1`, fixture SHA-256
+  `d36173d1a1e50cd33012adf20c4707efec254d61141656d4e7c8aeaccd22c7e6`).
+- Real Chrome CDP Order 1 walkthrough (`node tests/helpers/verify-order1-inquiry-browser.mjs`):
+  **passed** (`prior-knowledge → error-only → delayed-thermostat → disagreement →
+  hints-assisted → independent-retry → queue-transfer → memory-decline-and-approve →
+  account-sync → fresh-device-resume → mobile-360 → bob-isolation`; `0px`
+  overflow, `0` iframes, `0` console/page errors; screenshots visually inspected
+  under `.cache/verification/order-1-inquiry/`).
+- Real Chrome CDP Learn + Library regression (`node tests/helpers/verify-m3-02d-m1-05e-browser.mjs`):
+  **passed** across `1440/768/360/320px` light & dark (`0px` overflow).
+- `pnpm test`: **502/502 passed**.
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`):
+  **28/28 passed** (`first SSR: 23ms`, `repeat SSR: 17ms`).
+- Mobile Jest Expo (`pnpm test:mobile`): **10/10 suites, 36/36 passed**.
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, `pnpm build:web`: **0 errors**.
+
 ### 2026-12-26 — Handoff V2 Order 0: Signed-in `save → study → return` Browser Reproduction, `/library` 10-Item Bugfix & Study Resume
 
 Executed Order 0 from `docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md`

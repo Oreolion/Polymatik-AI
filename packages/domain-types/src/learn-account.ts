@@ -2,6 +2,10 @@ import {
   BodyLimitError,
   readBoundedBody,
 } from '@polymatik/domain-types/bounded-body';
+import {
+  isLearningEvidenceList,
+  type LearningEvidenceAttempt,
+} from '@polymatik/domain-types/learning-evidence';
 
 export type LearnStepProgress = {
   status: 'planned' | 'started' | 'completed' | 'skipped';
@@ -20,6 +24,7 @@ export type LearnPathRecord = {
   current: string;
   steps: Record<string, LearnStepProgress>;
   notebook: Record<string, LearnStepReflection>;
+  evidence?: readonly LearningEvidenceAttempt[];
 };
 
 export type LearnPathSnapshot = {
@@ -77,13 +82,20 @@ function isStepReflection(v: unknown): v is LearnStepReflection {
 }
 
 export function isLearnPathRecord(v: unknown): v is LearnPathRecord {
+  if (!isObject(v)) return false;
+  const keys = Object.keys(v);
+  const allowed = ['version', 'current', 'steps', 'notebook', 'evidence'];
   if (
-    !isObject(v) ||
-    !hasExactKeys(v, ['version', 'current', 'steps', 'notebook']) ||
+    !keys.every((key) => allowed.includes(key)) ||
+    !Object.hasOwn(v, 'version') ||
+    !Object.hasOwn(v, 'current') ||
+    !Object.hasOwn(v, 'steps') ||
+    !Object.hasOwn(v, 'notebook') ||
     !isVersion(v.version) ||
     !learnPathId(v.current) ||
     !isObject(v.steps) ||
-    !isObject(v.notebook)
+    !isObject(v.notebook) ||
+    (Object.hasOwn(v, 'evidence') && !isLearningEvidenceList(v.evidence))
   ) {
     return false;
   }
