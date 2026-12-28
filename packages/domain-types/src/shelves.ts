@@ -42,6 +42,21 @@ export type ShelfCreateInput = {
   name: string;
 };
 
+export type ShelfRenameInput = {
+  expected_revision: string;
+  name: string;
+};
+
+export type ShelfDeleteInput = {
+  expected_revision: string;
+};
+
+export type ShelfDeleteResult = {
+  shelf_id: string;
+  deleted: true;
+  revision: string;
+};
+
 export type ShelfItemAddInput = {
   expected_revision: string;
   content_id: string;
@@ -149,6 +164,16 @@ export function isShelfListSnapshot(v: unknown): v is ShelfListSnapshot {
   return true;
 }
 
+export function isShelfDeleteResult(v: unknown): v is ShelfDeleteResult {
+  return (
+    isObject(v) &&
+    hasExactKeys(v, ['shelf_id', 'deleted', 'revision']) &&
+    shelfId(v.shelf_id) &&
+    v.deleted === true &&
+    shelfId(v.revision)
+  );
+}
+
 export function shelfCreateInput(v: unknown): ShelfCreateInput {
   if (!isObject(v) || !hasExactKeys(v, ['name'])) {
     throw new TypeError('Invalid shelf payload.');
@@ -158,6 +183,32 @@ export function shelfCreateInput(v: unknown): ShelfCreateInput {
     throw new TypeError('Use a shelf name between 1 and 80 characters.');
   }
   return { name };
+}
+
+export function shelfRenameInput(v: unknown): ShelfRenameInput {
+  if (
+    !isObject(v) ||
+    !hasExactKeys(v, ['expected_revision', 'name']) ||
+    !shelfId(v.expected_revision)
+  ) {
+    throw new TypeError('Invalid shelf rename payload.');
+  }
+  const name = normalizeShelfName(v.name);
+  if (!name) {
+    throw new TypeError('Use a shelf name between 1 and 80 characters.');
+  }
+  return { expected_revision: v.expected_revision, name };
+}
+
+export function shelfDeleteInput(v: unknown): ShelfDeleteInput {
+  if (
+    !isObject(v) ||
+    !hasExactKeys(v, ['expected_revision']) ||
+    !shelfId(v.expected_revision)
+  ) {
+    throw new TypeError('Invalid shelf delete payload.');
+  }
+  return { expected_revision: v.expected_revision };
 }
 
 export function shelfItemAddInput(v: unknown): ShelfItemAddInput {
@@ -191,6 +242,7 @@ export function shelfTarget(
   prefix: string,
 ):
   | { kind: 'list' }
+  | { kind: 'shelf'; shelfId: string }
   | { kind: 'items'; shelfId: string }
   | { kind: 'item'; shelfId: string; contentId: string }
   | { kind: 'invalid' }
@@ -198,6 +250,14 @@ export function shelfTarget(
   if (path === prefix) return { kind: 'list' };
   if (!path.startsWith(`${prefix}/`)) return { kind: 'missing' };
   const rest = path.slice(prefix.length + 1);
+  if (!rest.includes('/')) {
+    try {
+      const id = decodeURIComponent(rest);
+      return shelfId(id) ? { kind: 'shelf', shelfId: id } : { kind: 'invalid' };
+    } catch {
+      return { kind: 'invalid' };
+    }
+  }
   const itemsMatch = /^([^/]+)\/items$/.exec(rest);
   if (itemsMatch) {
     try {

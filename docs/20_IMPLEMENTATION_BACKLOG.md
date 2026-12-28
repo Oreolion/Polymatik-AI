@@ -4,6 +4,26 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**28 December — Handoff V2 Order 4 (Shelf Management — Rename, Delete, Multi-Shelf Membership, Conflict Recovery & Expo Mobile Parity):**
+completed Order 4 across API, Web, and Expo Mobile with zero new SQL
+migrations (reusing local-only `0015_account_shelves.sql` tombstone/slot
+schema). Added `PATCH`/`DELETE /v2/shelves/{id}` (`shelf-storage.ts`,
+`apps/api/src/index.ts`, `@polymatik/api-client`, Web BFF
+`/api/account/v2/shelves/[id]/route.ts`), Web `AccountShelves` inline rename
+(preserving unsent drafts on `409 SHELF_CONFLICT` + `Reload shelves`),
+explicit delete confirmation preserving underlying Library saves & other shelf
+memberships, `Also on:` multi-shelf badges, and full Expo mobile Library
+parity (`apps/mobile/src/shelves.ts`, `components/account-shelves.tsx`,
+`discovery-session.tsx`, `discovery-screen.tsx`). Verified:
+`shelves*.test.mjs` `6/6` (cross-device Web + Mobile Bearer), Expo Jest `38/38`
+(`11/11` suites), real Chrome CDP Order 4 + Order 3 regression (`0px` overflow
+at `1440px`/`360px`, `0` console/page errors, screenshots visually verified),
+`pnpm test` `514/514`, `workerd` API+Web `28/28`, `pnpm lint`, `pnpm
+typecheck`, `pnpm check:api`, and `pnpm build:web` pass. Open gates: explicit
+owner authorization for guarded Neon child → shared-dev rollout of `0015` +
+preview deploy; next ticket **Order 5** (manual books & reading states).
+Docs24.
+
 **27 December — Handoff V2 Order 3 (Private Named Bookshelves — `My shelves` for Saved Items on Web + Local-Only `0015` Migration):**
 implemented private named bookshelves for already-saved Library items on Web.
 Added `@polymatik/domain-types/shelves` (`SHELF_MAX_COUNT = 50`,

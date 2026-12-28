@@ -3,8 +3,10 @@ import { libraryBodyError } from '@polymatik/domain-types/library-request';
 import {
   shelfBody,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   shelfTarget,
 } from '@polymatik/domain-types/shelves';
 import { productApiClient, type ProductApiOptions } from './product-api.ts';
@@ -32,9 +34,11 @@ export async function shelvesRequest(
   const allowedMethods =
     target.kind === 'list'
       ? ['GET', 'POST']
-      : target.kind === 'items'
-        ? ['POST']
-        : ['DELETE'];
+      : target.kind === 'shelf'
+        ? ['PATCH', 'DELETE']
+        : target.kind === 'items'
+          ? ['POST']
+          : ['DELETE'];
   if (!allowedMethods.includes(request.method)) return failure(405);
 
   const origin = request.headers.get('origin');
@@ -82,6 +86,24 @@ export async function shelvesRequest(
         request.signal,
       );
       successStatus = 201;
+    } else if (target.kind === 'shelf' && request.method === 'PATCH') {
+      const parsed = await shelfBody(request, shelfRenameInput);
+      if (parsed.error || !parsed.value) return failure(parsed.error ?? 422);
+      result = await client.renameShelf(
+        target.shelfId,
+        parsed.value,
+        undefined,
+        request.signal,
+      );
+    } else if (target.kind === 'shelf' && request.method === 'DELETE') {
+      const parsed = await shelfBody(request, shelfDeleteInput);
+      if (parsed.error || !parsed.value) return failure(parsed.error ?? 422);
+      result = await client.deleteShelf(
+        target.shelfId,
+        parsed.value,
+        undefined,
+        request.signal,
+      );
     } else if (target.kind === 'items') {
       const parsed = await shelfBody(request, shelfItemAddInput);
       if (parsed.error || !parsed.value) return failure(parsed.error ?? 422);

@@ -30,6 +30,7 @@ import {
   type MobileSubjectFilter,
 } from '../catalog';
 import { useDiscoverySession } from './discovery-session';
+import { MobileAccountShelves } from './account-shelves';
 import { usePalette } from './use-palette';
 import { DiscoveryIcon } from './discovery-icon';
 
@@ -718,6 +719,7 @@ export function DiscoveryScreen({ mode }: { mode: Mode }) {
           ? 'The ideas you chose to keep, ready when you are.'
           : 'Ideas worth pausing for. Perspectives worth exploring. A starting point for your next rabbit hole.'}
       </Text>
+      {mode === 'library' && signedIn && <MobileAccountShelves />}
       {!signedIn && (
         <View
           style={[styles.previewNote, { borderColor: colors.controlBorder }]}

@@ -10,8 +10,10 @@ import {
   AccountShelvesError,
   addAccountShelfItem,
   createAccountShelf,
+  deleteAccountShelf,
   loadAccountShelves,
   removeAccountShelfItem,
+  renameAccountShelf,
 } from '../src/account-shelves';
 import { readLibraryPage } from '../src/account-library-v2';
 
@@ -26,12 +28,15 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
   const [savedItems, setSavedItems] = useState<AccountLibraryItem[]>([]);
   const [activeShelfId, setActiveShelfId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
+  const [renamingShelfId, setRenamingShelfId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [selectedContentId, setSelectedContentId] = useState('');
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [notice, setNotice] = useState(
-    'Group already-saved resources into private named shelves. Removing from a shelf always keeps your saved copy in Account Library.',
+    'Group already-saved resources into private named shelves. Removing or deleting a shelf always keeps your saved copies in Account Library.',
   );
   const active = useRef<AbortController | null>(null);
 
@@ -51,6 +56,9 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
         setShelves([]);
         setSavedItems([]);
         setActiveShelfId(null);
+        setRenamingShelfId(null);
+        setRenameDraft('');
+        setConfirmDeleteId(null);
         setNotice(
           'Your account session changed. Open Profile and reload before accessing private shelves.',
         );
@@ -59,7 +67,9 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
       if (error.code === 'SHELF_CONFLICT') {
         setConflict(true);
         setNotice(
-          'This shelf changed in another tab or device. Reload shelves before making further edits.',
+          renamingShelfId
+            ? 'This shelf changed in another tab or device. Reload shelves to view the latest version—your unsent shelf name is preserved.'
+            : 'This shelf changed in another tab or device. Reload shelves before making further edits.',
         );
         return;
       }
@@ -71,7 +81,7 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
       }
       if (error.code === 'NOT_FOUND') {
         setNotice(
-          'Save this resource in your Account Library before adding it to a shelf.',
+          'Save this resource in your Account Library before adding it to a shelf, or reload shelves if it was deleted elsewhere.',
         );
         return;
       }
@@ -84,6 +94,7 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
     const signal = nextSignal();
     setBusy(true);
     setConflict(false);
+    setConfirmDeleteId(null);
     setNotice('Opening your private shelves…');
     try {
       const [shelfSnap, libPage] = await Promise.all([
@@ -99,11 +110,28 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
       if (libPage.items.length > 0 && !selectedContentId) {
         setSelectedContentId(libPage.items[0]!.id);
       }
+      if (
+        activeShelfId &&
+        !shelfSnap.shelves.some((s) => s.shelf_id === activeShelfId)
+      ) {
+        setActiveShelfId(null);
+      }
+      // Keep an unsent rename draft if the shelf still exists so conflict recovery never loses learner input.
+      if (
+        renamingShelfId &&
+        !shelfSnap.shelves.some((s) => s.shelf_id === renamingShelfId)
+      ) {
+        setRenamingShelfId(null);
+        setRenameDraft('');
+      }
       setOpen(true);
       setNotice(
         shelfSnap.shelves.length === 0
           ? 'No private shelves yet. Create one to organize your saved resources.'
-          : `Loaded ${shelfSnap.shelves.length} private ${shelfSnap.shelves.length === 1 ? 'shelf' : 'shelves'}.`,
+          : renamingShelfId &&
+              shelfSnap.shelves.some((s) => s.shelf_id === renamingShelfId)
+            ? `Reloaded ${shelfSnap.shelves.length} private ${shelfSnap.shelves.length === 1 ? 'shelf' : 'shelves'}. Your unsent rename draft is ready to save or cancel.`
+            : `Loaded ${shelfSnap.shelves.length} private ${shelfSnap.shelves.length === 1 ? 'shelf' : 'shelves'}.`,
       );
     } catch (error) {
       if (!signal.aborted) {
@@ -135,6 +163,8 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
       if (signal.aborted) return;
       setShelves((current) => [created, ...current]);
       setActiveShelfId(created.shelf_id);
+      setRenamingShelfId(null);
+      setConfirmDeleteId(null);
       setNewName('');
       setNotice(`Created private shelf “${created.name}”.`);
     } catch (error) {
@@ -143,6 +173,71 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
           error,
           'Could not create the shelf right now. Your saved resources are unchanged.',
         );
+      }
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+
+  async function handleRename(
+    event: FormEvent<HTMLFormElement>,
+    shelf: ShelfSummary,
+  ) {
+    event.preventDefault();
+    if (busy || blocked || conflict) return;
+    const cleaned = normalizeShelfName(renameDraft);
+    if (!cleaned) {
+      setNotice('Use a shelf name between 1 and 80 characters.');
+      return;
+    }
+    const signal = nextSignal();
+    setBusy(true);
+    try {
+      const updated = await renameAccountShelf(
+        shelf.shelf_id,
+        { expected_revision: shelf.revision, name: cleaned },
+        { accountId, signal },
+      );
+      if (signal.aborted) return;
+      setShelves((current) =>
+        current.map((s) => (s.shelf_id === updated.shelf_id ? updated : s)),
+      );
+      setRenamingShelfId(null);
+      setRenameDraft('');
+      setNotice(`Renamed shelf to “${updated.name}”.`);
+    } catch (error) {
+      if (!signal.aborted) {
+        handleError(error, 'Could not rename this shelf right now.');
+      }
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+
+  async function handleDelete(shelf: ShelfSummary) {
+    if (busy || blocked || conflict) return;
+    const signal = nextSignal();
+    setBusy(true);
+    try {
+      await deleteAccountShelf(
+        shelf.shelf_id,
+        { expected_revision: shelf.revision },
+        { accountId, signal },
+      );
+      if (signal.aborted) return;
+      setShelves((current) =>
+        current.filter((s) => s.shelf_id !== shelf.shelf_id),
+      );
+      setActiveShelfId(null);
+      setRenamingShelfId(null);
+      setRenameDraft('');
+      setConfirmDeleteId(null);
+      setNotice(
+        `Deleted shelf “${shelf.name}”. Every saved resource, other shelf membership, and study note remains in Account Library.`,
+      );
+    } catch (error) {
+      if (!signal.aborted) {
+        handleError(error, 'Could not delete this shelf right now.');
       }
     } finally {
       if (!signal.aborted) setBusy(false);
@@ -202,7 +297,7 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
         current.map((s) => (s.shelf_id === updated.shelf_id ? updated : s)),
       );
       setNotice(
-        `Removed from “${updated.name}”. Your saved resource remains in Account Library.`,
+        `Removed from “${updated.name}”. Your saved resource and any other shelf memberships remain intact.`,
       );
     } catch (error) {
       if (!signal.aborted) {
@@ -233,8 +328,8 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
       <h2 id="my-shelves-title">Organize what belongs together.</h2>
       <p>
         Create private named shelves for resources you have already saved. A
-        resource can belong to multiple shelves, and removing it from a shelf
-        never deletes your Library save.
+        resource can belong to multiple shelves, and removing or deleting a
+        shelf never deletes your Library save.
       </p>
 
       {!open ? (
@@ -309,9 +404,14 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
                         type="button"
                         className="detail-save"
                         aria-expanded={isOpen}
-                        onClick={() =>
-                          setActiveShelfId(isOpen ? null : shelf.shelf_id)
-                        }
+                        onClick={() => {
+                          setConfirmDeleteId(null);
+                          if (isOpen) {
+                            setActiveShelfId(null);
+                          } else {
+                            setActiveShelfId(shelf.shelf_id);
+                          }
+                        }}
                       >
                         {isOpen ? 'Hide shelf' : 'Open shelf'}
                       </button>
@@ -331,12 +431,112 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
                 <div>
                   <p className="eyebrow">OPEN SHELF</p>
                   <h3>{activeShelf.name}</h3>
+                  <span className="profile-caption">
+                    {activeShelf.item_count}{' '}
+                    {activeShelf.item_count === 1 ? 'item' : 'items'}
+                  </span>
                 </div>
-                <span className="profile-caption">
-                  {activeShelf.item_count}{' '}
-                  {activeShelf.item_count === 1 ? 'item' : 'items'}
-                </span>
+                <div className="shelf-manage-actions">
+                  <button
+                    type="button"
+                    className="detail-save"
+                    disabled={busy || blocked || conflict}
+                    onClick={() => {
+                      setConfirmDeleteId(null);
+                      if (renamingShelfId === activeShelf.shelf_id) {
+                        setRenamingShelfId(null);
+                        setRenameDraft('');
+                      } else {
+                        setRenamingShelfId(activeShelf.shelf_id);
+                        setRenameDraft(activeShelf.name);
+                      }
+                    }}
+                  >
+                    {renamingShelfId === activeShelf.shelf_id
+                      ? 'Cancel rename'
+                      : 'Rename shelf'}
+                  </button>
+                  <button
+                    type="button"
+                    className="detail-save shelf-danger-button"
+                    disabled={busy || blocked || conflict}
+                    onClick={() => {
+                      setConfirmDeleteId(
+                        confirmDeleteId === activeShelf.shelf_id
+                          ? null
+                          : activeShelf.shelf_id,
+                      );
+                    }}
+                  >
+                    Delete shelf
+                  </button>
+                </div>
               </div>
+
+              {renamingShelfId === activeShelf.shelf_id && (
+                <form
+                  className="shelf-rename-form"
+                  onSubmit={(event) => void handleRename(event, activeShelf)}
+                >
+                  <label htmlFor="rename-shelf-input">Shelf name</label>
+                  <div className="shelf-create-row">
+                    <input
+                      id="rename-shelf-input"
+                      type="text"
+                      maxLength={SHELF_NAME_MAX_LENGTH}
+                      value={renameDraft}
+                      disabled={busy || blocked}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className="detail-primary"
+                      disabled={busy || blocked || conflict}
+                    >
+                      Save name
+                    </button>
+                    <button
+                      type="button"
+                      className="detail-save"
+                      disabled={busy || blocked}
+                      onClick={() => {
+                        setRenamingShelfId(null);
+                        setRenameDraft('');
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {confirmDeleteId === activeShelf.shelf_id && (
+                <div className="shelf-delete-confirm" role="alertdialog">
+                  <p>
+                    Deleting “{activeShelf.name}” removes only this shelf
+                    grouping. Every saved resource, other shelf membership, and
+                    study note stays in your Account Library.
+                  </p>
+                  <div className="shelf-manage-actions">
+                    <button
+                      type="button"
+                      className="detail-primary shelf-danger-confirm"
+                      disabled={busy || blocked || conflict}
+                      onClick={() => void handleDelete(activeShelf)}
+                    >
+                      Confirm delete shelf
+                    </button>
+                    <button
+                      type="button"
+                      className="detail-save"
+                      disabled={busy || blocked}
+                      onClick={() => setConfirmDeleteId(null)}
+                    >
+                      Keep shelf
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {savedItems.length > 0 ? (
                 <div className="shelf-add-bar">
@@ -383,6 +583,15 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
                 <ul className="shelf-items-list">
                   {activeShelf.items.map((entry) => {
                     const resolved = savedById.get(entry.content_id)?.resource;
+                    const otherShelves = shelves
+                      .filter(
+                        (s) =>
+                          s.shelf_id !== activeShelf.shelf_id &&
+                          s.items.some(
+                            (item) => item.content_id === entry.content_id,
+                          ),
+                      )
+                      .map((s) => s.name);
                     return (
                       <li key={entry.content_id}>
                         <div className="shelf-item-info">
@@ -396,6 +605,11 @@ function ShelvesForAccount({ accountId }: { accountId: string }) {
                               ? `${resolved.topic} · ${resolved.kind} · ${resolved.publisher}`
                               : `Saved reference: ${entry.content_id}`}
                           </span>
+                          {otherShelves.length > 0 && (
+                            <span className="shelf-item-other">
+                              Also on: {otherShelves.join(', ')}
+                            </span>
+                          )}
                         </div>
                         <button
                           type="button"

@@ -1,16 +1,22 @@
 import { readBoundedBody } from '@polymatik/domain-types/bounded-body';
 import {
+  isShelfDeleteResult,
   isShelfListSnapshot,
   isShelfSummary,
   shelfContentId,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfId,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   type ShelfCreateInput,
+  type ShelfDeleteInput,
+  type ShelfDeleteResult,
   type ShelfItemAddInput,
   type ShelfItemRemoveInput,
   type ShelfListSnapshot,
+  type ShelfRenameInput,
   type ShelfSummary,
 } from '@polymatik/domain-types/shelves';
 
@@ -32,7 +38,7 @@ export class AccountShelvesError extends Error {
 
 async function sendShelf<T>(
   path: string,
-  method: 'GET' | 'POST' | 'DELETE',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   body: unknown,
   validate: (value: unknown) => value is T,
   options: Options,
@@ -117,6 +123,36 @@ export function createAccountShelf(
     'POST',
     shelfCreateInput(input),
     isShelfSummary,
+    options,
+  );
+}
+
+export function renameAccountShelf(
+  id: string,
+  input: ShelfRenameInput,
+  options: Options,
+): Promise<ShelfSummary> {
+  if (!shelfId(id)) throw new AccountShelvesError(422, 'INVALID_SHELF');
+  return sendShelf(
+    `/api/account/v2/shelves/${id}`,
+    'PATCH',
+    shelfRenameInput(input),
+    isShelfSummary,
+    options,
+  );
+}
+
+export function deleteAccountShelf(
+  id: string,
+  input: ShelfDeleteInput,
+  options: Options,
+): Promise<ShelfDeleteResult> {
+  if (!shelfId(id)) throw new AccountShelvesError(422, 'INVALID_SHELF');
+  return sendShelf(
+    `/api/account/v2/shelves/${id}`,
+    'DELETE',
+    shelfDeleteInput(input),
+    isShelfDeleteResult,
     options,
   );
 }

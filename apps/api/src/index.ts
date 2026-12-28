@@ -32,17 +32,23 @@ import { MemoryError, type MemoryRepository } from './memory-storage.ts';
 import type { PrivacyRepository } from './privacy-storage.ts';
 import { ShelfError, type ShelfRepository } from './shelf-storage.ts';
 import {
+  isShelfDeleteResult,
   isShelfListSnapshot,
   isShelfSummary,
   shelfBody,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   shelfTarget,
   type ShelfCreateInput,
+  type ShelfDeleteInput,
+  type ShelfDeleteResult,
   type ShelfItemAddInput,
   type ShelfItemRemoveInput,
   type ShelfListSnapshot,
+  type ShelfRenameInput,
   type ShelfSummary,
 } from '@polymatik/domain-types/shelves';
 import {
@@ -227,11 +233,13 @@ export function createApi(options: Options = {}) {
             : shelfRoute
               ? shelf.kind === 'list'
                 ? ['GET', 'POST']
-                : shelf.kind === 'items'
-                  ? ['POST']
-                  : shelf.kind === 'item'
-                    ? ['DELETE']
-                    : ['GET', 'POST', 'DELETE']
+                : shelf.kind === 'shelf'
+                  ? ['PATCH', 'DELETE']
+                  : shelf.kind === 'items'
+                    ? ['POST']
+                    : shelf.kind === 'item'
+                      ? ['DELETE']
+                      : ['GET', 'POST', 'PATCH', 'DELETE']
               : memoryRoute
                 ? memory.kind === 'list'
                   ? ['GET']
@@ -298,6 +306,7 @@ export function createApi(options: Options = {}) {
           | AccountPurgeResult
           | ShelfListSnapshot
           | ShelfSummary
+          | ShelfDeleteResult
           | { items: readonly PreviewResource[] },
         status = 200,
       ) => Response.json(body, { status, headers });
@@ -694,6 +703,38 @@ export function createApi(options: Options = {}) {
               );
               if (!isShelfSummary(result)) throw new TypeError();
               return json(result, 201);
+            }
+            if (shelf.kind === 'shelf' && request.method === 'PATCH') {
+              const parsed = await shelfBody(request, shelfRenameInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Renaming a shelf requires the current revision and a name between 1 and 80 characters.',
+                );
+              const result = await options.shelves.rename(
+                principal.userId,
+                shelf.shelfId,
+                parsed.value as ShelfRenameInput,
+              );
+              if (!isShelfSummary(result)) throw new TypeError();
+              return json(result);
+            }
+            if (shelf.kind === 'shelf' && request.method === 'DELETE') {
+              const parsed = await shelfBody(request, shelfDeleteInput);
+              if (parsed.error || !parsed.value)
+                return error(
+                  parsed.error ?? 422,
+                  'validation_error',
+                  'Deleting a shelf requires the current shelf revision.',
+                );
+              const result = await options.shelves.remove(
+                principal.userId,
+                shelf.shelfId,
+                parsed.value as ShelfDeleteInput,
+              );
+              if (!isShelfDeleteResult(result)) throw new TypeError();
+              return json(result);
             }
             if (shelf.kind === 'items') {
               const parsed = await shelfBody(request, shelfItemAddInput);
@@ -1279,9 +1320,11 @@ export function createApi(options: Options = {}) {
                 : shelfRoute
                   ? shelf.kind === 'list'
                     ? '/v2/shelves'
-                    : shelf.kind === 'items'
-                      ? '/v2/shelves/{id}/items'
-                      : '/v2/shelves/{id}/items/{contentId}'
+                    : shelf.kind === 'shelf'
+                      ? '/v2/shelves/{id}'
+                      : shelf.kind === 'items'
+                        ? '/v2/shelves/{id}/items'
+                        : '/v2/shelves/{id}/items/{contentId}'
                   : libraryRoute
                     ? library.kind === 'list'
                       ? libraryV2Route

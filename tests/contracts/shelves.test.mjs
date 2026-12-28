@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+  isShelfDeleteResult,
   isShelfListSnapshot,
   isShelfSummary,
   normalizeShelfName,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   shelfTarget,
 } from '../../packages/domain-types/src/shelves.ts';
 import { createApi } from '../../apps/api/src/index.ts';
@@ -19,14 +22,18 @@ import { shelvesRequest } from '../../apps/web/src/shelves-api.ts';
 import {
   addAccountShelfItem,
   createAccountShelf,
+  deleteAccountShelf,
   loadAccountShelves,
   removeAccountShelfItem,
+  renameAccountShelf,
 } from '../../apps/web/src/account-shelves.ts';
 
 const REV_1 = '11111111-1111-4111-8111-111111111111';
 const REV_2 = '22222222-2222-4222-8222-222222222222';
 const REV_3 = '33333333-3333-4333-8333-333333333333';
+const REV_4 = '44444444-4444-4444-8444-444444444444';
 const SHELF_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const SHELF_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 test('0015_account_shelves.sql is additive, enforces forced RLS, same-owner saved_items FK, and atomic purge cleanup', () => {
   const sql = readFileSync(
@@ -80,7 +87,38 @@ test('shelves domain validators enforce bounded names, strict routes, and reject
   assert.deepEqual(shelfItemRemoveInput({ expected_revision: REV_1 }), {
     expected_revision: REV_1,
   });
+  assert.deepEqual(
+    shelfRenameInput({ expected_revision: REV_1, name: '  Control   loops ' }),
+    { expected_revision: REV_1, name: 'Control loops' },
+  );
+  assert.throws(() =>
+    shelfRenameInput({ expected_revision: REV_1, name: '   ' }),
+  );
+  assert.deepEqual(shelfDeleteInput({ expected_revision: REV_1 }), {
+    expected_revision: REV_1,
+  });
+  assert.equal(
+    isShelfDeleteResult({
+      shelf_id: SHELF_A,
+      deleted: true,
+      revision: REV_2,
+    }),
+    true,
+  );
+  assert.equal(
+    isShelfDeleteResult({
+      shelf_id: SHELF_A,
+      deleted: true,
+      revision: REV_2,
+      user_id: 'alice',
+    }),
+    false,
+  );
   assert.deepEqual(shelfTarget('/v2/shelves', '/v2/shelves'), { kind: 'list' });
+  assert.deepEqual(shelfTarget(`/v2/shelves/${SHELF_A}`, '/v2/shelves'), {
+    kind: 'shelf',
+    shelfId: SHELF_A,
+  });
   assert.deepEqual(shelfTarget(`/v2/shelves/${SHELF_A}/items`, '/v2/shelves'), {
     kind: 'items',
     shelfId: SHELF_A,
@@ -153,8 +191,9 @@ test('owned saved item add, idempotent duplicate add, another user item rejectio
         const own = shelvesByOwner.get(subject) ?? new Map();
         shelvesByOwner.set(subject, own);
         const now = '2026-12-27T12:00:00.000Z';
+        const id = own.size === 0 ? SHELF_A : SHELF_B;
         const shelf = {
-          shelf_id: SHELF_A,
+          shelf_id: id,
           name: input.name,
           revision: REV_1,
           created_at: now,
@@ -164,6 +203,30 @@ test('owned saved item add, idempotent duplicate add, another user item rejectio
         };
         own.set(shelf.shelf_id, shelf);
         return structuredClone(shelf);
+      },
+      async rename(subject, id, input) {
+        const shelf = shelvesByOwner.get(subject)?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        const updated = {
+          ...shelf,
+          name: input.name,
+          revision: REV_4,
+          updated_at: '2026-12-27T12:12:00.000Z',
+        };
+        shelvesByOwner.get(subject)?.set(id, updated);
+        return structuredClone(updated);
+      },
+      async remove(subject, id, input) {
+        const shelf = shelvesByOwner.get(subject)?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        shelvesByOwner.get(subject)?.delete(id);
+        return { shelf_id: id, deleted: true, revision: REV_4 };
       },
       async addItem(subject, id, input) {
         const shelf = shelvesByOwner.get(subject)?.get(id);
@@ -314,6 +377,72 @@ test('owned saved item add, idempotent duplicate add, another user item rejectio
     savedItems.get('alice')?.has('fixture-0'),
     true,
     'removing a shelf membership must preserve the underlying Account Library save',
+  );
+
+  // 8. Order 4: multi-shelf membership, rename with CAS conflict, and delete preserving other shelves & saves.
+  const shelfB = await createAccountShelf(
+    { name: 'Systems & Dynamics' },
+    { accountId: 'alice', fetch: bffFetch('alice') },
+  );
+  assert.equal(shelfB.shelf_id, SHELF_B);
+  const reAddedA = await addAccountShelfItem(
+    SHELF_A,
+    { expected_revision: removed.revision, content_id: 'fixture-0' },
+    { accountId: 'alice', fetch: bffFetch('alice') },
+  );
+  const addedB = await addAccountShelfItem(
+    SHELF_B,
+    { expected_revision: shelfB.revision, content_id: 'fixture-0' },
+    { accountId: 'alice', fetch: bffFetch('alice') },
+  );
+  assert.equal(reAddedA.item_count, 1);
+  assert.equal(addedB.item_count, 1);
+
+  // Stale rename rejected with 409, fresh rename succeeds, Bob cannot rename/delete Alice's shelf.
+  await assert.rejects(
+    renameAccountShelf(
+      SHELF_A,
+      { expected_revision: REV_1, name: 'Stale rename' },
+      { accountId: 'alice', fetch: bffFetch('alice') },
+    ),
+    (error) =>
+      error instanceof Error && 'status' in error && error.status === 409,
+  );
+  await assert.rejects(
+    renameAccountShelf(
+      SHELF_A,
+      { expected_revision: reAddedA.revision, name: 'Bob hijack' },
+      { accountId: 'bob', fetch: bffFetch('bob') },
+    ),
+    (error) =>
+      error instanceof Error && 'status' in error && error.status === 404,
+  );
+  const renamedA = await renameAccountShelf(
+    SHELF_A,
+    { expected_revision: reAddedA.revision, name: 'Feedback & Delays' },
+    { accountId: 'alice', fetch: bffFetch('alice') },
+  );
+  assert.equal(renamedA.name, 'Feedback & Delays');
+  assert.equal(renamedA.item_count, 1);
+
+  // Deleting Shelf A removes only Shelf A while preserving Shelf B and Alice's saved item.
+  const deletedA = await deleteAccountShelf(
+    SHELF_A,
+    { expected_revision: renamedA.revision },
+    { accountId: 'alice', fetch: bffFetch('alice') },
+  );
+  assert.equal(deletedA.deleted, true);
+  const afterDelete = await loadAccountShelves({
+    accountId: 'alice',
+    fetch: bffFetch('alice'),
+  });
+  assert.equal(afterDelete.shelves.length, 1);
+  assert.equal(afterDelete.shelves[0]?.shelf_id, SHELF_B);
+  assert.equal(afterDelete.shelves[0]?.items[0]?.content_id, 'fixture-0');
+  assert.equal(
+    savedItems.get('alice')?.has('fixture-0'),
+    true,
+    'deleting a shelf must never delete the underlying saved item',
   );
 });
 

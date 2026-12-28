@@ -55,16 +55,21 @@ import {
   type AccountPurgeResult,
 } from '@polymatik/domain-types/privacy';
 import {
+  isShelfDeleteResult,
   isShelfListSnapshot,
   isShelfSummary,
   shelfContentId,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfId,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   type ShelfCreateInput,
+  type ShelfDeleteInput,
   type ShelfItemAddInput,
   type ShelfItemRemoveInput,
+  type ShelfRenameInput,
 } from '@polymatik/domain-types/shelves';
 import {
   feedInput,
@@ -196,6 +201,7 @@ export function createApiClient(options: ApiClientOptions) {
       | '/v2/account/export'
       | '/v2/account/delete'
       | '/v2/shelves'
+      | `/v2/shelves/${string}`
       | `/v2/shelves/${string}/items`
       | `/v2/shelves/${string}/items/${string}`,
     validate: (value: unknown) => value is T,
@@ -216,6 +222,8 @@ export function createApiClient(options: ApiClientOptions) {
       | MemoryDeleteInput
       | AccountDeleteInput
       | ShelfCreateInput
+      | ShelfRenameInput
+      | ShelfDeleteInput
       | ShelfItemAddInput
       | ShelfItemRemoveInput,
     maxBytes = 64 * 1024,
@@ -532,6 +540,38 @@ export function createApiClient(options: ApiClientOptions) {
         'POST',
         shelfCreateInput(input),
       ),
+    renameShelf: (
+      id: string,
+      input: ShelfRenameInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!shelfId(id)) throw new TypeError('Invalid shelf ID.');
+      return get(
+        `/v2/shelves/${id}`,
+        isShelfSummary,
+        signal,
+        token,
+        'PATCH',
+        shelfRenameInput(input),
+      );
+    },
+    deleteShelf: (
+      id: string,
+      input: ShelfDeleteInput,
+      token?: string,
+      signal?: AbortSignal,
+    ) => {
+      if (!shelfId(id)) throw new TypeError('Invalid shelf ID.');
+      return get(
+        `/v2/shelves/${id}`,
+        isShelfDeleteResult,
+        signal,
+        token,
+        'DELETE',
+        shelfDeleteInput(input),
+      );
+    },
     addShelfItem: (
       id: string,
       input: ShelfItemAddInput,

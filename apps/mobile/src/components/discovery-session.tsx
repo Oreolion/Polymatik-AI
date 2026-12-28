@@ -30,6 +30,16 @@ import type {
   AccountExportArchive,
   AccountPurgeResult,
 } from '@polymatik/domain-types/privacy';
+import type {
+  ShelfCreateInput,
+  ShelfDeleteInput,
+  ShelfDeleteResult,
+  ShelfItemAddInput,
+  ShelfItemRemoveInput,
+  ShelfListSnapshot,
+  ShelfRenameInput,
+  ShelfSummary,
+} from '@polymatik/domain-types/shelves';
 import type { NoteUpdate, QueueUpdate } from '@polymatik/domain-types/study';
 import type { ThemePreference } from '@polymatik/ui-tokens';
 import {
@@ -102,6 +112,15 @@ import {
   exportMobileAccountData,
   type MobilePrivacyResult,
 } from '../privacy';
+import {
+  addMobileShelfItem,
+  createMobileShelf,
+  deleteMobileShelf,
+  loadMobileShelves,
+  removeMobileShelfItem,
+  renameMobileShelf,
+  type MobileShelvesResult,
+} from '../shelves';
 
 const MAX_REMEMBERED_RESOURCES = 256;
 
@@ -199,6 +218,34 @@ export type MobileAccountSession = {
     confirm: string,
     signal?: AbortSignal,
   ) => Promise<MobilePrivacyResult<AccountPurgeResult>>;
+  loadShelves: (
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfListSnapshot>>;
+  createShelf: (
+    input: ShelfCreateInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfSummary>>;
+  renameShelf: (
+    id: string,
+    input: ShelfRenameInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfSummary>>;
+  deleteShelf: (
+    id: string,
+    input: ShelfDeleteInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfDeleteResult>>;
+  addShelfItem: (
+    id: string,
+    input: ShelfItemAddInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfSummary>>;
+  removeShelfItem: (
+    id: string,
+    contentId: string,
+    input: ShelfItemRemoveInput,
+    signal?: AbortSignal,
+  ) => Promise<MobileShelvesResult<ShelfSummary>>;
 };
 
 export type MobileLearnSession = {
@@ -926,6 +973,122 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
     [apiConfig, authConfig, handleSessionExpired],
   );
 
+  const loadShelves = useCallback(
+    async (
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfListSnapshot>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await loadMobileShelves(
+        apiConfig,
+        tokenRef.current,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const createShelf = useCallback(
+    async (
+      input: ShelfCreateInput,
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfSummary>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await createMobileShelf(
+        apiConfig,
+        tokenRef.current,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const renameShelf = useCallback(
+    async (
+      id: string,
+      input: ShelfRenameInput,
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfSummary>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await renameMobileShelf(
+        apiConfig,
+        tokenRef.current,
+        id,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const deleteShelf = useCallback(
+    async (
+      id: string,
+      input: ShelfDeleteInput,
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfDeleteResult>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await deleteMobileShelf(
+        apiConfig,
+        tokenRef.current,
+        id,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const addShelfItem = useCallback(
+    async (
+      id: string,
+      input: ShelfItemAddInput,
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfSummary>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await addMobileShelfItem(
+        apiConfig,
+        tokenRef.current,
+        id,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
+  const removeShelfItem = useCallback(
+    async (
+      id: string,
+      contentId: string,
+      input: ShelfItemRemoveInput,
+      signal?: AbortSignal,
+    ): Promise<MobileShelvesResult<ShelfSummary>> => {
+      if (!apiConfig || !tokenRef.current) return { status: 'unauthenticated' };
+      const result = await removeMobileShelfItem(
+        apiConfig,
+        tokenRef.current,
+        id,
+        contentId,
+        input,
+        signal,
+      );
+      if (result.status === 'unauthenticated') void handleSessionExpired();
+      return result;
+    },
+    [apiConfig, handleSessionExpired],
+  );
+
   const toggleSave = useCallback((id: string, resource?: MobileResource) => {
     if (resource && isMobileResource(resource)) {
       setKnownResources((current) => ({ ...current, [resource.id]: resource }));
@@ -998,6 +1161,12 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       deleteMemoryItem,
       exportAccountData,
       deleteAccountData,
+      loadShelves,
+      createShelf,
+      renameShelf,
+      deleteShelf,
+      addShelfItem,
+      removeShelfItem,
     }),
     [
       signedIn,
@@ -1026,6 +1195,12 @@ export function DiscoverySession({ children }: { children: ReactNode }) {
       deleteMemoryItem,
       exportAccountData,
       deleteAccountData,
+      loadShelves,
+      createShelf,
+      renameShelf,
+      deleteShelf,
+      addShelfItem,
+      removeShelfItem,
     ],
   );
 

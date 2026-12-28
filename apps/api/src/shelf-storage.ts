@@ -1,17 +1,23 @@
 import {
   SHELF_MAX_ITEMS,
+  isShelfDeleteResult,
   isShelfListSnapshot,
   isShelfSummary,
   shelfContentId,
   shelfCreateInput,
+  shelfDeleteInput,
   shelfId,
   shelfItemAddInput,
   shelfItemRemoveInput,
+  shelfRenameInput,
   type ShelfCreateInput,
+  type ShelfDeleteInput,
+  type ShelfDeleteResult,
   type ShelfItemAddInput,
   type ShelfItemRemoveInput,
   type ShelfItemSummary,
   type ShelfListSnapshot,
+  type ShelfRenameInput,
   type ShelfSummary,
 } from '@polymatik/domain-types/shelves';
 import { libraryConnector, type LibraryConnection } from './library.ts';
@@ -29,6 +35,16 @@ export class ShelfError extends Error {
 export type ShelfRepository = {
   list(subject: string): Promise<ShelfListSnapshot>;
   create(subject: string, input: ShelfCreateInput): Promise<ShelfSummary>;
+  rename(
+    subject: string,
+    id: string,
+    input: ShelfRenameInput,
+  ): Promise<ShelfSummary>;
+  remove(
+    subject: string,
+    id: string,
+    input: ShelfDeleteInput,
+  ): Promise<ShelfDeleteResult>;
   addItem(
     subject: string,
     id: string,
@@ -217,6 +233,92 @@ export function postgresShelfStorage(
         const row = inserted.rows[0] as Row | undefined;
         if (!row) throw new TypeError('Account unavailable.');
         return buildShelf(row, []);
+      });
+    },
+
+    rename(subject, id, input) {
+      if (!shelfId(id)) return Promise.reject(new TypeError('Invalid shelf.'));
+      const parsed = shelfRenameInput(input);
+      return run(subject, true, async (c) => {
+        const shelfRows = (await c.query(singleShelfSql, [subject, id]))
+          .rows as Row[];
+        const shelf = shelfRows[0];
+        if (!shelf) throw new ShelfError('not_found');
+        if (String(shelf.revision) !== parsed.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        const updated = await c.query(
+          `UPDATE polymatik.user_shelves sh
+              SET name = $3,
+                  revision = gen_random_uuid(),
+                  updated_at = now()
+             FROM polymatik.users u
+            WHERE sh.user_id = u.id
+              AND u.auth_subject = $1
+              AND u.deleted_at IS NULL
+              AND sh.shelf_id = $2::uuid
+              AND sh.deleted_at IS NULL
+           RETURNING sh.shelf_id::text, sh.name, sh.revision::text,
+             ${ISO_EXPR('sh.created_at')} AS created_at,
+             ${ISO_EXPR('sh.updated_at')} AS updated_at`,
+          [subject, id, parsed.name],
+        );
+        const updatedRow = updated.rows[0] as Row | undefined;
+        if (!updatedRow) throw new ShelfError('not_found');
+        const items = (
+          (await c.query(singleShelfItemsSql, [subject, id])).rows as Row[]
+        ).map(mapItemRow);
+        return buildShelf(updatedRow, items);
+      });
+    },
+
+    remove(subject, id, input) {
+      if (!shelfId(id)) return Promise.reject(new TypeError('Invalid shelf.'));
+      const parsed = shelfDeleteInput(input);
+      return run(subject, true, async (c) => {
+        const shelfRows = (await c.query(singleShelfSql, [subject, id]))
+          .rows as Row[];
+        const shelf = shelfRows[0];
+        if (!shelf) throw new ShelfError('not_found');
+        if (String(shelf.revision) !== parsed.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        // Remove only this shelf's memberships; saved_items and other shelves stay intact.
+        await c.query(
+          `DELETE FROM polymatik.user_shelf_items i
+            USING polymatik.users u
+            WHERE i.user_id = u.id
+              AND u.auth_subject = $1
+              AND u.deleted_at IS NULL
+              AND i.shelf_id = $2::uuid`,
+          [subject, id],
+        );
+        const tombstoned = await c.query(
+          `UPDATE polymatik.user_shelves sh
+              SET deleted_at = now(),
+                  slot = NULL,
+                  revision = gen_random_uuid(),
+                  updated_at = now()
+             FROM polymatik.users u
+            WHERE sh.user_id = u.id
+              AND u.auth_subject = $1
+              AND u.deleted_at IS NULL
+              AND sh.shelf_id = $2::uuid
+              AND sh.deleted_at IS NULL
+           RETURNING sh.shelf_id::text, sh.revision::text`,
+          [subject, id],
+        );
+        const row = tombstoned.rows[0] as Row | undefined;
+        if (!row) throw new ShelfError('not_found');
+        const result: ShelfDeleteResult = {
+          shelf_id: String(row.shelf_id),
+          deleted: true,
+          revision: String(row.revision),
+        };
+        if (!isShelfDeleteResult(result)) {
+          throw new TypeError('Invalid shelf delete result.');
+        }
+        return result;
       });
     },
 

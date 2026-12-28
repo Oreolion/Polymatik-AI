@@ -1,5 +1,76 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-28 — Handoff V2 Order 4: Shelf Management (Rename, Delete, Multi-Shelf, Conflict Recovery) & Expo Mobile Parity
+
+Owner approves proceeding with Order 4 from
+`docs/POLYMATIK_BOOKSHELVES_AND_LEARNING_AGENT_HANDOFF_V2.md` against HEAD
+`c4ad463` (`master`).
+
+Implemented with zero new SQL migrations (reusing local-only
+`db/migrations/0015_account_shelves.sql` `deleted_at`/`slot` tombstone columns):
+- **Shared domain contract (`packages/domain-types/src/shelves.ts`):**
+  - Added `ShelfRenameInput`, `ShelfDeleteInput`, `ShelfDeleteResult`,
+    `shelfRenameInput`, `shelfDeleteInput`, `isShelfDeleteResult` (rejects
+    leaked `user_id`), and `{ kind: 'shelf', shelfId }` route matching in
+    `shelfTarget()`.
+- **API, client & Web BFF (`apps/api/src/shelf-storage.ts`, `apps/api/src/index.ts`, `packages/api-client/src/index.ts`, `apps/web/src/shelves-api.ts`, `apps/web/src/account-shelves.ts`, `apps/web/app/api/account/v2/shelves/[id]/route.ts`):**
+  - Implemented `rename()` and `remove()` in `postgresShelfStorage` with forced
+    RLS, revision CAS (`409 shelf_conflict`), and generic non-disclosing `404`
+    for non-owners. Deleting a shelf removes only that shelf's `user_shelf_items`
+    rows and tombstones the shelf (`deleted_at = now(), slot = NULL`) so the
+    50-shelf slot is reclaimed while `saved_items` and all memberships on other
+    shelves remain completely intact.
+  - Wired `PATCH /v2/shelves/{id}` and `DELETE /v2/shelves/{id}` with
+    route-template-only logging (`/v2/shelves/{id}`).
+- **Web `My shelves` management (`apps/web/app/account-shelves.tsx`, `apps/web/app/globals.css`):**
+  - Inline shelf rename preserving the unsent `renameDraft` across `409
+    SHELF_CONFLICT` and `Reload shelves` so concurrent second-device edits never
+    silently overwrite or discard learner input.
+  - Explicit inline delete confirmation explaining that only the shelf grouping
+    is removed while saved Library items, other shelf memberships, and study
+    notes remain intact.
+  - Multi-shelf visibility (`Also on: <other shelves>`) on shelf item rows.
+- **Expo Mobile parity (`apps/mobile/src/shelves.ts`, `apps/mobile/src/components/discovery-session.tsx`, `apps/mobile/src/components/account-shelves.tsx`, `apps/mobile/src/components/discovery-screen.tsx`):**
+  - Native Bearer client (`loadMobileShelves`, `createMobileShelf`,
+    `renameMobileShelf`, `deleteMobileShelf`, `addMobileShelfItem`,
+    `removeMobileShelfItem`) with pre-network validation and 401 session
+    expiry handling.
+  - Opt-in `MobileAccountShelves` mounted on signed-in Library (collapsed by
+    default, zero implicit `/v2/shelves` reads, hidden when signed out, aborts
+    requests and clears state immediately on sign-out or account change,
+    supports multi-shelf add, draft-preserving `409` rename conflict recovery,
+    and `Alert.alert` delete confirmation preserving saves & other shelves).
+- **Tests (`tests/contracts/shelves.test.mjs`, `tests/contracts/shelves-mobile.test.mjs`, `apps/mobile/tests/mobile-shelves.test.tsx`, `tests/helpers/expanded-accounts.mjs`, `tests/helpers/verify-order4-shelves-browser.mjs`, `package.json`):**
+  - Wired `tests/contracts/shelves*.test.mjs` into `pnpm test`.
+
+Agent-run macOS verification (28 December 2026, Node `v24.16.0`):
+- `tests/contracts/shelves*.test.mjs`: **6/6 passed** (including cross-device
+  Web cookie + Mobile Bearer second-device read, concurrent edit `409` conflict
+  recovery, multi-shelf retention, delete retention, and Bob isolation).
+- Mobile Expo Jest (`pnpm --filter mobile test`): **38/38 passed** (`11/11`
+  suites including `apps/mobile/tests/mobile-shelves.test.tsx`).
+- Real Chrome CDP Order 4 walkthrough (`node tests/helpers/verify-order4-shelves-browser.mjs`):
+  **passed** against the real built Web Worker (`multi-shelf-membership →
+  second-device-conflict-draft-preserved → reload-recovery-and-rename →
+  explicit-delete-retains-other-shelf-and-save → mobile-360-zero-overflow →
+  bob-isolation`; `0px` overflow, `0` console/page errors; screenshots visually
+  inspected under `.cache/verification/order-4-shelves/`).
+- Real Chrome CDP Order 3 regression (`verify-order3-shelves-browser.mjs`):
+  **passed**.
+- `pnpm test`: **514/514 passed**.
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`):
+  **28/28 passed** (`first SSR: 23ms`, `repeat SSR: 17ms`).
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, `pnpm build:web`: **0 errors**.
+
+Environment status & next step:
+- **Local:** Order 4 complete across Web + API + Expo Mobile (full Web/Mobile
+  shelf parity).
+- **Neon / Preview / Production:** `0015_account_shelves.sql` remains
+  **local-only** and has NOT been applied to Neon child, shared development, or
+  production; awaiting explicit owner authorization for a guarded Neon child →
+  shared-dev rollout + preview deploy, or continuing to **Order 5** (manual
+  books & reading states).
+
 ### 2026-12-27 — Handoff V2 Order 3: Private Named Bookshelves (`My shelves` on Web + Local-Only `0015` Migration)
 
 Owner approves proceeding with Order 3 from

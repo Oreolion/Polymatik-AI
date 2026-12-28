@@ -4845,3 +4845,28 @@ button[aria-busy='true'] {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.shelf-item-other {
+  color: var(--teal);
+}
+.shelf-manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.shelf-rename-form,
+.shelf-delete-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.shelf-delete-confirm {
+  border-left: 3px solid var(--error, #b91c1c);
+}
+.shelf-delete-confirm p {
+  margin: 0;
+  font-size: 0.92rem;
+}

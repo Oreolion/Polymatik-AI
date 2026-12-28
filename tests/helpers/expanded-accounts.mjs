@@ -365,6 +365,36 @@ export function expandedAccountFixture(origin = 'https://app.test') {
         own.set(shelf.shelf_id, shelf);
         return structuredClone(shelf);
       },
+      async rename(subject, id, input) {
+        const own = shelfStore.get(subject);
+        const shelf = own?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        const updated = {
+          ...shelf,
+          name: input.name,
+          revision: crypto.randomUUID(),
+          updated_at: new Date().toISOString(),
+        };
+        own?.set(id, updated);
+        return structuredClone(updated);
+      },
+      async remove(subject, id, input) {
+        const own = shelfStore.get(subject);
+        const shelf = own?.get(id);
+        if (!shelf) throw new ShelfError('not_found');
+        if (shelf.revision !== input.expected_revision) {
+          throw new ShelfError('shelf_conflict');
+        }
+        own?.delete(id);
+        return {
+          shelf_id: id,
+          deleted: true,
+          revision: crypto.randomUUID(),
+        };
+      },
       async addItem(subject, id, input) {
         const own = shelfStore.get(subject);
         const shelf = own?.get(id);

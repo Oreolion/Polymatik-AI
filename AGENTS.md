@@ -52,6 +52,42 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
+## Current checkpoint — 28 December 2026
+- **Handoff V2 Order 4 (Shelf Management — Rename, Delete, Multi-Shelf Membership, Second-Device Conflict Recovery & Expo Mobile Parity):**
+  extended Order 3 shelves across API, Web, and Expo Mobile with zero new SQL
+  migrations (reusing `0015_account_shelves.sql` `deleted_at`/`slot` tombstone
+  design, still **local-only — NOT yet applied to Neon**). Added
+  `ShelfRenameInput`, `ShelfDeleteInput`, `ShelfDeleteResult`, and
+  `shelfTarget(..., 'shelf')` in `@polymatik/domain-types/shelves`
+  (`packages/domain-types/src/shelves.ts`), `rename()` and `remove()`
+  (tombstones shelf, frees `slot`, deletes only that shelf's memberships while
+  retaining `saved_items` and other shelves, enforces revision CAS `409` and
+  same-owner isolation) in `apps/api/src/shelf-storage.ts`, `PATCH`/`DELETE
+  /v2/shelves/{id}` in `apps/api/src/index.ts`, `renameShelf`/`deleteShelf` in
+  `@polymatik/api-client`, Web BFF `/api/account/v2/shelves/[id]/route.ts` +
+  `apps/web/src/shelves-api.ts` + `apps/web/src/account-shelves.ts`, Web
+  `AccountShelves` UI (`apps/web/app/account-shelves.tsx`: inline rename
+  preserving unsent drafts across `409 SHELF_CONFLICT` + `Reload shelves`,
+  explicit delete confirmation preserving saved resources & other shelf
+  memberships, and `Also on:` multi-shelf membership indicators), and full Expo
+  Mobile parity (`apps/mobile/src/shelves.ts`, `discovery-session.tsx`,
+  `apps/mobile/src/components/account-shelves.tsx` mounted opt-in on signed-in
+  Library in `discovery-screen.tsx`, clearing immediately on sign-out or
+  account switch). Verified: contract tests `shelves.test.mjs` +
+  `shelves-mobile.test.mjs` `6/6` (cross-device Web cookie + Mobile Bearer
+  read/rename/conflict/delete/Bob-isolation), Expo Jest `38/38` (`11/11`
+  suites including `apps/mobile/tests/mobile-shelves.test.tsx`), real Chrome
+  CDP Order 4 (`tests/helpers/verify-order4-shelves-browser.mjs`:
+  `multi-shelf-membership → second-device-conflict-draft-preserved →
+  reload-recovery-and-rename → explicit-delete-retains-other-shelf-and-save →
+  mobile-360-zero-overflow → bob-isolation`, `0px` overflow, `0` console/page
+  errors, screenshots visually verified) + Order 3 regression passed, `pnpm
+  test` `514/514`, real `workerd` API+Web runtime `28/28`, `pnpm lint`, `pnpm
+  typecheck`, `pnpm check:api`, and `pnpm build:web` pass. Open gates: owner
+  authorization for guarded Neon child → shared-dev rollout of
+  `0015_account_shelves.sql` + preview API/Web deploy; next roadmap ticket
+  **Order 5** (manual books & reading states). Docs24.
+
 ## Current checkpoint — 27 December 2026
 - **Handoff V2 Order 3 (Private Named Bookshelves — `My shelves` for Saved Items on Web + Local-Only `0015` Migration):**
   implemented private named bookshelves for already-saved Library resources on
