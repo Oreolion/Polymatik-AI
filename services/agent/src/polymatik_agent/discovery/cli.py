@@ -36,7 +36,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--subjects",
         default="Mathematics,Physics",
-        help="Comma-separated catalog subjects from the 15-subject v2 taxonomy.",
+        help="Comma-separated catalog subjects from the 16-subject v2 taxonomy.",
     )
     parser.add_argument("--target-per-subject", type=int, default=1)
     parser.add_argument("--max-queries", type=int, default=6)
@@ -79,7 +79,7 @@ def cli_main(argv: Sequence[str] | None = None) -> int:
             json.dumps(
                 {
                     "error": "INVALID_SUBJECTS",
-                    "message": "All subjects must belong to the 15-subject catalog taxonomy.",
+                    "message": "All subjects must belong to the 16-subject catalog taxonomy.",
                 }
             ),
             file=sys.stderr,

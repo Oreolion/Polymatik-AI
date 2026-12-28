@@ -40,6 +40,7 @@ test('feed browsing follows the requested progression without changing persisted
     'Philosophy',
     'Metaphysics',
     'Literature',
+    'Science Fiction',
     'Art',
   ]);
   assert.deepEqual(new Set(topics.slice(1)), new Set(catalogSubjects));

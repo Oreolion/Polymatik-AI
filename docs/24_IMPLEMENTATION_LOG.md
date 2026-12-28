@@ -1,5 +1,75 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-28 — Catalog Batch 04 (14 Illustrated Resources + `Science Fiction` Category + `0016` SQL + Guarded Rollout Operator + Standard `README.md`)
+
+Owner approved staging a fresh catalog batch via the `CD-01`/`CD-04a` workflow
+with mixed non-repetitive source/museum and bespoke thumbnails, adding the
+**`Science Fiction`** category, building the guarded Neon child → shared-dev
+rollout operator, and updating `README.md` to standard README format against
+HEAD `0b95ba7` (`master`).
+
+Implemented:
+- **`Science Fiction` category (16th catalog subject):**
+  - Added `'Science Fiction'` to `catalogSubjects` and `subjectBrowseOrder` in
+    `packages/domain-types/src/catalog-v2.ts`, updated `packages/domain-types/openapi/v1.json`
+    and regenerated `packages/domain-types/src/api.generated.ts` via `pnpm generate:api`,
+    and added `"Science Fiction"` to `services/agent/src/polymatik_agent/discovery/models.py`
+    and `cli.py`. Kept `persistedSubjects` (`14` account interest choices)
+    unchanged.
+  - Added additive local-only migration `db/migrations/0016_catalog_science_fiction.sql`
+    (SHA-256 `fab43d9367e171d7025017090eea3d3fb83bd94c8af91cbd4f5eb5f1c0924869`)
+    validating baseline `catalog_topic_v9` / `catalog_secondary_v4` constraints
+    before widening them to `catalog_topic_v16` / `catalog_secondary_v16`
+    (16 catalog subjects including `'Engineering'` and `'Science Fiction'`).
+- **Staged Batch 04 (`catalog/batch-04/**`, 14 verified resources + 1 blocked lead):**
+  - Live HTTPS inspection with verified TLS recorded contemporaneously in
+    `catalog/batch-04/source_actions.jsonl` (15 actions with response SHA-256).
+    One blocked lead (`loc.gov/item/2003626410/`, HTTP 403) honestly recorded in
+    `rejected_candidates.csv` without fabricated scores; one duplicate
+    (`missing.csail.mit.edu` matching `semester`) caught by `CD-01` and
+    replaced with `computing-crafting-interpreters`.
+  - Exported via `export_run_package` (`candidate_review_manifest.json`,
+    `resource_evaluations.csv`, `rejected_candidates.csv`, `run_summary.json`)
+    and planned via `review_cli --plan` → `catalog/batch-04/publication_plan.json`
+    (`ready_for_apply: true`, `approved_count: 14`, `conflict_count: 0`,
+    `plan_sha256: 07b2dfea8d550de5cc058d13fa33f75577ddf73ebb9b6c6da2513bcfb442be44`,
+    file SHA-256 `702825942d87e0759cb7fb22ea07ec29827695c9b51e2ab10fda11479cbe7f6b`).
+  - **Mixed non-repetitive `1200×800` WebP covers (`apps/web/public/resource-covers/<id>/cover-v1.webp`):**
+    9 verified open-license source/museum images (Met Open Access CC0: Hokusai
+    *Great Wave*, 1291 Brass Astrolabe, Inness *Autumn Oaks*, David *The Death
+    of Socrates*, Friedrich *Two Men Contemplating the Moon*, Turner *Whalers*;
+    NASA Public Domain: Artemis I Liftoff; OpenStax CC-BY 4.0: Mendeleev 1869
+    periodic table and DNA double helix) + 5 distinct bespoke full-bleed
+    editorial artworks (cyanotype feedback blueprint, copper analog circuit,
+    Swiss Bauhaus risograph, Japanese linen pipeline grid, spacetime light-cone
+    chronometer; zero `"FIELD NOTES"` overlays). Visually verified in
+    `catalog/batch-04/COVER_QA_CONTACT_SHEET.jpg`.
+- **Guarded Neon rollout operator & tests (`scripts/catalog-batch04-rollout.mjs`, `tests/contracts/catalog-batch04.test.mjs`, `tests/spikes/catalog-batch04-rollout.test.mjs`):**
+  - File-only `--plan` mode plus guarded `--apply-child` (`br-muddy-bar-zayn69jl`)
+    and `--apply-development` (`br-noisy-poetry-zaka8dav`, requires verified
+    child first). Applies ordered `0015` (shelves) + `0016` (`Science Fiction`)
+    + 14 Batch 04 resources (`149 → 163`) atomically in `READ COMMITTED` with
+    idempotent retry checks, private-data fingerprinting, and restricted
+    `polymatik_app` verification. Refuses production/custom targets.
+- **Standard `README.md` & synthetic feed eval fix (`README.md`, `tests/evaluation/feed-growing-pool.mjs`):**
+  - Rewrote `README.md` into a concise standard product/developer README
+    (removing raw internal milestone/dev-process narration while linking to
+    `docs/00`, `docs/20`, and `docs/24`).
+  - Decoupled synthetic publisher skew in `buildSyntheticCatalog()` from
+    multiples of 4 so 16-subject offline A/B evaluations remain unbiased.
+
+Agent-run macOS verification (28 December 2026, Node `v24.16.0`):
+- `node scripts/catalog-batch04-rollout.mjs --plan`: **passed** (`batch_entries: 14`, `expected_total_public: 163`, `production_allowed: false`, `database_inspected: false`).
+- `pnpm test`: **518/518 passed** (including `catalog-batch04.test.mjs` and `catalog-batch04-rollout.test.mjs`).
+- Real `workerd` runtime (`api-runtime.test.mjs` + `web-runtime.test.mjs`): **28/28 passed** (`first SSR: 22ms`, `repeat SSR: 19ms`).
+- Mobile Expo Jest (`pnpm --filter mobile test`): **38/38 passed** (`11/11` suites).
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm check:api`, `pnpm build:web`: **0 errors**.
+- Immutable historical packages (`assets/catalog_staging.json`, `catalog/catalog_candidates.json`): **unchanged**.
+
+Environment status & next gate:
+- **Local:** Batch 04 + `Science Fiction` + `0015`/`0016` + guarded rollout operator staged and verified locally.
+- **Neon / Preview / Production:** **unchanged** (`0015`, `0016`, and Batch 04 have NOT yet been executed against Neon child, shared dev, or production; awaiting explicit owner authorization to run `--apply-child` → `--apply-development` + preview deploy).
+
 ### 2026-12-28 — Handoff V2 Order 4: Shelf Management (Rename, Delete, Multi-Shelf, Conflict Recovery) & Expo Mobile Parity
 
 Owner approves proceeding with Order 4 from

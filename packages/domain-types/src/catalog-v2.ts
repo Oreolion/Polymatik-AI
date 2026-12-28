@@ -24,8 +24,12 @@ export const persistedSubjects = [
   'Literature',
   'Economics',
 ] as const;
-// Engineering is browsable; saved interest choices retain their own taxonomy.
-export const catalogSubjects = [...persistedSubjects, 'Engineering'] as const;
+// Engineering and Science Fiction are browsable; saved interest choices retain their own taxonomy.
+export const catalogSubjects = [
+  ...persistedSubjects,
+  'Engineering',
+  'Science Fiction',
+] as const;
 export const catalogKinds = [
   'Chapter',
   'Interactive',
@@ -53,6 +57,7 @@ export const subjectBrowseOrder = [
   'Philosophy',
   'Metaphysics',
   'Literature',
+  'Science Fiction',
   'Art',
 ] as const satisfies readonly CatalogSubject[];
 export type CatalogKind = (typeof catalogKinds)[number];

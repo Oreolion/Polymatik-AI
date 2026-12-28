@@ -1640,7 +1640,8 @@
                 "History",
                 "Literature",
                 "Economics",
-                "Engineering"
+                "Engineering",
+                "Science Fiction"
               ]
             },
             "description": "Matches primary OR secondary subject."
@@ -4514,7 +4515,8 @@
               "History",
               "Literature",
               "Economics",
-              "Engineering"
+              "Engineering",
+              "Science Fiction"
             ]
           },
           "url": {
@@ -4557,7 +4559,8 @@
                 "History",
                 "Literature",
                 "Economics",
-                "Engineering"
+                "Engineering",
+                "Science Fiction"
               ]
             },
             "description": "Canonical subject order; excludes the primary topic."
@@ -4878,7 +4881,8 @@
               "History",
               "Literature",
               "Economics",
-              "Engineering"
+              "Engineering",
+              "Science Fiction"
             ]
           },
           "kind": {

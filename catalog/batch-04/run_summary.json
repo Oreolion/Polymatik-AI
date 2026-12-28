@@ -1,0 +1,58 @@
+{
+  "artifact_hashes": {
+    "candidate_review_manifest.json": "aab806a9597fb434637d6e8ba52c3a8da07475dcf96ed0710c1d2f39c9dfcbed",
+    "rejected_candidates.csv": "e71719f62c326dc36d77ca357572c91a6cd5d21f7d712acb3f0338543acb2110",
+    "resource_evaluations.csv": "be0df148589423e267e66d0e5935e7e8de69cd07d614b99a9d7b5d37567b30ab"
+  },
+  "normalized_digest": "a6e9c586204cf5762ab991c930faf4d492a06b0eb595f449ec7c3a55b0630d5e",
+  "summary": {
+    "counts": {
+      "blocked": 1,
+      "blocked_and_rejected": 0,
+      "needs_review": 1,
+      "publisher_labels": 10,
+      "rejected": 0,
+      "rejection_csv_rows": 1,
+      "representable_candidates": 14,
+      "schema_review_candidates": 0,
+      "scored": 14,
+      "screened": 15,
+      "source_actions": 15,
+      "unscored": 1,
+      "verified_candidates": 14
+    },
+    "description_guide_in_range": 14,
+    "description_length_max": 227,
+    "description_length_min": 201,
+    "kind_coverage": {
+      "Article": 4,
+      "Book": 5,
+      "Chapter": 2,
+      "Course": 1,
+      "Interactive": 1,
+      "Poem": 1
+    },
+    "limitations": [
+      "Deterministic policy and structural validation only; does not establish live factual truth or human approval."
+    ],
+    "policy_version": "discovery-policy-v1",
+    "rubric_version": "discovery-rubric-v1",
+    "run_id": "batch-04-2026-12-28",
+    "score_max": 100,
+    "score_median": 93.5,
+    "score_min": 90,
+    "subject_coverage": {
+      "Art": 1,
+      "Biology": 1,
+      "Chemistry": 1,
+      "Computing": 1,
+      "Economics": 1,
+      "Engineering": 3,
+      "History": 1,
+      "Literature": 1,
+      "Metaphysics": 1,
+      "Politics": 1,
+      "Science Fiction": 2
+    }
+  }
+}

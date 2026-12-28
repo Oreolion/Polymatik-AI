@@ -1,0 +1,2 @@
+candidate_id,proposed_title,canonical_url,primary_topic,secondary_subjects,rejection_reason,evidence_url,verification_status,evidence_action_ids,agent_observation
+history-waldseemuller,Waldseemüller’s 1507 World Map,https://www.loc.gov/item/2003626410/,History,,Blocked during automated original-source inspection (HTTP 403); routed to rejected_candidates.csv without fabricated scores.,https://www.loc.gov/item/2003626410/,blocked,b04-act-015,Attempted direct HTTPS inspection on 2026-12-28; received HTTP 403 Forbidden.

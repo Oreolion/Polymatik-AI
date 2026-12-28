@@ -1,5 +1,5 @@
 // Generated from openapi/v1.json by openapi-typescript. Do not edit.
-// Schema SHA-256: 08a491ad800c9b6ee92c3f70333bee5f063ac5af568b9e1cae300537be4d48fc
+// Schema SHA-256: 48907d8f1d5335d17440b881c7cabb35851d3a5d569d9ba4093ab3a9e60d9942
 export interface paths {
   '/v1/health': {
     parameters: {
@@ -489,7 +489,8 @@ export interface components {
         | 'History'
         | 'Literature'
         | 'Economics'
-        | 'Engineering';
+        | 'Engineering'
+        | 'Science Fiction';
       /**
        * Format: uri
        * @description Canonical ASCII HTTPS source URL, with no credentials; publication review is separate from transport validation.
@@ -514,6 +515,7 @@ export interface components {
         | 'Literature'
         | 'Economics'
         | 'Engineering'
+        | 'Science Fiction'
       )[];
       cover: components['schemas']['CatalogCover'] | null;
     };
@@ -658,7 +660,8 @@ export interface components {
         | 'History'
         | 'Literature'
         | 'Economics'
-        | 'Engineering';
+        | 'Engineering'
+        | 'Science Fiction';
       /** @enum {string} */
       kind?:
         | 'Chapter'
@@ -1983,7 +1986,8 @@ export interface operations {
           | 'History'
           | 'Literature'
           | 'Economics'
-          | 'Engineering';
+          | 'Engineering'
+          | 'Science Fiction';
         /** @description Exact resource format. */
         kind?:
           | 'Chapter'

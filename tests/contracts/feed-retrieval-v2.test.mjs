@@ -11,6 +11,7 @@ import {
   rankFeedWithPolicy,
 } from '../../apps/api/src/feed-retrieval.ts';
 import { rankFeed } from '../../apps/api/src/feed.ts';
+import { catalogSubjects } from '../../packages/domain-types/src/catalog-v2.ts';
 import { buildSyntheticCatalog } from '../evaluation/feed-growing-pool.mjs';
 import { evaluateFeedAbComparison } from '../evaluation/feed-ab-comparison.mjs';
 
@@ -40,7 +41,10 @@ test('selectInterestAwarePool lifts relevant pool recall while keeping explorati
   // Cold start falls back to balanced all-subject round-robin
   const cold = selectInterestAwarePool(catalog, { interests: [] });
   assert.equal(cold.items.length, 100);
-  assert.equal(new Set(cold.items.map((x) => x.topic)).size, 15);
+  assert.equal(
+    new Set(cold.items.map((x) => x.topic)).size,
+    catalogSubjects.length,
+  );
 
   // Engineering cannot be supplied as a persisted interest
   assert.throws(() =>

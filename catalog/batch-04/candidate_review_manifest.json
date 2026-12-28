@@ -1,0 +1,1143 @@
+{
+  "candidates": [
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "art-great-wave",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 10,
+          "depth": 16,
+          "interdisciplinary": 13,
+          "learning": 13,
+          "rationales": {
+            "credibility": "Primary museum collection entry directly maintained by The Metropolitan Museum of Art.",
+            "currency": "Enduring canonical artwork with active high-resolution Open Access archival record.",
+            "depth": "Supports close inspection of linework, woodblock color registration, and spatial scale framing Mount Fuji.",
+            "interdisciplinary": "Bridges Edo visual art with early-nineteenth-century trade history via synthetic Prussian blue.",
+            "learning": "Ideal anchor for practicing formal analysis of dynamic motion and negative space in printmaking.",
+            "rigor": "Curatorial dimensions, medium, series attribution, and ca. 1830-32 dating verified from object catalog."
+          },
+          "rigor": 18
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Katsushika Hokusai",
+        "date_checked": "2026-12-28",
+        "description": "Examine Katsushika Hokusai's ca. 1830-32 polychrome woodblock print from Thirty-six Views of Mount Fuji, studying how Prussian-blue pigment, asymmetrical wave geometry, and scale contrast frame Mount Fuji.",
+        "difficulty": "foundational",
+        "kind": "Article",
+        "language": "English",
+        "learning_value": "Builds visual-analysis skills around composition, Edo printmaking materials, and global pigment trade.",
+        "note": "Article · curated artwork record and high-resolution Open Access view at the source",
+        "observed_format": "Museum collection artwork record and curatorial metadata",
+        "publisher": "The Metropolitan Museum of Art",
+        "secondary_subjects": ["History"],
+        "source": "The Metropolitan Museum of Art Collection",
+        "title": "Under the Wave off Kanagawa (The Great Wave)",
+        "topic": "Art",
+        "topic_assignment_evidence": "Primary museum record for Edo-period Japanese woodblock printmaking with historical context in global Prussian-blue trade."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Under the Wave off Kanagawa (The Great Wave)",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/45434",
+        "limitations": "Met Open Access CC0 applies to public-domain artwork image and core object metadata; editorial essays remain link-only.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www.metmuseum.org/art/collection/search/45434",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "art-great-wave",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Authoritative institutional catalog record held directly by The Metropolitan Museum of Art.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-001"],
+        "limitations": [],
+        "source_evidence_url": "https://www.metmuseum.org/art/collection/search/45434",
+        "status": "verified_original",
+        "verification_evidence": "Verified canonical object 45434 via The Met Open Access JSON API (HTTP 200), confirming artist, date ca. 1830-32, medium, and CC0 Public Domain status."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "biology-dna-structure",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 19,
+          "currency": 9,
+          "depth": 18,
+          "interdisciplinary": 14,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Peer-reviewed OpenStax Biology 2e curriculum maintained by Rice University.",
+            "currency": "Standard foundational genetics reference; notes Sanger mechanics cleanly as basis for sequencing.",
+            "depth": "Explains 5'-to-3' antiparallel polarity, major/minor grooves, ddNTP chain termination, and histones.",
+            "interdisciplinary": "Directly bridges molecular biology with organic chemistry hydrogen bonding and analytical electrophoresis.",
+            "learning": "Pairs visual connection diagrams with clear step-by-step explanations of experimental sequencing.",
+            "rigor": "Accurately credits Franklin's X-ray diffraction alongside Watson-Crick modeling and chemical bond counts."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Mary Ann Clark, Matthew Douglas, and Jung Choi",
+        "date_checked": "2026-12-28",
+        "description": "Trace how nucleotide chemistry builds the antiparallel DNA double helix with complementary A-T and G-C hydrogen bonds, then follow how Sanger dideoxy chain termination and electrophoresis read base sequences.",
+        "difficulty": "foundational",
+        "kind": "Chapter",
+        "language": "English",
+        "learning_value": "Links molecular geometry directly to heredity, base-pairing constraints, and experimental sequencing.",
+        "note": "Chapter · CC-BY 4.0 peer-reviewed textbook section with diagrams at the source",
+        "observed_format": "Open-access peer-reviewed textbook section",
+        "publisher": "OpenStax",
+        "secondary_subjects": ["Chemistry"],
+        "source": "Biology 2e",
+        "title": "DNA Structure and Sequencing",
+        "topic": "Biology",
+        "topic_assignment_evidence": "Molecular biology chapter grounded in nucleotide organic chemistry and experimental sequencing."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "DNA Structure and Sequencing",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing",
+        "limitations": "OpenStax Biology 2e figures are CC-BY 4.0 with attribution to Rice University; text ingestion remains separate.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "biology-dna-structure",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Peer-reviewed OpenStax Biology 2e chapter published by Rice University.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-005"],
+        "limitations": [],
+        "source_evidence_url": "https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 OpenStax Biology 2e Section 14.2 HTML confirming nucleotide structure, double-helix groove geometry, Sanger method, and CC-BY 4.0 figures."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "chemistry-periodic-table",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 19,
+          "currency": 10,
+          "depth": 17,
+          "interdisciplinary": 12,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Peer-reviewed open university textbook authored by chemistry faculty and published by OpenStax.",
+            "currency": "Includes all 118 IUPAC-recognized elements in current Chemistry 2e edition.",
+            "depth": "Covers periodic law, group naming conventions, alkali/halogen/noble-gas families, and metalloids.",
+            "interdisciplinary": "Connects chemical reactivity trends to underlying atomic physics without forcing analogies.",
+            "learning": "Includes explicit learning objectives, worked classification examples, and structured figures.",
+            "rigor": "Accurately distinguishes Mendeleev's mass-ordered gaps from modern atomic-number periodicity."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Paul Flowers, Klaus Theopold, Richard Langley, and William R. Robinson",
+        "date_checked": "2026-12-28",
+        "description": "Learn how Mendeleev's periodic law organizes elements by atomic number and recurring chemical behavior, using group and period structure to predict properties of metals, nonmetals, metalloids, and main-group families.",
+        "difficulty": "foundational",
+        "kind": "Chapter",
+        "language": "English",
+        "learning_value": "Establishes the predictive grammar of chemical families and atomic-number periodicity.",
+        "note": "Chapter · CC-BY 4.0 peer-reviewed textbook section with examples at the source",
+        "observed_format": "Open-access peer-reviewed textbook section",
+        "publisher": "OpenStax",
+        "secondary_subjects": ["Physics"],
+        "source": "Chemistry 2e",
+        "title": "The Periodic Table",
+        "topic": "Chemistry",
+        "topic_assignment_evidence": "Core general chemistry chapter connecting elemental classification with atomic structure."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "The Periodic Table",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://openstax.org/books/chemistry-2e/pages/2-5-the-periodic-table",
+        "limitations": "OpenStax Chemistry 2e text and figures are CC-BY 4.0 with attribution to Rice University; ingestion remains deferred to M2-03.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://openstax.org/books/chemistry-2e/pages/2-5-the-periodic-table",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "chemistry-periodic-table",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Peer-reviewed OpenStax textbook maintained by Rice University under CC-BY 4.0.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-004"],
+        "limitations": [],
+        "source_evidence_url": "https://openstax.org/books/chemistry-2e/pages/2-5-the-periodic-table",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 OpenStax Chemistry 2e Section 2.5 HTML confirming learning objectives, Mendeleev historical table, and modern group/period examples."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "computing-crafting-interpreters",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "conceptual",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 19,
+          "currency": 10,
+          "depth": 20,
+          "interdisciplinary": 12,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Authored by Robert Nystrom (programming languages engineer) with complete verified repository and errata.",
+            "currency": "Modern 2021 edition with enduring relevance for compilers, runtimes, and language tooling.",
+            "depth": "Covers both high-level tree-walk AST interpretation and low-level stack-based bytecode VM optimization.",
+            "interdisciplinary": "Connects formal language grammar theory with practical memory-layout and systems engineering trade-offs.",
+            "learning": "Includes concrete challenges and design notes at the end of every chapter for active implementation practice.",
+            "rigor": "Implements every single line of code without hand-waving lexical grammars, Pratt parsing, or mark-sweep GC."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Robert Nystrom",
+        "date_checked": "2026-12-28",
+        "description": "Build two complete interpreters for the Lox programming language from scratch—a tree-walk interpreter in Java and a bytecode virtual machine in C—covering lexing, parsing, closures, hash tables, and garbage collection.",
+        "difficulty": "intermediate",
+        "kind": "Book",
+        "language": "English",
+        "learning_value": "Demystifies how programming languages actually execute by implementing scanning, parsing, and VMs end to end.",
+        "note": "Book · complete free web edition with hand-drawn diagrams and code at the source",
+        "observed_format": "Complete free online programming-languages textbook",
+        "publisher": "Robert Nystrom",
+        "secondary_subjects": ["Engineering"],
+        "source": "Crafting Interpreters",
+        "title": "Crafting Interpreters",
+        "topic": "Computing",
+        "topic_assignment_evidence": "Programming language design and systems implementation monograph uniting computer science theory and software engineering."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Crafting Interpreters",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "restricted",
+        "evidence_url": "https://craftinginterpreters.com/contents.html",
+        "limitations": "Web book is copyrighted by Robert Nystrom and free to read online; link-only metadata with bespoke original Polymatik cover.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "restricted"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://craftinginterpreters.com/contents.html",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "computing-crafting-interpreters",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Widely adopted open web textbook by Robert Nystrom with complete verified source code.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-012"],
+        "limitations": [],
+        "source_evidence_url": "https://craftinginterpreters.com/contents.html",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 craftinginterpreters.com/contents.html confirming full three-part web book structure across jlox and clox implementations."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "economics-core-micro",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 19,
+          "currency": 10,
+          "depth": 18,
+          "interdisciplinary": 14,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Produced by the international CORE Econ academic consortium and adopted across university curricula.",
+            "currency": "The Economy 2.0 edition incorporates contemporary labor, climate, and digital-economy evidence.",
+            "depth": "Covers incentives, incomplete contracts, market failures, inequality, and climate policy in full units.",
+            "interdisciplinary": "Explicitly links microeconomic modeling with social norms, bargaining power, and public institutions.",
+            "learning": "Built-in interactive charts, step-by-step diagram animations, pop-up definitions, and comprehension checks.",
+            "rigor": "Combines formal constrained-optimization and game-theoretic models with empirical historical datasets."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "The CORE Econ Team",
+        "date_checked": "2026-12-28",
+        "description": "Explore modern microeconomics through real-world data, interactive charts, and step-by-step models covering strategic interaction, inequality, labor contracts, market power, and environmental policy limits.",
+        "difficulty": "foundational",
+        "kind": "Course",
+        "language": "English",
+        "learning_value": "Grounds microeconomic models in empirical evidence, institutional power, and interactive graph exploration.",
+        "note": "Course · free interactive units, charts, and self-check questions at the source",
+        "observed_format": "Interactive open-access university microeconomics course and ebook",
+        "publisher": "CORE Econ",
+        "secondary_subjects": ["Sociology", "Politics"],
+        "source": "CORE Econ",
+        "title": "The Economy 2.0: Microeconomics",
+        "topic": "Economics",
+        "topic_assignment_evidence": "University microeconomics course integrating institutional politics and social inequality data."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "The Economy 2.0: Microeconomics",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "restricted",
+        "evidence_url": "https://books.core-econ.org/the-economy/index.html",
+        "limitations": "CORE Econ open ebook carries non-commercial/no-derivatives terms; link-only metadata with bespoke original Polymatik artwork.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "restricted"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://books.core-econ.org/the-economy/index.html",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "economics-core-micro",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "International consortium of academic economists used at major universities worldwide.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-008"],
+        "limitations": [],
+        "source_evidence_url": "https://books.core-econ.org/the-economy/index.html",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 CORE Econ portal confirming The Economy 2.0 interactive questions, charts, step-by-step figures, videos, and unit structure."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "engineering-circuits-sim",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 10,
+          "depth": 16,
+          "interdisciplinary": 12,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Developed and maintained by the PhET Interactive Simulations project at the University of Colorado Boulder.",
+            "currency": "Modern actively maintained HTML5 interactive simulation accessible across desktop and mobile browsers.",
+            "depth": "Allows switching between lifelike visual components and standard circuit schematics with live meters.",
+            "interdisciplinary": "Bridges introductory electrical engineering circuit design with core electromagnetism physics.",
+            "learning": "Hands-on experimentation directly confronts common misconceptions about current conservation in series loops.",
+            "rigor": "Accurately solves DC circuit node equations, internal resistance, short circuits, and schematic views."
+          },
+          "rigor": 18
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "PhET Interactive Simulations Team",
+        "date_checked": "2026-12-28",
+        "description": "Build and test live DC circuits with batteries, resistors, light bulbs, switches, ammeters, and voltmeters to verify Ohm's law, Kirchhoff's loop rules, and series-versus-parallel current division interactively.",
+        "difficulty": "foundational",
+        "kind": "Interactive",
+        "language": "English",
+        "learning_value": "Turns abstract voltage and current equations into immediate hypothesis-testing experiments.",
+        "note": "Interactive · browser HTML5 simulation and teacher activities at the source",
+        "observed_format": "Browser-based HTML5 interactive electrical circuit lab",
+        "publisher": "University of Colorado Boulder",
+        "secondary_subjects": ["Physics"],
+        "source": "PhET Interactive Simulations",
+        "title": "Circuit Construction Kit: DC",
+        "topic": "Engineering",
+        "topic_assignment_evidence": "Electrical engineering and introductory physics laboratory simulation for DC circuit analysis."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Circuit Construction Kit: DC",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "restricted",
+        "evidence_url": "https://phet.colorado.edu/en/licensing",
+        "limitations": "PhET HTML5 simulations are CC-BY-NC 4.0; link-only metadata with bespoke original Polymatik artwork as cover.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "engineering-circuits-sim",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Widely peer-studied educational physics/engineering simulation suite from CU Boulder.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-007"],
+        "limitations": [],
+        "source_evidence_url": "https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 PhET simulation page confirming Ohm's law, Kirchhoff's law, series/parallel circuit scope, and University of Colorado authorship."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "engineering-feedback-book",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "conceptual",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 10,
+          "depth": 20,
+          "interdisciplinary": 15,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Authored by Karl J. Astrom and Richard M. Murray (Caltech) and published with Princeton University Press.",
+            "currency": "Second edition (2020) remains the modern standard reference for cross-disciplinary control theory.",
+            "depth": "Complete second-edition monograph plus biomolecular, optimization-based, and networked control supplements.",
+            "interdisciplinary": "Explicitly models physical, biological, computing-queue, and economic feedback systems side by side.",
+            "learning": "Builds transferable mental models of feedback loops, overshoot, and delay with worked examples and code.",
+            "rigor": "Mathematically thorough treatment of Lyapunov stability, Routh-Hurwitz criteria, and fundamental limits."
+          },
+          "rigor": 20
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Karl Johan Åström and Richard M. Murray",
+        "date_checked": "2026-12-28",
+        "description": "Study feedback control from first principles across mechanical, biological, computing, and economic systems, covering state-space modeling, stability, oscillation delays, frequency response, and fundamental design limits.",
+        "difficulty": "advanced",
+        "kind": "Book",
+        "language": "English",
+        "learning_value": "Provides the authoritative cross-disciplinary treatment of feedback, stability, and delay-induced oscillation.",
+        "note": "Book · complete open-access second edition PDF, code, and supplements at the source",
+        "observed_format": "Open-access complete second-edition textbook and companion wiki",
+        "publisher": "Karl J. Åström & Richard M. Murray / Caltech",
+        "secondary_subjects": ["Physics", "Mathematics"],
+        "source": "FBSwiki (Second Edition)",
+        "title": "Feedback Systems: An Introduction for Scientists and Engineers",
+        "topic": "Engineering",
+        "topic_assignment_evidence": "Control systems engineering textbook explicitly unifying dynamical systems math with physical and biological applications."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Feedback Systems: An Introduction for Scientists and Engineers",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "restricted",
+        "evidence_url": "https://fbswiki.org/wiki/index.php/Main_Page",
+        "limitations": "Electronic PDF is open for personal study under Princeton University Press agreement; bespoke Polymatik artwork used for cover.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://fbswiki.org/wiki/index.php/Main_Page",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "engineering-feedback-book",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Canonical control-theory textbook hosted by its authors at Caltech/FBSwiki.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-006"],
+        "limitations": [],
+        "source_evidence_url": "https://fbswiki.org/wiki/index.php/Main_Page",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 FBSwiki main page confirming Second Edition complete PDF availability, Princeton University Press errata, and companion supplements."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "engineering-rocket-eq",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 9,
+          "depth": 17,
+          "interdisciplinary": 14,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Published by NASA Glenn Research Center as part of its official Beginner's Guide to Aeronautics.",
+            "currency": "Timeless physical law governing modern launch vehicles including Artemis and orbital propulsion.",
+            "depth": "Connects differential momentum balance directly to exhaust velocity, mass ratio, and total delta-v.",
+            "interdisciplinary": "Unites aerospace systems engineering with classical mechanics and integral calculus.",
+            "learning": "Explains why orbital rockets require roughly 90% propellant mass and motivates multi-stage design.",
+            "rigor": "Explicitly treats changing vehicle mass over time and states idealized no-drag/no-gravity assumptions."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "NASA Glenn Research Center",
+        "date_checked": "2026-12-28",
+        "description": "Derive Tsiolkovsky's ideal rocket equation by tracking changing propellant mass and momentum across powered flight, showing why logarithmic mass ratios dictate staging and payload fractions in orbital launch vehicles.",
+        "difficulty": "intermediate",
+        "kind": "Article",
+        "language": "English",
+        "learning_value": "Builds intuition for variable-mass mechanics and logarithmic propellant trade-offs in aerospace design.",
+        "note": "Article · NASA engineering derivation and related propulsion guides at the source",
+        "observed_format": "Technical derivation and propulsion engineering reference",
+        "publisher": "NASA Glenn Research Center",
+        "secondary_subjects": ["Physics", "Mathematics"],
+        "source": "NASA Glenn Research Center — Beginner's Guide to Aeronautics",
+        "title": "Ideal Rocket Equation",
+        "topic": "Engineering",
+        "topic_assignment_evidence": "Aerospace propulsion engineering reference derived from Newtonian momentum conservation and logarithmic calculus."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Ideal Rocket Equation",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "limitations": "U.S. government public-domain NASA photography used for cover; full article remains linked to NASA GRC.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "engineering-rocket-eq",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Foundational aerospace engineering derivation published by NASA Glenn Research Center.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-003"],
+        "limitations": [],
+        "source_evidence_url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 HTML directly on www1.grc.nasa.gov confirming variable-mass momentum framing, ideal assumptions, and NASA GRC authorship."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "history-astrolabe",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "evidence_backed",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 10,
+          "depth": 16,
+          "interdisciplinary": 15,
+          "learning": 13,
+          "rationales": {
+            "credibility": "Directly documented primary museum artifact in The Metropolitan Museum of Art Islamic Art collection.",
+            "currency": "Primary historical artifact preserved in Open Access with lasting value for history of science.",
+            "depth": "Reveals interchangeable latitude plates, pierced star-pointer rete, and engraved coordinate arcs.",
+            "interdisciplinary": "Authentically links medieval history, stereographic projection in mathematics, and precision metalwork.",
+            "learning": "Shows learners how abstract spherical trigonometry became a physical analog computing tool.",
+            "rigor": "Signed and dated 690 AH/1291 CE instrument with verified material analysis of cast brass and silver inlay."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "‘Umar ibn Yusuf ibn ‘Umar ibn ‘Ali ibn Rasul al-Muzaffari",
+        "date_checked": "2026-12-28",
+        "description": "Explore a signed 1291 CE Rasulid Yemeni brass planispheric astrolabe inlaid with silver, illustrating how medieval astronomers encoded spherical geometry into portable precision instruments for timekeeping and navigation.",
+        "difficulty": "intermediate",
+        "kind": "Article",
+        "language": "English",
+        "learning_value": "Connects historical scientific craftsmanship with stereographic projection and medieval astronomical computation.",
+        "note": "Article · historical instrument catalog and Open Access imagery at the source",
+        "observed_format": "Museum historical scientific instrument record",
+        "publisher": "The Metropolitan Museum of Art",
+        "secondary_subjects": ["Mathematics", "Engineering"],
+        "source": "The Metropolitan Museum of Art Collection",
+        "title": "Astrolabe of ‘Umar ibn Yusuf al-Muzaffari (1291 CE)",
+        "topic": "History",
+        "topic_assignment_evidence": "Dated 690 AH/1291 CE historical artifact from Rasulid Yemen uniting Islamic history, spherical mathematics, and precision instrument engineering."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Astrolabe of ‘Umar ibn Yusuf al-Muzaffari (1291 CE)",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/444408",
+        "limitations": "CC0 Open Access covers artwork photograph and object metadata; extended curatorial text remains link-only.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www.metmuseum.org/art/collection/search/444408",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "history-astrolabe",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Primary physical artifact cataloged by The Metropolitan Museum of Art Islamic Art department.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-002"],
+        "limitations": [],
+        "source_evidence_url": "https://www.metmuseum.org/art/collection/search/444408",
+        "status": "verified_original",
+        "verification_evidence": "Verified Met object 444408 via official Open Access API (HTTP 200), confirming maker inscription, date 690 AH/1291 CE, brass/silver medium, and CC0 image."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "literature-stop-for-death",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "interpretive_analogy",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 19,
+          "currency": 10,
+          "depth": 18,
+          "interdisciplinary": 13,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Published by the Academy of American Poets (Poets.org) with clear author and numbering metadata.",
+            "currency": "Enduring pillar of English-language lyric poetry.",
+            "depth": "Compact six-stanza work rewarding multiple evidence-supported readings of time, irony, and mortality.",
+            "interdisciplinary": "Supports interpretive bridges between literary form and philosophical reflections on time.",
+            "learning": "Strong anchor for practicing close reading of diction, rhythm, and figurative inversion.",
+            "rigor": "Preserves Dickinson's characteristic punctuation and stanza structure rather than bowdlerized summaries."
+          },
+          "rigor": 17
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Emily Dickinson",
+        "date_checked": "2026-12-28",
+        "description": "Read Emily Dickinson's six-stanza lyric dramatizing mortality as an unhurried carriage ride past childhood, harvest fields, and setting sun, using slant rhyme and dashes to suspend ordinary clock time.",
+        "difficulty": "foundational",
+        "kind": "Poem",
+        "language": "English",
+        "learning_value": "Invites close reading of personification, ballad meter, ironic restraint, and temporal perspective.",
+        "note": "Poem · complete verse text and poet biography at the source",
+        "observed_format": "Complete lyric poem in public-access poetry archive",
+        "publisher": "Poets.org",
+        "secondary_subjects": ["Philosophy", "Metaphysics"],
+        "source": "Academy of American Poets",
+        "title": "Because I could not stop for Death (479)",
+        "topic": "Literature",
+        "topic_assignment_evidence": "Canonical American lyric poem exploring time, mortality, and subjective eternity."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Because I could not stop for Death (479)",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://poets.org/poem/because-i-could-not-stop-death-479",
+        "limitations": "Link-only metadata to Poets.org; paired with Met CC0 public-domain 1878 George Inness autumn landscape.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "unknown"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://poets.org/poem/because-i-could-not-stop-death-479",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "literature-stop-for-death",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Canonical nineteenth-century poem published by the Academy of American Poets.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-010"],
+        "limitations": [],
+        "source_evidence_url": "https://poets.org/poem/because-i-could-not-stop-death-479",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 Poets.org page confirming full text of Emily Dickinson's poem 479 and authoritative attribution."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "metaphysics-consciousness",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "conceptual",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 9,
+          "depth": 20,
+          "interdisciplinary": 14,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Peer-reviewed entry authored by Robert Van Gulick in the Stanford Encyclopedia of Philosophy.",
+            "currency": "Substantively revised core reference framing ongoing debates in philosophy of mind.",
+            "depth": "Covers historical roots, descriptive phenomenology, Levine's explanatory gap, and major theories.",
+            "interdisciplinary": "Directly connects metaphysics of mind with empirical cognitive psychology and neuroscience debates.",
+            "learning": "Equips learners with precise vocabulary and an extensive scholarly bibliography for deeper study.",
+            "rigor": "Carefully disambiguates creature, state, phenomenal, and access consciousness without caricaturing rivals."
+          },
+          "rigor": 20
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Robert Van Gulick",
+        "date_checked": "2026-12-28",
+        "description": "Map the philosophical landscape of consciousness by separating creature and state awareness, analyzing qualitative character and unity, and comparing physicalist, functionalist, and non-reductive answers to the explanatory gap.",
+        "difficulty": "advanced",
+        "kind": "Article",
+        "language": "English",
+        "learning_value": "Clarifies conceptual distinctions so learners stop conflating wakefulness, access, and subjective qualia.",
+        "note": "Article · peer-reviewed encyclopedia entry with bibliography at the source",
+        "observed_format": "Peer-reviewed academic philosophy encyclopedia entry",
+        "publisher": "Stanford University",
+        "secondary_subjects": ["Psychology", "Philosophy"],
+        "source": "Stanford Encyclopedia of Philosophy",
+        "title": "Consciousness",
+        "topic": "Metaphysics",
+        "topic_assignment_evidence": "Metaphysics of mind reference linking philosophy of mind with cognitive psychology."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Consciousness",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://plato.stanford.edu/entries/consciousness/",
+        "limitations": "SEP entry is copyrighted and link-only; paired with Met CC0 public-domain Caspar David Friedrich painting.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "restricted"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://plato.stanford.edu/entries/consciousness/",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "metaphysics-consciousness",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Refereed academic reference maintained by Stanford Encyclopedia of Philosophy editorial board.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-011"],
+        "limitations": [],
+        "source_evidence_url": "https://plato.stanford.edu/entries/consciousness/",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 Stanford Encyclopedia of Philosophy entry confirming Robert Van Gulick's table of contents, descriptive/explanatory/functional sections, and publication history."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "politics-on-liberty",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "conceptual",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 9,
+          "depth": 19,
+          "interdisciplinary": 13,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Primary 1859 treatise by John Stuart Mill preserved in full by Project Gutenberg.",
+            "currency": "Remains a central reference point in contemporary debates over expression and institutional limits.",
+            "depth": "Develops nuanced arguments distinguishing opinion suppression, individuality, and harm to others.",
+            "interdisciplinary": "Connects political theory with utilitarian ethics in philosophy and nineteenth-century civic history.",
+            "learning": "Ideal primary text for practicing structured argument evaluation and identifying hidden premises.",
+            "rigor": "Systematically anticipates counterarguments to free speech, utilitarianism, and limits on paternalism."
+          },
+          "rigor": 19
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "John Stuart Mill",
+        "date_checked": "2026-12-28",
+        "description": "Read John Stuart Mill's 1859 defense of individual freedom against both state coercion and social conformity, examining the harm principle, fallibility in open debate, and why dissent protects living truth.",
+        "difficulty": "intermediate",
+        "kind": "Book",
+        "language": "English",
+        "learning_value": "Sharpens political reasoning around free expression, majority tyranny, and legitimate boundaries of law.",
+        "note": "Book · complete public-domain text in HTML, EPUB, and plain text at the source",
+        "observed_format": "Complete public-domain philosophical treatise (1859)",
+        "publisher": "Project Gutenberg",
+        "secondary_subjects": ["Philosophy", "History"],
+        "source": "Project Gutenberg (eBook #34901)",
+        "title": "On Liberty",
+        "topic": "Politics",
+        "topic_assignment_evidence": "Foundational work of political philosophy situated in 19th-century liberal history."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "On Liberty",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://www.gutenberg.org/ebooks/34901",
+        "limitations": "1859 text is public domain in the United States; paired with Met CC0 public-domain painting of Socrates.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www.gutenberg.org/ebooks/34901",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "politics-on-liberty",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Canonical primary text in political theory; verified edition hosted by Project Gutenberg.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-009"],
+        "limitations": [],
+        "source_evidence_url": "https://www.gutenberg.org/ebooks/34901",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 Project Gutenberg eBook #34901 confirming complete 1859 edition of Mill's On Liberty in open web/EPUB formats."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "scifi-frankenstein",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "conceptual",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 10,
+          "depth": 20,
+          "interdisciplinary": 15,
+          "learning": 15,
+          "rationales": {
+            "credibility": "Complete primary literary work by Mary Shelley preserved by Project Gutenberg.",
+            "currency": "Enduring touchstone for modern AI, biotechnology, and engineering ethics debates.",
+            "depth": "Explores creation, social exclusion, scientific hubris, and accountability across layered narrators.",
+            "interdisciplinary": "Directly bridges science fiction with bioethics in philosophy and Romantic literary history.",
+            "learning": "Supports rich ethical analysis of emerging technology and unintended scientific consequences.",
+            "rigor": "Nested epistolary narrative frames rival perspectives cleanly without collapsing moral ambiguity."
+          },
+          "rigor": 18
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "Mary Wollstonecraft Shelley",
+        "date_checked": "2026-12-28",
+        "description": "Read Mary Shelley's foundational science fiction novel following Victor Frankenstein's creation of sentient life, examining scientific ambition, alienation, creator responsibility, and unintended consequences.",
+        "difficulty": "intermediate",
+        "kind": "Book",
+        "language": "English",
+        "learning_value": "Anchors science fiction in ethical inquiry about technology, empathy, and scientific accountability.",
+        "note": "Book · complete public-domain novel in HTML, EPUB, and plain text at the source",
+        "observed_format": "Complete public-domain foundational science fiction novel",
+        "publisher": "Project Gutenberg",
+        "secondary_subjects": ["Philosophy", "Literature"],
+        "source": "Project Gutenberg (eBook #84)",
+        "title": "Frankenstein; or, The Modern Prometheus",
+        "topic": "Science Fiction",
+        "topic_assignment_evidence": "Foundational work of science fiction uniting speculative science, moral philosophy, and Gothic literature."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "Frankenstein; or, The Modern Prometheus",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://www.gutenberg.org/ebooks/84",
+        "limitations": "Public-domain text in the United States; paired with Met CC0 public-domain J. M. W. Turner painting.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www.gutenberg.org/ebooks/84",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "scifi-frankenstein",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Canonical primary text hosted in full by Project Gutenberg.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-013"],
+        "limitations": [],
+        "source_evidence_url": "https://www.gutenberg.org/ebooks/84",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 Project Gutenberg eBook #84 confirming complete public-domain edition of Mary Shelley's Frankenstein."
+      }
+    },
+    {
+      "agent_decision": "candidate",
+      "asset_status": "pending",
+      "candidate_id": "scifi-time-machine",
+      "decision_reason": "Passed all six CD-01 eligibility gates with direct original inspection, rights separation, and score >= 80.",
+      "duplicate_match_id": null,
+      "duplicate_status": "unique",
+      "evaluation": {
+        "interdisciplinary_connection_type": "interpretive_analogy",
+        "rubric_version": "discovery-rubric-v1",
+        "scores": {
+          "credibility": 20,
+          "currency": 9,
+          "depth": 18,
+          "interdisciplinary": 15,
+          "learning": 14,
+          "rationales": {
+            "credibility": "Complete 1895 primary work by H. G. Wells preserved by Project Gutenberg.",
+            "currency": "Foundational work that shaped modern time-travel fiction and long-horizon futures thinking.",
+            "depth": "Pairs imaginative world-building with incisive examination of social stratification and deep time.",
+            "interdisciplinary": "Connects speculative science fiction with spacetime geometry, evolutionary biology, and literature.",
+            "learning": "Compact novella ideal for analyzing scientific extrapolation, limits of analogy, and narrative framing.",
+            "rigor": "Uses explicit dimensional analogies and Victorian evolutionary/thermodynamic reasoning as narrative engine."
+          },
+          "rigor": 18
+        },
+        "unassessed_reason": null
+      },
+      "metadata": {
+        "author_or_creator": "H. G. Wells",
+        "date_checked": "2026-12-28",
+        "description": "Read H. G. Wells's 1895 novella framing time as a fourth geometric dimension and following a traveler to AD 802,701, where class division, evolutionary specialization, and planetary entropy reshape humanity.",
+        "difficulty": "foundational",
+        "kind": "Book",
+        "language": "English",
+        "learning_value": "Illustrates how speculative fiction translates physics, Darwinian evolution, and social critique into thought experiments.",
+        "note": "Book · complete public-domain novella in HTML, EPUB, and plain text at the source",
+        "observed_format": "Complete public-domain science fiction novella (1895)",
+        "publisher": "Project Gutenberg",
+        "secondary_subjects": ["Physics", "Literature"],
+        "source": "Project Gutenberg (eBook #35)",
+        "title": "The Time Machine",
+        "topic": "Science Fiction",
+        "topic_assignment_evidence": "Pioneering science fiction novella built around four-dimensional spacetime and evolutionary extrapolation."
+      },
+      "owner_review_status": "pending",
+      "proposed_title": "The Time Machine",
+      "representation_status": "catalog_v2_representable",
+      "rights": {
+        "cover_display": "permitted",
+        "evidence_url": "https://www.gutenberg.org/ebooks/35",
+        "limitations": "1895 text is public domain in the United States; paired with bespoke Polymatik chronometer/light-cone artwork.",
+        "link_metadata": "permitted",
+        "model_embedding": "unknown",
+        "source_ingestion": "unknown",
+        "summary_status": "explicit_permission_verified"
+      },
+      "run_id": "batch-04-2026-12-28",
+      "schema_version": "discovery-candidate-v1",
+      "source_identity": {
+        "canonical_url": "https://www.gutenberg.org/ebooks/35",
+        "doi": null,
+        "isbn": null,
+        "provider": "direct_https_verified_tls",
+        "provider_item_id": "scifi-time-machine",
+        "youtube_video_id": null
+      },
+      "synthetic": false,
+      "verification": {
+        "access_limitations": "Publicly accessible via HTTPS without login; full-text storage and model embedding remain unassumed.",
+        "access_status": "public",
+        "accuracy_issue_flagged": false,
+        "corroboration_evidence": "Canonical primary work hosted in full by Project Gutenberg.",
+        "corroboration_status": "not_needed",
+        "evidence_action_ids": ["b04-act-014"],
+        "limitations": [],
+        "source_evidence_url": "https://www.gutenberg.org/ebooks/35",
+        "status": "verified_original",
+        "verification_evidence": "Inspected HTTP 200 Project Gutenberg eBook #35 confirming complete public-domain edition of H. G. Wells's The Time Machine."
+      }
+    }
+  ],
+  "disclaimer": "INTERNAL REVIEW MANIFEST ONLY: not a public catalog v2 API payload and not approved for automatic publication.",
+  "policy_version": "discovery-policy-v1",
+  "rubric_version": "discovery-rubric-v1",
+  "run_id": "batch-04-2026-12-28",
+  "schema_version": "discovery-review-manifest-v1"
+}

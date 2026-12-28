@@ -53,6 +53,41 @@ next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
 ## Current checkpoint — 28 December 2026
+- **Catalog Batch 04 (14 Illustrated Resources + `Science Fiction` Category + Local-Only `0016` Migration + Guarded Rollout Operator + Standard `README.md`):**
+  curated and staged **14 verified public-access resources** through the
+  repository's `CD-01` discovery review workflow (`catalog/batch-04/source_actions.jsonl`,
+  `candidate_review_manifest.json`, `resource_evaluations.csv`,
+  `rejected_candidates.csv` honestly recording 1 HTTP-403 blocked `loc.gov`
+  lead, `run_summary.json`) and `CD-04a` digest-bound publication planner
+  (`review_cli --plan` → `catalog/batch-04/publication_plan.json`,
+  `ready_for_apply: true`, `approved_count: 14`, `conflict_count: 0`,
+  `plan_sha256: 07b2dfea8d550de5cc058d13fa33f75577ddf73ebb9b6c6da2513bcfb442be44`),
+  with **mixed non-repetitive `1200×800` 3:2 WebP covers** (9 verified
+  open-license source/museum images from Met CC0, NASA Public Domain, and
+  OpenStax CC-BY 4.0 + 5 distinct bespoke full-bleed editorial artworks, zero
+  `"FIELD NOTES"` overlays; visually verified via
+  `catalog/batch-04/COVER_QA_CONTACT_SHEET.jpg`). Added **`Science Fiction`**
+  as the 16th catalog subject across `@polymatik/domain-types/catalog-v2`,
+  OpenAPI (`openapi/v1.json` + `api.generated.ts`), Python
+  `polymatik_agent/discovery/models.py`, Web/Mobile browse rails, and additive
+  local-only migration `db/migrations/0016_catalog_science_fiction.sql`
+  (SHA-256 `fab43d9367e171d7025017090eea3d3fb83bd94c8af91cbd4f5eb5f1c0924869`;
+  widens `catalog_topic_v9 → catalog_topic_v16` and
+  `catalog_secondary_v4 → catalog_secondary_v16` while keeping 14-subject
+  `user_interests` intact), with 2 illustrated `Science Fiction` classics
+  (`scifi-frankenstein`, `scifi-time-machine`). Built guarded Neon child →
+  shared-dev rollout operator `scripts/catalog-batch04-rollout.mjs` (ordered
+  `0015` + `0016` + 14 Batch 04 resources, bringing public count `149 → 163`,
+  refusing production/custom targets; **NOT yet executed against Neon**).
+  Refactored `README.md` into a concise, standard product/developer README.
+  Verified: `pnpm test` `518/518` (including `catalog-batch04.test.mjs` and
+  `catalog-batch04-rollout.test.mjs`), real `workerd` API+Web runtime `28/28`,
+  Expo Jest `38/38`, `pnpm format`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm check:api`, and `pnpm build:web` pass; immutable historical packages
+  (`assets/catalog_staging.json`, `catalog/catalog_candidates.json`) untouched.
+  Open gate: explicit owner go-ahead to run
+  `node scripts/catalog-batch04-rollout.mjs --apply-child` →
+  `--apply-development` against Neon + preview deploy. Docs24.
 - **Handoff V2 Order 4 (Shelf Management — Rename, Delete, Multi-Shelf Membership, Second-Device Conflict Recovery & Expo Mobile Parity):**
   extended Order 3 shelves across API, Web, and Expo Mobile with zero new SQL
   migrations (reusing `0015_account_shelves.sql` `deleted_at`/`slot` tombstone

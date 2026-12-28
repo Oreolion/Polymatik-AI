@@ -41,7 +41,7 @@ PERSISTED_SUBJECTS: tuple[str, ...] = (
     "Economics",
 )
 # Matches packages/domain-types/src/catalog-v2.ts exact canonical array order.
-CATALOG_SUBJECTS: tuple[str, ...] = (*PERSISTED_SUBJECTS, "Engineering")
+CATALOG_SUBJECTS: tuple[str, ...] = (*PERSISTED_SUBJECTS, "Engineering", "Science Fiction")
 CATALOG_KINDS: tuple[str, ...] = (
     "Chapter",
     "Interactive",
@@ -107,6 +107,7 @@ CatalogSubject = Literal[
     "Literature",
     "Economics",
     "Engineering",
+    "Science Fiction",
 ]
 CatalogKind = Literal[
     "Chapter",

@@ -9,6 +9,7 @@ import {
   FeedChangedError,
 } from '../../apps/api/src/feed.ts';
 import { feedInput } from '../../packages/domain-types/src/feed.ts';
+import { catalogSubjects } from '../../packages/domain-types/src/catalog-v2.ts';
 
 test('growing-pool evaluation benchmarks 149, 1k and 10k synthetic catalogs deterministically', async () => {
   const first = await evaluateGrowingPool({ writeCache: true });
@@ -26,7 +27,7 @@ test('growing-pool evaluation benchmarks 149, 1k and 10k synthetic catalogs dete
   assert.equal(first.deterministic_digest, second.deterministic_digest);
 
   for (const scale of first.scales) {
-    assert.equal(scale.subject_pool_coverage, 15);
+    assert.equal(scale.subject_pool_coverage, catalogSubjects.length);
     assert.equal(scale.invariants.duplicate_exposure, 0);
     assert.equal(scale.invariants.dismissed_exposure, 0);
     assert.equal(scale.invariants.withdrawn_exposure, 0);

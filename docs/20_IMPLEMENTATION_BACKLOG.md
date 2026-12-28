@@ -4,6 +4,26 @@
 
 ## Current owner priority - web resource details and backend checkpoint
 
+**28 December — Catalog Batch 04 (14 Illustrated Resources + `Science Fiction` Category + Guarded `0015`/`0016` Rollout Operator + Standard `README.md`):**
+curated and staged **14 verified resources** across 11 subjects (giving visual
+covers to all 8 previously coverless subjects plus new **`Science Fiction`**,
+`Biology`, and `Computing`) via `CD-01` export and `CD-04a` `review_cli --plan`
+(`catalog/batch-04/publication_plan.json`, `ready_for_apply: true`,
+`conflict_count: 0`, `plan_sha256: 07b2dfea8d550de5cc058d13fa33f75577ddf73ebb9b6c6da2513bcfb442be44`),
+with **mixed non-repetitive `1200×800` WebP covers** (9 verified open-license
+source/museum images + 5 distinct bespoke full-bleed artworks; visually
+verified in `catalog/batch-04/COVER_QA_CONTACT_SHEET.jpg`). Added
+`Science Fiction` to `catalogSubjects`/`subjectBrowseOrder`, OpenAPI, Python
+discovery contracts, and local-only `db/migrations/0016_catalog_science_fiction.sql`
+(SHA-256 `fab43d9367e171d7025017090eea3d3fb83bd94c8af91cbd4f5eb5f1c0924869`),
+built `scripts/catalog-batch04-rollout.mjs` (ordered `0015` + `0016` + 14
+entries, `149 → 163`, child-first, **not yet executed on Neon**), and
+rewrote `README.md` to standard product/developer README format. Verified:
+`pnpm test` `518/518`, `workerd` API+Web `28/28`, Expo Jest `38/38`, `pnpm lint`,
+`pnpm typecheck`, `pnpm check:api`, and `pnpm build:web` pass. Open gate: owner
+go-ahead to execute `catalog-batch04-rollout.mjs --apply-child` →
+`--apply-development` on Neon + preview deploy. Docs24.
+
 **28 December — Handoff V2 Order 4 (Shelf Management — Rename, Delete, Multi-Shelf Membership, Conflict Recovery & Expo Mobile Parity):**
 completed Order 4 across API, Web, and Expo Mobile with zero new SQL
 migrations (reusing local-only `0015_account_shelves.sql` tombstone/slot

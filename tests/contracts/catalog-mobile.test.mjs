@@ -274,7 +274,8 @@ test('loadMobileResourceDetail validates IDs before network, resolves aliases, a
 test('mobile filter catalogs expose owner browse order in connected mode and match secondary subjects and kinds offline', () => {
   const connectedSubjects = mobileSubjectFilters(true);
   assert.equal(connectedSubjects[0], 'All subjects');
-  assert.equal(connectedSubjects.length, 16);
+  assert.equal(connectedSubjects.length, 17);
+  assert.equal(connectedSubjects.includes('Science Fiction'), true);
   assert.deepEqual(connectedSubjects.slice(1, 7), [
     'Mathematics',
     'Physics',

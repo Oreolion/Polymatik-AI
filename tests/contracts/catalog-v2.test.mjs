@@ -115,6 +115,7 @@ test('new subjects allow saved curiosity while browse pages remain honestly empt
     ...establishedSubjects,
     ...additional,
     'Engineering',
+    'Science Fiction',
   ]);
   /** @type {(string|null)[]} */
   const calls = [];
@@ -150,7 +151,16 @@ test('new subjects allow saved curiosity while browse pages remain honestly empt
     interestUpdateV2({ status: 'selected', subjects: ['Engineering'] }),
     null,
   );
-  assert.deepEqual(calls, [...additional, 'Engineering']);
+  const scifi = await api.fetch(
+    new Request('https://api.test/v2/resources?subject=Science%20Fiction'),
+  );
+  assert.equal(scifi.status, 200);
+  assert.deepEqual(await scifi.json(), { items: [], next_cursor: null });
+  assert.equal(
+    interestUpdateV2({ status: 'selected', subjects: ['Science Fiction'] }),
+    null,
+  );
+  assert.deepEqual(calls, [...additional, 'Engineering', 'Science Fiction']);
 });
 
 test('query and cursor validation are bounded, strict and bound to the original filters', () => {

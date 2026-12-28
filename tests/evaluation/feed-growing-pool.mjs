@@ -36,7 +36,7 @@ const PUBLISHERS = Object.freeze([
 ]);
 
 /**
- * Build a deterministic synthetic catalog of exact size across all 15 subjects and 7 kinds.
+ * Build a deterministic synthetic catalog of exact size across all catalog subjects and 7 kinds.
  * Never published; mimics publisher skew, secondary bridges (including Engineering->Mathematics/Physics),
  * and mixed covered/coverless entries.
  *
@@ -50,9 +50,14 @@ export function buildSyntheticCatalog(size) {
     const topic = catalogSubjects[i % catalogSubjects.length];
     if (!topic) continue;
     const kind = catalogKinds[i % catalogKinds.length] ?? 'Article';
-    // Realistic publisher skew: first 2 publishers supply ~50% of entries, rest are long tail.
+    // Realistic publisher skew (~50% from first 2 publishers) decoupled from catalogSubjects.length multiples of 4.
+    const skewSlot = i + Math.floor(i / catalogSubjects.length);
     const pubIndex =
-      i % 4 === 0 ? 0 : i % 4 === 1 ? 1 : 2 + (i % (PUBLISHERS.length - 2));
+      skewSlot % 4 === 0
+        ? 0
+        : skewSlot % 4 === 1
+          ? 1
+          : 2 + (skewSlot % (PUBLISHERS.length - 2));
     const publisher = PUBLISHERS[pubIndex] ?? 'Synthetic Archive';
     const id = `syn-${String(i).padStart(5, '0')}`;
 

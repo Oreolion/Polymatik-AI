@@ -1,0 +1,296 @@
+[
+  {
+    "action": "approve",
+    "candidate_id": "art-great-wave",
+    "candidate_sha256": "384154b1871d93690b4f3de24e96151fffffbc96b2152780f8be52d7c89bbc13",
+    "cover": {
+      "alt": "Polychrome Japanese woodblock print showing a towering curling crest of Prussian-blue ocean wave framing distant snow-capped Mount Fuji and three wooden boats.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "f177276bc42bae57c69f5bd0ec8f616720ecf42a412b6de395ef591e7c0298a2",
+      "storage_key": "resource-covers/art-great-wave/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-001",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) original work via The Metropolitan Museum of Art Open Access API (object 45434, DP130155.jpg): Katsushika Hokusai, Under the Wave off Kanagawa (ca. 1830-32).",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "history-astrolabe",
+    "candidate_sha256": "49e053ba7f6311fa96437f21e3a430709184d15f974f28625e6302a09df384cd",
+    "cover": {
+      "alt": "Close-up museum photograph of a 1291 CE engraved brass planispheric astrolabe inlaid with silver, showing intricate celestial coordinate arcs and pierced openwork rete.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "f6315fc9dedfa32cbe121ce4b0b2547ad70e3fd5e8157d12fa3c1e04e26ed25f",
+      "storage_key": "resource-covers/history-astrolabe/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-002",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) original artifact photograph via The Metropolitan Museum of Art Open Access API (object 444408, DP170386.jpg): Planispheric Astrolabe of Umar ibn Yusuf (dated 690 AH/1291 CE).",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "engineering-rocket-eq",
+    "candidate_sha256": "681da362b6a9f4bcbac9ffc32fa25cb2812038dea0b2289c009e18e28c982366",
+    "cover": {
+      "alt": "Color NASA photograph of the Artemis I Space Launch System rocket lifting off from Launch Pad 39B with a brilliant golden exhaust plume illuminating the night sky.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "7d2b8fc9874ff03946e0477d7c226ba5a88c9e19b0f43f0b85d0581d77e312e1",
+      "storage_key": "resource-covers/engineering-rocket-eq/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-003",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: NASA Public Domain photograph (Kennedy Space Center ID KSC-20221116-PH-ILW01_0008, Artemis I Liftoff) via images-api.nasa.gov.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "chemistry-periodic-table",
+    "candidate_sha256": "b0fd3cf9e7e963867ff2a9357988577ba1b65ad339ac943aad855fcae474bef7",
+    "cover": {
+      "alt": "Archival portrait of Dmitri Mendeleev beside his original 1869 periodic table arranged into eight groups and twelve rows of atomic weights.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "44b675a15ea3d7ec586bf8fb1b79be1ef233eca6f958785da959b52af80e57ea",
+      "storage_key": "resource-covers/chemistry-periodic-table/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-004",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: OpenStax Chemistry 2e Section 2.5 Figure (Dmitri Mendeleev portrait and 1869 periodic table), licensed CC-BY 4.0 by Rice University.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "biology-dna-structure",
+    "candidate_sha256": "241a2cfe6e09a195aabbfc44545a69acb60ebaf6bc293da27cd530884357d2d8",
+    "cover": {
+      "alt": "Scientific three-part diagram from OpenStax Biology 2e illustrating the DNA double helix, complementary A-T and G-C hydrogen-bonded base pairs, and major and minor grooves.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "8996b57d6060aea8b6c0e945a46a8668c81af5afaa9a569e0276d40fbdb0711f",
+      "storage_key": "resource-covers/biology-dna-structure/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-005",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: OpenStax Biology 2e Section 14.2 Figure (DNA double helix, hydrogen-bonded base pairing, and molecular groove model), licensed CC-BY 4.0 by Rice University.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "engineering-feedback-book",
+    "candidate_sha256": "ed45e388f50131b35f9ecaf24edf5da73ac7a51bc047f3d733ba7bfcb902eb29",
+    "cover": {
+      "alt": "Warm Prussian-blue technical blueprint illustration showing damped oscillation response curves, concentric phase-plane spirals, and interlocking brass-gold feedback loop geometry.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "755b9fd6c6db37ea04516ca0550c261dbe7b02c1009fdb4a21a4e0efeeb8f580",
+      "storage_key": "resource-covers/engineering-feedback-book/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-006",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (bespoke_editorial). Provenance: Original Polymatik AI bespoke cyanotype blueprint illustration (zero third-party assets, no text overlay) depicting damped feedback step-response curves, phase-plane spirals, and a precision mechanical governor.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "engineering-circuits-sim",
+    "candidate_sha256": "63f2427fcf660c23de06eb01d10c06d8d64c6907a1a7290de3b9729b46931b6e",
+    "cover": {
+      "alt": "Warm charcoal and burnished copper editorial illustration showing luminous amber filament nodes connected by parallel geometric circuit traces and golden inductive rings.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "750d2c227e57bd920ad767d62e1a85a22b3e3081bf8e0ec1add1ed78f485c030",
+      "storage_key": "resource-covers/engineering-circuits-sim/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-007",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (bespoke_editorial). Provenance: Original Polymatik AI bespoke warm analog-circuit studio illustration (zero third-party assets, no text overlay) depicting copper bus traces, glowing tungsten filament nodes, and parallel resistor loops.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "economics-core-micro",
+    "candidate_sha256": "176cada6e27ff06c2dd803b065160dddeb8c6eb0d6347fc32815b55743b2777d",
+    "cover": {
+      "alt": "Warm cream mid-century Swiss risograph illustration featuring intersecting terracotta and Prussian-blue architectural arches, ochre equilibrium circles, and subtle paper grain.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "5d4494ce53d29496ec2a2321a388084ab7414aa7e8fc35f0c50a399343c9ba46",
+      "storage_key": "resource-covers/economics-core-micro/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-008",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (bespoke_editorial). Provenance: Original Polymatik AI bespoke Swiss-modernist risograph editorial illustration (zero third-party assets, no text overlay) depicting intersecting supply-demand curves, architectural arches, and balanced spheres in terracotta, Prussian blue, and ochre on cream stock.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "politics-on-liberty",
+    "candidate_sha256": "08ca53a7c2040edaa90d58985174cd8f4b00b80062f3dfba3406dd724cd073e6",
+    "cover": {
+      "alt": "Neoclassical oil painting depicting Socrates upright in a vaulted stone chamber reaching calmly for the cup of hemlock while gesturing upward in defense of philosophical freedom.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "c321527640e0ffc6da1db1a24a17d2c7b1f6708259f45291153deb5d3e147359",
+      "storage_key": "resource-covers/politics-on-liberty/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-009",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) via The Metropolitan Museum of Art Open Access API (object 436105, DP-13139-001.jpg): Jacques-Louis David, The Death of Socrates (1787), oil on canvas.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "literature-stop-for-death",
+    "candidate_sha256": "0f4ce547159f4fca3d5dc1da1f1058b7c5b92a537f595b1eb3f95495edf39b3e",
+    "cover": {
+      "alt": "Nineteenth-century American landscape oil painting of a sunlit cluster of golden-amber autumn oak trees beneath a brooding twilight sky in a quiet meadow.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "ae1ed50d0f91aa7c8aa8c5f8458e537c5cf87d7c5e620b83268e99d9f00333c5",
+      "storage_key": "resource-covers/literature-stop-for-death/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-010",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) via The Metropolitan Museum of Art Open Access API (object 11227, DT264804.jpg): George Inness, Autumn Oaks (ca. 1878), oil on canvas.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "metaphysics-consciousness",
+    "candidate_sha256": "58d28d94610c505995440974ff27e2cfa4131dff245f55e59c31287d542c1668",
+    "cover": {
+      "alt": "Romantic oil painting showing two figures seen from behind along a gnarled woodland ridge gazing intently at a glowing crescent moon and evening star in a luminous twilight sky.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "777880fba89a5cb4d5e796659c89ab0ceaa6d79c17330f268854a39c5f7d26ac",
+      "storage_key": "resource-covers/metaphysics-consciousness/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-011",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) via The Metropolitan Museum of Art Open Access API (object 438417, DP-31997-001-NEW.jpg): Caspar David Friedrich, Two Men Contemplating the Moon (ca. 1825-30), oil on canvas.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "computing-crafting-interpreters",
+    "candidate_sha256": "13aca055ca392951672eeac6ee8c3d8bc009b3d3d9d2824a182dd7e23af0deab",
+    "cover": {
+      "alt": "Minimalist editorial illustration on warm oatmeal linen displaying modular slate, sage, and terracotta mechanical keys linked by crisp braided pipeline paths.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "b6ec64a22e29711c36cb26d3b983aaf4be2a8d062e009a524977d969dec25a92",
+      "storage_key": "resource-covers/computing-crafting-interpreters/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-012",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (bespoke_editorial). Provenance: Original Polymatik AI bespoke Japanese editorial craft-grid illustration (zero third-party assets, no text overlay) depicting modular token/AST/bytecode pipeline tiles on warm oatmeal linen.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "scifi-frankenstein",
+    "candidate_sha256": "f590bd5a5fc7a5a24a87651edb29445ad7a9b62c15490f1d659869c863aadfa7",
+    "cover": {
+      "alt": "Atmospheric nineteenth-century oil painting by J. M. W. Turner depicting sailing ships amidst towering swirling arctic mist, pale sea spray, and golden storm light.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "750187adcec428498cb3bfdd38cce32bff370ef3698a338e1551368f9379ef5f",
+      "storage_key": "resource-covers/scifi-frankenstein/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-013",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (source_open_license). Provenance: Public Domain (CC0) via The Metropolitan Museum of Art Open Access API (object 437854, DP-13360-001.jpg): Joseph Mallord William Turner, Whalers (ca. 1845), oil on canvas.",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  },
+  {
+    "action": "approve",
+    "candidate_id": "scifi-time-machine",
+    "candidate_sha256": "527aecf181e4b930ed11ccfb1b566f9372fea113d178042d3a1950d94796e993",
+    "cover": {
+      "alt": "Nocturnal indigo and burnished-gold editorial illustration depicting intersecting spacetime light cones, concentric brass chronometer rings, and a glowing world-line trajectory.",
+      "height": 800,
+      "media_type": "image/webp",
+      "reviewed_at_utc": "2026-12-28T12:00:00Z",
+      "reviewed_by": "owner-staged-draft",
+      "sha256": "996c2849ada94c49140cb9640355799c3653e01034319b13dac186b4c71f7d1f",
+      "storage_key": "resource-covers/scifi-time-machine/cover-v1.webp",
+      "version": 1,
+      "width": 1200
+    },
+    "coverless_approved": false,
+    "decision_id": "b04-rev-014",
+    "reason": "Staged for owner approval with verified 3:2 WebP cover (bespoke_editorial). Provenance: Original Polymatik AI bespoke retro-futurist chronometer and spacetime light-cone illustration (zero third-party assets, no text overlay).",
+    "reviewed_at_utc": "2026-12-28T12:00:00Z",
+    "reviewer": "owner-staged-draft"
+  }
+]
