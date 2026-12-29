@@ -52,6 +52,47 @@ evidence path. Update the checkpoint below only when its status, blocker or
 next action materially changes. Run checks appropriate to actual changes;
 ordinary questions require neither a full suite nor a checkpoint rewrite.
 
+## Current checkpoint — 29 December 2026
+- **`0015` + `0016` + Catalog Batch 04 Neon Child & Shared-Dev Rollout, `/sign-in` Google OAuth `422` Fix, Live Preview API+Web Deploy & Neon Tooling Refresh:**
+  - **Fixed `/sign-in` Google OAuth `422` bug (`apps/web/src/managed-auth-request.ts`, `tests/contracts/auth-managed.test.mjs`):**
+    `/sign-in` sent `errorCallbackURL: '/sign-in?authError=1'`, which was
+    rejected (`422`) by `prepareManagedAuthRequest` because only
+    `'/profile?authError=1'` was allowlisted, causing `@neon/auth/next` to throw
+    into `beginGoogleSignIn`'s catch block (`"Google sign-in could not be reached"`).
+    Allowlisted both exact same-origin paths (`'/profile?authError=1'` and
+    `'/sign-in?authError=1'`) while keeping all other redirect URLs rejected (`422`).
+  - **Applied & verified `0015` (shelves) + `0016` (`Science Fiction`) + 14 Batch 04 resources on Neon (`scripts/catalog-batch04-rollout.mjs`):**
+    - Child `br-muddy-bar-zayn69jl`: `commit_state: "committed"`,
+      `applied_migrations: ["0015","0016"]`, `inserted: 14`,
+      `restricted_login_verified: true`, `scifi_items_visible: 2`,
+      `batch_items_verified: 14`, `held_entries_denied: 6`,
+      `public_catalog_count: 163`, `production_changed: false`.
+    - Shared dev `br-noisy-poetry-zaka8dav`: `commit_state: "committed"`,
+      `applied_migrations: ["0015","0016"]`, `inserted: 14`,
+      `restricted_login_verified: true`, `scifi_items_visible: 2`,
+      `batch_items_verified: 14`, `held_entries_denied: 6`,
+      `public_catalog_count: 163`, `production_changed: false`.
+  - **Deployed & smoke-tested Cloudflare preview Workers:**
+    - `polymatik-api-preview` (`https://polymatik-api-preview.remyoreo11.workers.dev`):
+      Version ID `785451c3-241c-45a4-b336-8d84680ecf74` (`7 ms` startup).
+    - `polymatik-web-preview` (`https://polymatik-web-preview.remyoreo11.workers.dev`):
+      Version ID `20d8cb18-fb73-41cb-bbd4-6e223a13c92a` (`20 ms` startup, `21`
+      new/modified assets uploaded including all 14 Batch 04 WebP covers).
+    - Live smoke (`node scripts/smoke-cloudflare-preview.mjs`): **9/9 passed**;
+      live probes verified `/api/auth/sign-in/social` with
+      `errorCallbackURL: "/sign-in?authError=1"` → `200`, evil redirect → `422`,
+      `/v2/resources?subject=Science%20Fiction` → 2 items, Batch 04 WebP covers
+      → `200 image/webp`, `/resource/scifi-frankenstein` → `200`, and unsigned
+      `/v2/shelves` & `/api/account/v2/shelves` → `401`.
+  - **Neon agent tooling:** installed Neon MCP server for Antigravity via OAuth
+    (`~/.gemini/config/mcp_config.json`, `https://mcp.neon.tech/mcp`) and
+    installed/updated project Neon skills (`neon`, `neon-auth`, `neon-postgres`)
+    into gitignored `.agents/skills/` (`skills-lock.json` v2, commit
+    `7fe7e4b6a1f8782c4c7f479f26c61bba45707fbb`).
+  - **Next roadmap ticket:** **Handoff V2 Order 5** (manual books & reading
+    states), plus live signed-in browser walkthrough of `/sign-in`, shelves, and
+    `Science Fiction` on preview. Production Neon (`main`) remains untouched. Docs24.
+
 ## Current checkpoint — 28 December 2026
 - **Catalog Batch 04 (14 Illustrated Resources + `Science Fiction` Category + Local-Only `0016` Migration + Guarded Rollout Operator + Standard `README.md`):**
   curated and staged **14 verified public-access resources** through the

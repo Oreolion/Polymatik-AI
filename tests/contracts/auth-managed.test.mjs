@@ -85,6 +85,20 @@ test('managed profile edits and Google redirects are server constrained', async 
     callbackURL: `${origin}/onboarding`,
     errorCallbackURL: `${origin}/profile?authError=1`,
   });
+  const signInPage = await prepareManagedAuthRequest(
+    post('sign-in/social', {
+      provider: 'google',
+      callbackURL: '/onboarding',
+      errorCallbackURL: '/sign-in?authError=1',
+    }),
+    env,
+  );
+  assert.ok(!(signInPage instanceof Response));
+  assert.deepEqual(await signInPage.request.json(), {
+    provider: 'google',
+    callbackURL: `${origin}/onboarding`,
+    errorCallbackURL: `${origin}/sign-in?authError=1`,
+  });
   const defaultSignin = await prepareManagedAuthRequest(
     post('sign-in/social', { provider: 'google' }),
     env,
@@ -101,6 +115,22 @@ test('managed profile edits and Google redirects are server constrained', async 
   ]) {
     const rejected = await prepareManagedAuthRequest(
       post('sign-in/social', { provider: 'google', callbackURL }),
+      env,
+    );
+    assert.ok(rejected instanceof Response);
+    assert.equal(rejected.status, 422);
+  }
+  for (const errorCallbackURL of [
+    '/sign-in?next=https://evil.test',
+    'https://evil.test/sign-in?authError=1',
+    '/library?authError=1',
+  ]) {
+    const rejected = await prepareManagedAuthRequest(
+      post('sign-in/social', {
+        provider: 'google',
+        callbackURL: '/onboarding',
+        errorCallbackURL,
+      }),
       env,
     );
     assert.ok(rejected instanceof Response);

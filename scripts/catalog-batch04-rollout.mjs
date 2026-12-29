@@ -14,7 +14,10 @@ import { planProductMigrations } from './product-migrations.mjs';
 import { studyProtectedState } from './study-rollout.mjs';
 import { loadFourteenMigrations } from './dev-privacy-rollout.mjs';
 import { postgresCatalogV2 } from '../apps/api/src/catalog-v2.ts';
-import { isCatalogEntry } from '../packages/domain-types/src/catalog-v2.ts';
+import {
+  catalogQuery,
+  isCatalogEntry,
+} from '../packages/domain-types/src/catalog-v2.ts';
 
 export const CHECKSUM_0015 =
   '60cc7b4bdec9f5c3b3720736acf1af76be339290158a2fc48a53f7c810ef4da6';
@@ -383,7 +386,37 @@ export async function applyBatch04Rollout(
     }
 
     const after = await inspect(c);
-    assert.deepEqual(after.data, before.data, 'ROLLOUT_EXISTING_DATA_CHANGED');
+    const catalogGrownTables = new Set([
+      'content_items',
+      'catalog_editorial',
+      'resource_covers',
+    ]);
+    const untouched = (data) =>
+      Object.fromEntries(
+        Object.entries(data).filter(([name]) => !catalogGrownTables.has(name)),
+      );
+    assert.deepEqual(
+      untouched(after.data),
+      untouched(before.data),
+      'ROLLOUT_EXISTING_DATA_CHANGED',
+    );
+    for (const table of catalogGrownTables) {
+      if (table in before.data || table in after.data) {
+        const prior = before.data[table];
+        const next = after.data[table];
+        requireThat(
+          prior && next && next.count === prior.count + inserted,
+          'ROLLOUT_CATALOG_COUNT_MISMATCH',
+        );
+        if (inserted === 0) {
+          assert.equal(
+            next.digest,
+            prior.digest,
+            'ROLLOUT_IDEMPOTENT_DIGEST_DRIFT',
+          );
+        }
+      }
+    }
     assert.deepEqual(
       after.roles,
       before.roles,
@@ -424,52 +457,33 @@ async function resolveBranchUris(targetName, neon = runNeon) {
     branch.id === target.branchId &&
       branch.name === target.branchName &&
       branch.default === false &&
-      branch.protected === false,
+      branch.primary !== true &&
+      branch.protected !== true,
     'ROLLOUT_BRANCH_INVALID',
   );
-  const endpoints = JSON.parse(
-    await neon(['endpoints', 'list', ...global, '--output', 'json']),
-  );
-  const endpoint = endpoints.find(
-    (e) => e.id === target.endpointId && e.branch_id === target.branchId,
-  );
-  requireThat(
-    endpoint && !endpoint.pooler_enabled && endpoint.type === 'read_write',
-    'ROLLOUT_ENDPOINT_INVALID',
-  );
-  const ownerUri = (
-    await neon([
+  const uris = {};
+  for (const role of ['neondb_owner', 'polymatik_app']) {
+    const raw = await neon([
       'connection-string',
       target.branchId,
-      '--role-name',
-      'neondb_owner',
+      ...global,
       '--database-name',
       'neondb',
-      ...global,
-    ])
-  ).trim();
-  const appUri = (
-    await neon([
-      'connection-string',
-      target.branchId,
       '--role-name',
-      'polymatik_app',
-      '--database-name',
-      'neondb',
-      ...global,
-    ])
-  ).trim();
-  activationConnection(ownerUri, {
-    host: endpoint.host,
-    role: 'neondb_owner',
-    database: 'neondb',
-  });
-  activationConnection(appUri, {
-    host: endpoint.host,
-    role: 'polymatik_app',
-    database: 'neondb',
-  });
-  return { branchId: target.branchId, ownerUri, appUri };
+      role,
+      '--endpoint-type',
+      'read_write',
+      '--no-pooled',
+      '--ssl',
+      'verify-full',
+    ]);
+    uris[role] = activationConnection(raw, targetName, role);
+  }
+  return {
+    branchId: target.branchId,
+    ownerUri: uris.neondb_owner,
+    appUri: uris.polymatik_app,
+  };
 }
 
 async function openPgClient(uri) {
@@ -480,24 +494,22 @@ async function openPgClient(uri) {
     connectionString: uri,
     application_name: 'polymatik-batch04-rollout',
     connectionTimeoutMillis: 15000,
-    query_timeout: 15000,
+    query_timeout: 25000,
   });
   await client.connect();
   return client;
 }
 
-export async function verifyRestrictedCatalogBatch04(appConnect) {
+export async function verifyRestrictedCatalogBatch04(appClient) {
   const pkg = await readBatch04Package();
-  const repo = postgresCatalogV2(appConnect);
+  const repo = postgresCatalogV2((sql, params) => appClient.query(sql, params));
 
   // Verify Science Fiction browse filter returns both new Science Fiction resources with approved covers.
-  const scifiPage = await repo.page({
-    limit: 10,
-    subject: 'Science Fiction',
-    kind: null,
-    q: null,
-    after: null,
-  });
+  const scifiPage = await repo.page(
+    catalogQuery(
+      new URLSearchParams({ subject: 'Science Fiction', limit: '10' }),
+    ),
+  );
   requireThat(scifiPage.items.length >= 2, 'VERIFY_SCIFI_FILTER_FAILED');
 
   // Verify every Batch 04 item is readable with its exact pinned cover contract.
@@ -518,30 +530,21 @@ export async function verifyRestrictedCatalogBatch04(appConnect) {
     requireThat(held === undefined, 'VERIFY_HELD_ENTRY_LEAKED');
   }
 
-  // Count full paginated public catalog through polymatik_app.
+  // Count full paginated public catalog through polymatik_app using real opaque cursors.
   let count = 0;
   let cursor = null;
   const seen = new Set();
   do {
-    const page = await repo.page({
-      limit: 10,
-      subject: null,
-      kind: null,
-      q: null,
-      after: cursor,
-    });
+    const params = new URLSearchParams({ limit: '10' });
+    if (cursor) params.set('cursor', cursor);
+    const page = await repo.page(catalogQuery(params));
     for (const item of page.items) {
       requireThat(!seen.has(item.id), 'VERIFY_DUPLICATE_PAGE_ITEM');
       seen.add(item.id);
       count += 1;
     }
-    cursor = page.next_cursor
-      ? (() => {
-          const last = page.items.at(-1);
-          return last ? { id: last.id, sort_order: count } : null;
-        })()
-      : null;
-    if (!page.next_cursor) break;
+    cursor = page.next_cursor;
+    if (!cursor) break;
   } while (count <= 500);
 
   return {
@@ -560,7 +563,12 @@ export async function runBatch04Rollout(
   // Applying to shared development requires the isolated child branch to pass restricted verification first.
   if (targetName === 'development') {
     const child = await resolve('rehearsal');
-    await verifyRestrictedCatalogBatch04(() => connect(child.appUri));
+    const childApp = await connect(child.appUri);
+    try {
+      await verifyRestrictedCatalogBatch04(childApp);
+    } finally {
+      await childApp.end().catch(() => {});
+    }
   }
 
   const { branchId, ownerUri, appUri } = await resolve(targetName);
@@ -573,12 +581,13 @@ export async function runBatch04Rollout(
   }
 
   const app = await connect(appUri);
+  let verified;
   try {
     await verifyApplicationRole(app);
+    verified = await verifyRestrictedCatalogBatch04(app);
   } finally {
     await app.end().catch(() => {});
   }
-  const verified = await verifyRestrictedCatalogBatch04(() => connect(appUri));
 
   return {
     branch_id: branchId,

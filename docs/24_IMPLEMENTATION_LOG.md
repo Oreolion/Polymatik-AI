@@ -1,5 +1,81 @@
 # 24 — Implementation Status and Evidence Ledger
 
+### 2026-12-29 — `0015` + `0016` + Catalog Batch 04 Neon Rollout, `/sign-in` Google OAuth `422` Fix & Live Preview Deploy
+
+Owner authorized executing the guarded Neon child → shared-dev rollout
+(`0015` shelves + `0016` `Science Fiction` + 14 Batch 04 resources), preview
+API/Web deploy, `/sign-in` Google OAuth failure diagnosis/fix, and Neon agent
+skills + MCP server installation against HEAD `d83ea20` (`master`).
+
+Implemented & fixed:
+- **`/sign-in` Google OAuth `422` fix (`apps/web/src/managed-auth-request.ts`, `tests/contracts/auth-managed.test.mjs`):**
+  - Reproduced live in headless Chrome against `polymatik-web-preview`: `/sign-in`
+    posted `errorCallbackURL: "/sign-in?authError=1"` to `/api/auth/sign-in/social`
+    and received `HTTP 422` (causing `@neon/auth/next` to throw into
+    `beginGoogleSignIn`'s catch block with `"Google sign-in could not be reached. Please try again."`),
+    while `/profile` (`errorCallbackURL: "/profile?authError=1"`) returned `200 OK`.
+  - Updated `prepareManagedAuthRequest` to allow both exact same-origin error
+    paths (`'/profile?authError=1'` and `'/sign-in?authError=1'`), defaulting to
+    `'/profile?authError=1'` when omitted and rejecting all other URLs with `422`.
+  - Added regression assertions in `tests/contracts/auth-managed.test.mjs`.
+- **Rollout operator alignment (`scripts/catalog-batch04-rollout.mjs`):**
+  - Aligned `resolveBranchUris` with `dev-privacy-rollout.mjs` (`connection-string`
+    `--endpoint-type read_write --no-pooled --ssl verify-full` validated via
+    `activationConnection(raw, targetName, role)`), updated
+    `verifyRestrictedCatalogBatch04` to paginate with real opaque cursors via
+    `catalogQuery`, and updated the pre/post state guard to assert byte-for-byte
+    immutability on all non-catalog tables while enforcing exact `+inserted` row
+    counts (and unchanged digest on retry) for `content_items`,
+    `catalog_editorial`, and `resource_covers`.
+- **Neon agent tooling (`skills-lock.json`, gitignored `.agents/skills/`, local `~/.gemini/config/mcp_config.json`):**
+  - Installed Neon MCP server globally for Antigravity with OAuth (`https://mcp.neon.tech/mcp`,
+    no API key minted/stored on disk).
+  - Installed and updated project Neon skills (`neon`, `neon-auth`, `neon-postgres`)
+    into gitignored `.agents/skills/` and refreshed `skills-lock.json` to v2
+    (`commit: 7fe7e4b6a1f8782c4c7f479f26c61bba45707fbb`).
+
+Agent-run macOS execution & live verification (29 December 2026, Node `v24.16.0`):
+- **Neon child rollout (`node scripts/catalog-batch04-rollout.mjs --apply-child`):**
+  `br-muddy-bar-zayn69jl`, `commit_state: "committed"`,
+  `applied_migrations: ["0015", "0016"]`, `inserted: 14`, `verified_existing: 0`,
+  `plan_sha256: "07b2dfea8d550de5cc058d13fa33f75577ddf73ebb9b6c6da2513bcfb442be44"`,
+  `restricted_login_verified: true`, `scifi_items_visible: 2`,
+  `batch_items_verified: 14`, `held_entries_denied: 6`,
+  `public_catalog_count: 163`, `production_changed: false`.
+- **Neon shared development rollout (`node scripts/catalog-batch04-rollout.mjs --apply-development`):**
+  `br-noisy-poetry-zaka8dav` (after re-verifying child `br-muddy-bar-zayn69jl`),
+  `commit_state: "committed"`, `applied_migrations: ["0015", "0016"]`,
+  `inserted: 14`, `verified_existing: 0`, `restricted_login_verified: true`,
+  `scifi_items_visible: 2`, `batch_items_verified: 14`,
+  `held_entries_denied: 6`, `public_catalog_count: 163`,
+  `production_changed: false`.
+- **Preview artifact packaging & checkpoint smoke (`scripts/cloudflare-preview.mjs` + `tests/integration/preview-checkpoint.test.mjs`):**
+  `polymatik-api-preview` (`391.84 KiB / 77.18 KiB gzip`),
+  `polymatik-web-preview` (`1651.01 KiB / 471.21 KiB gzip`, `172` assets),
+  real `workerd` checkpoint smoke **1/1 passed**.
+- **Live Cloudflare preview deploy:**
+  - `polymatik-api-preview` (`https://polymatik-api-preview.remyoreo11.workers.dev`):
+    Version ID `785451c3-241c-45a4-b336-8d84680ecf74` (`7 ms` startup).
+  - `polymatik-web-preview` (`https://polymatik-web-preview.remyoreo11.workers.dev`):
+    Version ID `20d8cb18-fb73-41cb-bbd4-6e223a13c92a` (`20 ms` startup, `21`
+    new/modified static assets uploaded including all 14 Batch 04 WebP covers).
+- **Live preview smoke (`node scripts/smoke-cloudflare-preview.mjs` + live probes):**
+  - Official smoke: **9/9 passed** (`api-health`, `api-catalog`, `web-home` with
+    all 16 subjects including `Science Fiction`, `web-detail`, `api-unsigned`,
+    `web-unsigned`, `web-learn-preview`, `api-videos`, `web-video-detail`).
+  - Live probes: `POST /api/auth/sign-in/social` with
+    `errorCallbackURL: "/sign-in?authError=1"` → **`200`**; evil redirect →
+    **`422`**; `GET /v2/resources?subject=Science%20Fiction&limit=10` → `2`
+    items with WebP covers; Batch 04 covers → **`200 image/webp`**;
+    `/resource/scifi-frankenstein` → **`200`**; unsigned `/v2/shelves` and
+    `/api/account/v2/shelves` → **`401`**.
+
+Environment status:
+- **Neon Child (`br-muddy-bar-zayn69jl`) & Shared Dev (`br-noisy-poetry-zaka8dav`):**
+  committed at `0016` with `163` public catalog items (`6` held denied).
+- **Preview (`polymatik-api-preview` + `polymatik-web-preview`):** live & smoke-verified.
+- **Production (`main`):** untouched.
+
 ### 2026-12-28 — Catalog Batch 04 (14 Illustrated Resources + `Science Fiction` Category + `0016` SQL + Guarded Rollout Operator + Standard `README.md`)
 
 Owner approved staging a fresh catalog batch via the `CD-01`/`CD-04a` workflow

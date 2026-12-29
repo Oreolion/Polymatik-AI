@@ -154,17 +154,27 @@ export async function prepareManagedAuthRequest(
           )
         )
           return authFailure(422);
+        const allowedErrorCallbacks = [
+          '/profile?authError=1',
+          '/sign-in?authError=1',
+        ];
+        const errorCallbackPath =
+          data.errorCallbackURL === undefined
+            ? '/profile?authError=1'
+            : typeof data.errorCallbackURL === 'string' &&
+                allowedErrorCallbacks.includes(data.errorCallbackURL)
+              ? data.errorCallbackURL
+              : null;
         if (
           (data.callbackURL !== undefined &&
             data.callbackURL !== '/onboarding') ||
-          (data.errorCallbackURL !== undefined &&
-            data.errorCallbackURL !== '/profile?authError=1')
+          !errorCallbackPath
         )
           return authFailure(422);
         body = JSON.stringify({
           provider: 'google',
           callbackURL: `${settings.origin}/onboarding`,
-          errorCallbackURL: `${settings.origin}/profile?authError=1`,
+          errorCallbackURL: `${settings.origin}${errorCallbackPath}`,
         });
       } else {
         if (keys.length) return authFailure(422);
